@@ -1,0 +1,96 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { DriveError } from './drive'
+import { resolveAccessToken, storeDriveToken, tokenIsValid } from './google'
+
+type TokenCallback = (response: {
+  access_token?: string
+  expires_in?: number | string
+  error?: string
+  error_description?: string
+}) => void
+
+function stubGoogleIdentity(respond: (callback: TokenCallback) => void) {
+  const requestAccessToken = vi.fn()
+  const initTokenClient = vi.fn((options: { callback: TokenCallback }) => {
+    respond(options.callback)
+    return { requestAccessToken }
+  })
+
+  Object.defineProperty(window, 'google', {
+    configurable: true,
+    writable: true,
+    value: {
+      accounts: {
+        oauth2: {
+          initTokenClient,
+          revoke: vi.fn()
+        }
+      }
+    }
+  })
+
+  return { requestAccessToken, initTokenClient }
+}
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  Reflect.deleteProperty(window, 'google')
+  window.sessionStorage.clear()
+})
+
+describe('tokenIsValid', () => {
+  it('distinguishes un token vigente de uno caducado', () => {
+    expect(tokenIsValid({ token: 'abc', expiresAt: Date.now() + 60_000 })).toBe(true)
+    expect(tokenIsValid({ token: 'abc', expiresAt: Date.now() - 1 })).toBe(false)
+    expect(tokenIsValid(null)).toBe(false)
+  })
+})
+
+describe('resolveAccessToken', () => {
+  it('reutiliza el token guardado en la sesión sin llamar a Google', async () => {
+    storeDriveToken({ token: 'guardado', expiresAt: Date.now() + 60_000 })
+    const { requestAccessToken } = stubGoogleIdentity(() => undefined)
+
+    const token = await resolveAccessToken('cliente', 'none')
+
+    expect(token.token).toBe('guardado')
+    expect(requestAccessToken).not.toHaveBeenCalled()
+  })
+
+  it('renueva en silencio con prompt none cuando no hay token', async () => {
+    const { requestAccessToken } = stubGoogleIdentity((callback) => {
+      callback({ access_token: 'fresco', expires_in: 3600 })
+    })
+
+    const token = await resolveAccessToken('cliente', 'none')
+
+    expect(requestAccessToken).toHaveBeenCalledWith({ prompt: 'none' })
+    expect(token.token).toBe('fresco')
+    expect(token.expiresAt).toBeGreaterThan(Date.now())
+  })
+
+  it('avisa de reconexión si la renovación silenciosa falla', async () => {
+    stubGoogleIdentity((callback) => {
+      callback({ error: 'interaction_required' })
+    })
+
+    try {
+      await resolveAccessToken('cliente', 'none')
+      throw new Error('Debería haber fallado')
+    } catch (cause) {
+      expect(cause).toBeInstanceOf(DriveError)
+      expect((cause as DriveError).code).toBe('auth')
+    }
+  })
+
+  it('usa el prompt indicado en una conexión explícita', async () => {
+    const { requestAccessToken } = stubGoogleIdentity((callback) => {
+      callback({ access_token: 'manual', expires_in: 60 })
+    })
+
+    const token = await resolveAccessToken('cliente', '')
+
+    expect(requestAccessToken).toHaveBeenCalledWith({ prompt: '' })
+    expect(token.token).toBe('manual')
+  })
+})

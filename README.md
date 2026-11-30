@@ -6,6 +6,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Fire TV:** se puede usar con el navegador TV Bro; consulta [Instalar en Fire TV](#instalar-en-fire-tv-tv-bro).
 
+## Novedades de la 1.11.2
+
+- **Google Drive ya no pide reconectar constantemente.** Cuando el token de acceso caduca (aproximadamente cada hora), la app intenta renovarlo **en silencio** con la sesión que Google mantiene en el navegador (`prompt: 'none'`). Eso incluye la carga inicial, el botón de sincronización y el cambio de pestaña. Solo vuelve a mostrarse «Reconectar Google Drive» si Google ya no tiene sesión o ha retirado el permiso.
+
 ## Novedades de la 1.11.1
 
 - **La búsqueda de capítulos también usa el título original del vídeo.** Al actualizar una serie, `videos.list` ya trae el título original junto al traducido al español; ahora ese original se incluye como una de las consultas del límite existente (justo después del título de la serie). Esto ayuda cuando YouTube tiene el título localizado pero los capítulos están subidos solo con el título en coreano, chino, etc. **No aumenta el gasto de cuota**: sigue habiendo como máximo 4 búsquedas al actualizar una serie y 2 por favorita en el botón masivo.

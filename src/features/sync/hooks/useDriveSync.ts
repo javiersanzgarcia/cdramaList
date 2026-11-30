@@ -2,10 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   clearStoredDriveToken,
   fetchGoogleUserInfo,
-  loadStoredDriveToken,
-  requestDriveToken,
+  resolveAccessToken,
   revokeGoogleToken,
-  storeDriveToken
+  storeDriveToken,
+  tokenIsValid
 } from '../model/google'
 import { DriveError, pullFromDrive, pushToDrive, syncSignature } from '../model/drive'
 import { mergeSeriesCollections } from '../../series/model/series'
@@ -57,6 +57,9 @@ export function useDriveSync({
   const lastSyncedSeriesRef = useRef<Series[] | null>(null)
   const lastSyncedTagsRef = useRef<Tag[] | null>(null)
   const tokenRef = useRef<AccessToken | null>(null)
+  // Varios efectos pueden pedir token a la vez (auto-sync, volver a la app…):
+  // una sola renovación silenciosa sirve para todos.
+  const tokenPromiseRef = useRef<Promise<AccessToken> | null>(null)
   const fileIdRef = useRef<string | null>(state.fileId ?? null)
   const connectedRef = useRef(false)
   const runningRef = useRef(false)
@@ -92,30 +95,28 @@ export function useDriveSync({
         throw new Error('Falta configurar el Client ID de Google.')
       }
 
-      if (tokenRef.current && Date.now() < tokenRef.current.expiresAt) {
+      if (tokenRef.current && tokenIsValid(tokenRef.current)) {
         return tokenRef.current.token
       }
 
-      const stored = loadStoredDriveToken()
-      if (stored) {
-        tokenRef.current = stored
-        return stored.token
+      if (tokenPromiseRef.current) {
+        const pending = await tokenPromiseRef.current
+        return pending.token
       }
 
-      // Renovar sin gesto del usuario abre un popup que el navegador bloquea.
-      // Solo pedimos un token nuevo desde una acción explícita (prompt '').
-      if (prompt === 'none') {
-        throw new DriveError(
-          'La sesión de Google Drive ha caducado. Vuelve a conectar para reanudar la sincronización.',
-          'auth'
-        )
+      // `prompt: 'none'` intenta renovar en silencio con la sesión de Google;
+      // no abre popup. Solo si falla se avisa de que hay que reconectar.
+      const request = resolveAccessToken(clientId, prompt, tokenRef.current)
+      tokenPromiseRef.current = request
+
+      try {
+        const token = await request
+        tokenRef.current = token
+        storeDriveToken(token)
+        return token.token
+      } finally {
+        tokenPromiseRef.current = null
       }
-
-      const token = await requestDriveToken(clientId, prompt)
-      tokenRef.current = token
-      storeDriveToken(token)
-
-      return token.token
     },
     [clientId]
   )
@@ -124,6 +125,7 @@ export function useDriveSync({
     // Un 401 significa que el token ya no sirve: forzamos reconectar.
     if (cause instanceof DriveError && cause.code === 'auth') {
       tokenRef.current = null
+      tokenPromiseRef.current = null
       clearStoredDriveToken()
       connectedRef.current = false
       setConnected(false)
@@ -264,9 +266,8 @@ export function useDriveSync({
 
       try {
         // `syncNow` se llama a veces después de esperas largas (búsquedas de
-        // capítulos), fuera del gesto del usuario. Renovar el token ahí abriría
-        // un popup que el navegador puede bloquear, así que solo se usa el
-        // token vigente y, si caducó, se pide reconectar.
+        // capítulos), fuera del gesto del usuario. `none` renueva en silencio
+        // cuando Google sigue teniendo sesión; si no, avisa para reconectar.
         const token = await getToken('none')
         return await syncWithToken(token, false, seriesOverride, tagsOverride)
       } catch (cause) {
@@ -447,9 +448,8 @@ export function useDriveSync({
         setConnected(true)
         await syncWithToken(token, true)
       } catch (cause) {
-        // Al recargar no hay gesto del usuario para renovar el token: si la
-        // sesión no se puede restaurar en silencio, hay que avisar para que
-        // pueda volver a conectar Drive.
+        // Al recargar se intenta renovar en silencio; si Google ya no tiene
+        // sesión, hay que avisar para que pueda volver a conectar Drive.
         handleDriveError(cause)
       }
     })()

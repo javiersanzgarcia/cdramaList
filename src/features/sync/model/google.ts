@@ -1,4 +1,5 @@
 import type { AccessToken, GoogleUser } from '../types'
+import { DriveError } from './drive'
 import { DRIVE_TOKEN_STORAGE_KEY } from '../../../shared/lib/constants'
 import {
   GOOGLE_DRIVE_SCOPES,
@@ -144,6 +145,11 @@ export function clearStoredDriveToken() {
   }
 }
 
+/** Un token guardado solo sirve mientras no haya caducado. */
+export function tokenIsValid(token: AccessToken | null, now = Date.now()): boolean {
+  return Boolean(token && typeof token.token === 'string' && now < token.expiresAt)
+}
+
 /**
  * Pide un access token OAuth2 con permiso sobre la carpeta privada de Drive.
  * - `prompt: ''` muestra el consentimiento solo la primera vez.
@@ -205,6 +211,41 @@ export async function requestDriveToken(
 
     client.requestAccessToken({ prompt })
   })
+}
+
+/**
+ * Consigue un token válido sin intervención del usuario cuando es posible.
+ *
+ * - Si todavía queda token en memoria o en la sesión del navegador, se usa.
+ * - `prompt: 'none'` pide a Google una renovación silenciosa: **no abre popup**
+ *   si sigue habiendo sesión, y solo falla cuando hace falta interacción.
+ * - El resto de modos sí pueden mostrar el consentimiento y se usan desde una
+ *   acción explícita del usuario (conectar o reconectar).
+ */
+export async function resolveAccessToken(
+  clientId: string,
+  prompt: '' | 'none' | 'consent',
+  current: AccessToken | null = null
+): Promise<AccessToken> {
+  if (current && tokenIsValid(current)) return current
+
+  const stored = loadStoredDriveToken()
+  if (stored) return stored
+
+  if (prompt === 'none') {
+    try {
+      return await requestDriveToken(clientId, 'none')
+    } catch (cause) {
+      throw new DriveError(
+        cause instanceof Error && cause.message
+          ? `No se pudo renovar la sesión de Google Drive: ${cause.message}. Vuelve a conectar para reanudar la sincronización.`
+          : 'La sesión de Google Drive ha caducado. Vuelve a conectar para reanudar la sincronización.',
+        'auth'
+      )
+    }
+  }
+
+  return requestDriveToken(clientId, prompt)
 }
 
 export async function fetchGoogleUserInfo(token: string): Promise<GoogleUser> {
