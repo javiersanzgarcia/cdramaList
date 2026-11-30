@@ -102,24 +102,25 @@ export function loadGoogleIdentity(): Promise<GoogleNamespace> {
 }
 
 /**
- * Guarda el token de Drive solo durante la sesión del navegador. Así una
- * recarga conserva la sincronización sin dejar el token en disco de forma
- * permanente. El token caduca igualmente en aproximadamente una hora.
+ * Guarda el token de Drive entre arranques de la PWA. El navegador descarta
+ * `sessionStorage` al cerrar la app, lo que obligaba a reconectar cada vez que
+ * se abría. El token caduca en aproximadamente una hora y se borra al detectar
+ * esa caducidad o al desconectar, así que no queda guardado de forma indefinida.
  */
 export function loadStoredDriveToken(): AccessToken | null {
   try {
-    const raw = window.sessionStorage.getItem(DRIVE_TOKEN_STORAGE_KEY)
+    const raw = window.localStorage.getItem(DRIVE_TOKEN_STORAGE_KEY)
     if (!raw) return null
 
     const parsed = JSON.parse(raw) as { token?: unknown; expiresAt?: unknown }
 
     if (typeof parsed.token !== 'string' || typeof parsed.expiresAt !== 'number') {
-      window.sessionStorage.removeItem(DRIVE_TOKEN_STORAGE_KEY)
+      window.localStorage.removeItem(DRIVE_TOKEN_STORAGE_KEY)
       return null
     }
 
-    if (Date.now() >= parsed.expiresAt) {
-      window.sessionStorage.removeItem(DRIVE_TOKEN_STORAGE_KEY)
+    if (!tokenIsValid({ token: parsed.token, expiresAt: parsed.expiresAt })) {
+      window.localStorage.removeItem(DRIVE_TOKEN_STORAGE_KEY)
       return null
     }
 
@@ -131,23 +132,33 @@ export function loadStoredDriveToken(): AccessToken | null {
 
 export function storeDriveToken(token: AccessToken) {
   try {
-    window.sessionStorage.setItem(DRIVE_TOKEN_STORAGE_KEY, JSON.stringify(token))
+    window.localStorage.setItem(DRIVE_TOKEN_STORAGE_KEY, JSON.stringify(token))
   } catch {
-    // Sin acceso a sessionStorage: el token queda solo en memoria.
+    // Sin acceso a localStorage: el token queda solo en memoria.
   }
 }
 
 export function clearStoredDriveToken() {
   try {
-    window.sessionStorage.removeItem(DRIVE_TOKEN_STORAGE_KEY)
+    window.localStorage.removeItem(DRIVE_TOKEN_STORAGE_KEY)
   } catch {
-    // Sin acceso a sessionStorage: no hay nada que borrar.
+    // Sin acceso a localStorage: no hay nada que borrar.
   }
 }
 
 /** Un token guardado solo sirve mientras no haya caducado. */
 export function tokenIsValid(token: AccessToken | null, now = Date.now()): boolean {
   return Boolean(token && typeof token.token === 'string' && now < token.expiresAt)
+}
+
+/**
+ * Google Identity abre una ventana cuando no puede renovar en silencio. Solo
+ * se puede usar esa ventana justo después de una acción del usuario; hacerlo al
+ * arrancar la PWA provoca el error «Failed to open popup window».
+ */
+export function canOpenGooglePopup(): boolean {
+  const activation = navigator.userActivation
+  return !activation || activation.isActive
 }
 
 /**
@@ -233,6 +244,15 @@ export async function resolveAccessToken(
   if (stored) return stored
 
   if (prompt === 'none') {
+    if (!canOpenGooglePopup()) {
+      // Al arrancar no hay gesto del usuario: intentar el popup aquí solo
+      // produce un error del navegador. Se espera a una acción explícita.
+      throw new DriveError(
+        'La sesión de Google Drive ha caducado. Pulsa «Reconectar Google Drive» para reanudar la sincronización.',
+        'auth'
+      )
+    }
+
     try {
       return await requestDriveToken(clientId, 'none')
     } catch (cause) {

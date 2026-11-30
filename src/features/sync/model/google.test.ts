@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DriveError } from './drive'
-import { resolveAccessToken, storeDriveToken, tokenIsValid } from './google'
+import {
+  canOpenGooglePopup,
+  resolveAccessToken,
+  storeDriveToken,
+  tokenIsValid
+} from './google'
 
 type TokenCallback = (response: {
   access_token?: string
@@ -35,7 +40,8 @@ function stubGoogleIdentity(respond: (callback: TokenCallback) => void) {
 afterEach(() => {
   vi.restoreAllMocks()
   Reflect.deleteProperty(window, 'google')
-  window.sessionStorage.clear()
+  Reflect.deleteProperty(navigator, 'userActivation')
+  window.localStorage.clear()
 })
 
 describe('tokenIsValid', () => {
@@ -43,6 +49,22 @@ describe('tokenIsValid', () => {
     expect(tokenIsValid({ token: 'abc', expiresAt: Date.now() + 60_000 })).toBe(true)
     expect(tokenIsValid({ token: 'abc', expiresAt: Date.now() - 1 })).toBe(false)
     expect(tokenIsValid(null)).toBe(false)
+  })
+})
+
+describe('canOpenGooglePopup', () => {
+  it('detecta que no hay gesto del usuario al arrancar', () => {
+    Object.defineProperty(navigator, 'userActivation', {
+      configurable: true,
+      value: { isActive: false }
+    })
+    expect(canOpenGooglePopup()).toBe(false)
+
+    Object.defineProperty(navigator, 'userActivation', {
+      configurable: true,
+      value: { isActive: true }
+    })
+    expect(canOpenGooglePopup()).toBe(true)
   })
 })
 
@@ -67,6 +89,26 @@ describe('resolveAccessToken', () => {
     expect(requestAccessToken).toHaveBeenCalledWith({ prompt: 'none' })
     expect(token.token).toBe('fresco')
     expect(token.expiresAt).toBeGreaterThan(Date.now())
+  })
+
+  it('no abre popup al arrancar sin interacción del usuario', async () => {
+    Object.defineProperty(navigator, 'userActivation', {
+      configurable: true,
+      value: { isActive: false }
+    })
+    const { requestAccessToken } = stubGoogleIdentity((callback) => {
+      callback({ access_token: 'fresco', expires_in: 3600 })
+    })
+
+    try {
+      await resolveAccessToken('cliente', 'none')
+      throw new Error('Debería haber fallado')
+    } catch (cause) {
+      expect(cause).toBeInstanceOf(DriveError)
+      expect((cause as DriveError).code).toBe('auth')
+      expect((cause as Error).message).toContain('Pulsa «Reconectar Google Drive»')
+    }
+    expect(requestAccessToken).not.toHaveBeenCalled()
   })
 
   it('avisa de reconexión si la renovación silenciosa falla', async () => {

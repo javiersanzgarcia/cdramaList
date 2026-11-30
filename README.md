@@ -6,6 +6,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Fire TV:** se puede usar con el navegador TV Bro; consulta [Instalar en Fire TV](#instalar-en-fire-tv-tv-bro).
 
+## Novedades de la 1.11.3
+
+- **Corregido el error «Failed to open popup window» al arrancar.** Google intenta abrir una ventana cuando no puede renovar el token en silencio; sin una acción del usuario el navegador la bloquea. Ahora esa renovación solo se intenta después de una interacción, y el token se guarda en `localStorage` (caduca en ≈1 h y se borra solo) para que la PWA siga sincronizada al cerrarla y volver a abrirla. Si el token ya caducó y no hay sesión de Google, la app pide reconectar con un mensaje claro en lugar de mostrar un error del navegador.
+
 ## Novedades de la 1.11.2
 
 - **Google Drive ya no pide reconectar constantemente.** Cuando el token de acceso caduca (aproximadamente cada hora), la app intenta renovarlo **en silencio** con la sesión que Google mantiene en el navegador (`prompt: 'none'`). Eso incluye la carga inicial, el botón de sincronización y el cambio de pestaña. Solo vuelve a mostrarse «Reconectar Google Drive» si Google ya no tiene sesión o ha retirado el permiso.
@@ -300,7 +304,7 @@ El Client ID se lee solo de `VITE_GOOGLE_CLIENT_ID` (en local desde `.env`, en P
 | **Sincronización automática** | Sube los cambios unos 2 segundos después de cualquier edición: series, progreso, etiquetas, alias, orden de partes… |
 
 - Cada cuenta de Google tiene su propio archivo en su propio Drive.
-- El token de acceso se mantiene en memoria y no se guarda en `localStorage`. Al recargar, la app intenta renovarlo sin mostrar ventanas; si Google lo requiere, pulsa **Reconectar**.
+- El token de acceso se guarda en `localStorage` solo hasta que caduca (≈1 h) y se borra al desconectar. Así se conserva al cerrar y volver a abrir la PWA. Si caducó y Google no puede renovarlo en silencio tras una acción tuya, pulsa **Reconectar**.
 - Si no hay conexión, los cambios siguen guardándose en el dispositivo y se suben cuando vuelvas a sincronizar.
 - Borrar una serie o pulsar **Borrar series y progreso** con la sincronización automática activa también borra esos datos en Drive.
 - **Sincronizar y combinar** usa la unión de series y progreso. No resucita una serie borrada si el borrado ya se ha subido, pero si se combina con una copia antigua de Drive puede reaparecer.
@@ -358,7 +362,7 @@ Todos los colores viven en `src/styles/colors.css`, que tiene dos capas: `--pale
 | -------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `cdramalist:zustand` | Series, etiquetas, partes, progreso, clave de YouTube, usuario de Google, preferencias de Drive y caché RAE |
 
-Las claves anteriores de series, configuración y caché se migran automáticamente a `cdramalist:zustand`. El token de acceso de Drive se guarda temporalmente en `sessionStorage` (`cdramalist:driveToken`) para que la sincronización siga activa al recargar la página. Caduca en aproximadamente una hora; después hay que pulsar **Reconectar Google Drive**. Nunca se guarda de forma permanente.
+Las claves anteriores de series, configuración y caché se migran automáticamente a `cdramalist:zustand`. El token de acceso de Drive se guarda temporalmente en `localStorage` (`cdramalist:driveToken`) para que la sincronización siga activa al cerrar y volver a abrir la PWA. Caduca en aproximadamente una hora y se elimina al detectarlo; si Google no puede renovarlo en silencio, hay que pulsar **Reconectar Google Drive**.
 
 Puedes exportar una copia en JSON desde **Ajustes → Mis datos** e importarla en otro dispositivo. La copia incluye las series, sus etiquetas y las asignaciones entre ambas. La clave de YouTube y el token de Drive nunca se incluyen en esa exportación.
 

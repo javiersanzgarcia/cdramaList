@@ -104,8 +104,9 @@ export function useDriveSync({
         return pending.token
       }
 
-      // `prompt: 'none'` intenta renovar en silencio con la sesión de Google;
-      // no abre popup. Solo si falla se avisa de que hay que reconectar.
+      // `prompt: 'none'` renueva en silencio si hay sesión de Google, pero solo
+      // se intenta después de una acción del usuario: al arrancar, el popup que
+      // abre Google cuando no hay sesión sería bloqueado por el navegador.
       const request = resolveAccessToken(clientId, prompt, tokenRef.current)
       tokenPromiseRef.current = request
 
@@ -266,8 +267,8 @@ export function useDriveSync({
 
       try {
         // `syncNow` se llama a veces después de esperas largas (búsquedas de
-        // capítulos), fuera del gesto del usuario. `none` renueva en silencio
-        // cuando Google sigue teniendo sesión; si no, avisa para reconectar.
+        // capítulos). `none` solo renueva si todavía hay interacción reciente y
+        // sesión de Google; si no, avisa en lugar de abrir un popup bloqueado.
         const token = await getToken('none')
         return await syncWithToken(token, false, seriesOverride, tagsOverride)
       } catch (cause) {
