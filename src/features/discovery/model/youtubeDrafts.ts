@@ -1,6 +1,6 @@
 import type { ChapterCandidate, PlaylistData } from '../types'
 import type { Part, Series, SeriesDraft } from '../../series/types'
-import { detectPart, stripPartMarkers } from '../../series/model/parts'
+import { detectPartFromTitles, stripPartMarkers } from '../../series/model/parts'
 import { discoverSeriesUpdates } from './seriesUpdates'
 import { fetchPlaylist } from './youtubePlaylists'
 import { MAX_PLAYLIST_ITEMS } from './constants'
@@ -32,7 +32,7 @@ export function candidateToPart(
 }
 
 export function buildManualDraft(video: VideoMeta): SeriesDraft {
-  const part = toPart(video, detectPart(video.title))
+  const part = toPart(video, detectPartFromTitles(video.originalTitle, video.title))
 
   return {
     title: stripPartMarkers(video.title),
@@ -92,7 +92,7 @@ export async function discoverVideoSeries(
     channelTitle: original.channelTitle,
     channelUrl: original.channelUrl,
     thumbnail: original.thumbnail,
-    parts: [toPart(original, detectPart(original.title))],
+    parts: [toPart(original, detectPartFromTitles(original.originalTitle, original.title))],
     watched: [],
     favorite: false,
     createdAt: Date.now(),

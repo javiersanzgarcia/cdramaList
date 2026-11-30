@@ -1,6 +1,6 @@
 import type { Part } from '../../series/types'
 import type { PlaylistData } from '../types'
-import { detectPart } from '../../series/model/parts'
+import { detectPartFromTitles } from '../../series/model/parts'
 import {
   YouTubeError,
   channelUrlFor,
@@ -121,7 +121,9 @@ export async function fetchPlaylist(
     )
       continue
 
-    const info = detectPart(originalTitle ? `${title} ${originalTitle}` : title)
+    // El título localizado puede haber perdido el número de capítulo: se mira
+    // primero el original y se conserva el título traducido para la interfaz.
+    const info = detectPartFromTitles(originalTitle, title)
     parts.push({
       videoId,
       title,

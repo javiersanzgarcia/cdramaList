@@ -1,6 +1,10 @@
 import type { RankedCandidate, SeriesUpdate, VideoMeta } from '../types'
 import type { Part, Series, SeriesOriginCountry } from '../../series/types'
-import { detectPart, extractDescriptionTitle, sortParts } from '../../series/model/parts'
+import {
+  detectPartFromTitles,
+  extractDescriptionTitle,
+  sortParts
+} from '../../series/model/parts'
 import {
   detectOriginCountryFromMetadata,
   shouldRedetectOriginCountry
@@ -338,7 +342,7 @@ export async function discoverSeriesUpdates(
     if (known.has(video.videoId) || discarded.has(video.videoId)) continue
 
     const titles = videoTitles(video)
-    const info = detectPart(titles.join(' '))
+    const info = detectPartFromTitles(video.originalTitle, video.title)
     const descriptionTitle = extractDescriptionTitle(video.description)
     const descriptionKey = descriptionTitle ? normalizedBaseTitle(descriptionTitle) : ''
     const titleOverlap = Math.max(

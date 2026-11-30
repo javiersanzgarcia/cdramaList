@@ -31,6 +31,9 @@ const PART_WORD = new RegExp(PART_WORD_PATTERN, 'i')
 const PART_WORD_GLOBAL = new RegExp(PART_WORD_PATTERN, 'gi')
 const CHINESE_PART = /第([0-9零〇一二两三四五六七八九十百千]+)集/u
 const CHINESE_PART_GLOBAL = new RegExp(CHINESE_PART.source, 'gu')
+/** Los dramas cortos chinos numeran cada capítulo como «第5季首发» (temporada 5). */
+const CHINESE_SEASON = /第([0-9零〇一二两三四五六七八九十百千]+)季/u
+const CHINESE_SEASON_GLOBAL = new RegExp(CHINESE_SEASON.source, 'gu')
 const KOREAN_PART = /(?:^|[^\p{L}\p{N}])(\d{1,3})화(?![\p{L}\p{N}])/u
 const KOREAN_PART_GLOBAL = /(?:^|[^\p{L}\p{N}])\d{1,3}화(?![\p{L}\p{N}])/gu
 const FRACTION_GLOBAL = /\b(\d{1,3})\s*\/\s*(\d{1,3})\b/g
@@ -102,6 +105,11 @@ export function detectPart(title: string): PartInfo {
     return { partNumber: parseChineseNumber(chinesePart[1]), isFinal }
   }
 
+  const chineseSeason = CHINESE_SEASON.exec(title)
+  if (chineseSeason) {
+    return { partNumber: parseChineseNumber(chineseSeason[1]), isFinal }
+  }
+
   const koreanPart = KOREAN_PART.exec(title)
   if (koreanPart) {
     return { partNumber: Number(koreanPart[1]), isFinal }
@@ -133,6 +141,24 @@ export function detectPart(title: string): PartInfo {
   const hash = HASH.exec(title)
   if (hash) {
     return { partNumber: Number(hash[1]), isFinal }
+  }
+
+  return { isFinal }
+}
+
+/**
+ * Detecta el capítulo probando los títulos en orden. YouTube traduce los
+ * títulos y a menudo elimina el número («第5季首发» → «5 soldados viajan al
+ * pasado»), así que se pasa primero el original y se usa el localizado solo si
+ * el original no trae marca. La marca de final se conserva de cualquier título.
+ */
+export function detectPartFromTitles(...titles: Array<string | undefined>): PartInfo {
+  const isFinal = titles.some((title) => Boolean(title) && FINAL_WORD.test(title ?? ''))
+
+  for (const title of titles) {
+    if (!title) continue
+    const info = detectPart(title)
+    if (info.partNumber != null) return { ...info, isFinal: isFinal || info.isFinal }
   }
 
   return { isFinal }
@@ -277,6 +303,7 @@ export function stripPartMarkers(title: string): string {
     .replace(PART_KEYWORD_GLOBAL, ' ')
     .replace(PART_WORD_GLOBAL, ' ')
     .replace(CHINESE_PART_GLOBAL, ' ')
+    .replace(CHINESE_SEASON_GLOBAL, ' ')
     .replace(KOREAN_PART_GLOBAL, ' ')
     .replace(FRACTION_GLOBAL, ' ')
     .replace(OF_GLOBAL, ' ')
