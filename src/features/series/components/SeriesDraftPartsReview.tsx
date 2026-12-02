@@ -113,7 +113,7 @@ export const SeriesDraftPartsReview: React.FC<SeriesDraftPartsReviewProps> = ({
                         <span className="font-normal text-ink-faint">· {duration}</span>
                       )}
                     </span>
-                    <span className="mt-0.5 line-clamp-2 block text-xs leading-snug text-ink-strong">
+                    <span className="mt-0.5 block break-words text-xs leading-snug text-ink-strong">
                       {part.title}
                     </span>
                   </span>

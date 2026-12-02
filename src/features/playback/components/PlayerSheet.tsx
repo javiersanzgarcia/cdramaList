@@ -196,7 +196,7 @@ export const PlayerSheet: React.FC<PlayerSheetProps> = ({
           </button>
 
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-ink">{series.title}</p>
+            <p className="break-words text-sm font-semibold text-ink">{series.title}</p>
             <p className="truncate text-[11px] text-ink-subtle">
               {partLabel(part, safeIndex)} · {series.channelTitle}
             </p>
@@ -412,7 +412,7 @@ export const PlayerSheet: React.FC<PlayerSheetProps> = ({
                           <span className="font-normal text-ink-faint">· {itemDuration}</span>
                         )}
                       </span>
-                      <span className="mt-0.5 line-clamp-2 block text-xs leading-snug text-ink-soft">
+                      <span className="mt-0.5 block break-words text-xs leading-snug text-ink-soft">
                         {item.title}
                       </span>
                     </span>

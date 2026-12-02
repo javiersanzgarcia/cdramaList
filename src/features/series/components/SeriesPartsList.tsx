@@ -100,7 +100,7 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
                           <span className="font-normal text-ink-faint">· {published}</span>
                         )}
                       </span>
-                      <span className="mt-0.5 line-clamp-2 block text-xs leading-snug text-ink-soft">
+                      <span className="mt-0.5 block break-words text-xs leading-snug text-ink-soft">
                         {part.title}
                       </span>
                     </span>

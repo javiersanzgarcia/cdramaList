@@ -345,7 +345,7 @@ export const AddSeriesSheet: React.FC<AddSeriesSheetProps> = ({
                 <p className="text-[10px] font-bold uppercase tracking-wide text-success-soft">
                   Añadiendo a una serie existente
                 </p>
-                <p className="truncate text-sm font-semibold text-ink">
+                <p className="break-words text-sm font-semibold text-ink">
                   {attachedSeries.title}
                 </p>
                 <p className="mt-0.5 text-[11px] text-success-softer/70">

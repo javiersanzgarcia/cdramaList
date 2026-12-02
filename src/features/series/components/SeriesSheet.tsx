@@ -213,7 +213,10 @@ export const SeriesSheet: React.FC<SeriesSheetProps> = ({
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-bright">
               {complete ? 'Completada' : 'Tu serie'}
             </p>
-            <h2 id="series-sheet-title" className="truncate text-lg font-bold">
+            <h2
+              id="series-sheet-title"
+              className="break-words text-lg font-bold leading-snug"
+            >
               {series.title}
             </h2>
           </div>

@@ -55,7 +55,7 @@ export const CandidateCard: React.FC<CandidateCardProps> = ({
         </a>
 
         <div className="min-w-0 flex-1">
-          <p className="line-clamp-2 text-xs leading-snug text-ink-strong">
+          <p className="break-words text-xs leading-snug text-ink-strong">
             {candidate.title}
           </p>
           <p className="mt-0.5 truncate text-[10px] text-ink-subtle">
@@ -65,7 +65,7 @@ export const CandidateCard: React.FC<CandidateCardProps> = ({
             {candidate.matchedBy === 'description' ? ' · Por descripción' : ''}
           </p>
           {candidate.descriptionTitle && (
-            <p className="mt-0.5 line-clamp-2 text-[10px] leading-snug text-warning-softer/70">
+            <p className="mt-0.5 break-words text-[10px] leading-snug text-warning-softer/70">
               Título en la descripción:{' '}
               <span className="font-medium">{candidate.descriptionTitle}</span>
             </p>

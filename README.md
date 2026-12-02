@@ -6,6 +6,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Fire TV:** se puede usar con el navegador TV Bro; consulta [Instalar en Fire TV](#instalar-en-fire-tv-tv-bro).
 
+## Novedades de la 1.11.5
+
+- **Los títulos ya no se recortan.** La ficha de la serie muestra el título completo, y la lista de capítulos, los candidatos sugeridos y el reproductor muestran el título entero de cada vídeo, envolviendo en varias líneas cuando hace falta, sin puntos suspensivos ni límite de líneas.
+
 ## Novedades de la 1.11.4
 
 - **Los capítulos con títulos chinos tipo «第5季首发» se numeran bien.** YouTube traduce esos títulos al español y quita el número del capítulo, así que la app ahora lee la marca en el título original antes que en el traducido. La lista «5 soldados modernos viajan al pasado» tiene los capítulos desordenados y solo el original indicaba `第1季`…`第10季`: ahora se numeran por ese número y se ordenan correctamente, mostrando siempre el título en español.
