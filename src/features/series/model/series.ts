@@ -1,5 +1,13 @@
-import type { Part, PartMetaPatch, Series, SeriesDraft, SeriesStatus } from '../types'
+import type {
+  Part,
+  PartMetaPatch,
+  Series,
+  SeriesChannel,
+  SeriesDraft,
+  SeriesStatus
+} from '../types'
 import { normalizeSemanticFingerprint } from '../../discovery/model/semanticAi'
+import { channelUrlFor } from '../../discovery/model/youtubeApi'
 import {
   YOUTUBE_CHANNEL_FALLBACK,
   YOUTUBE_VIDEO_FALLBACK_TITLE
@@ -145,6 +153,9 @@ export function mergeParts(existing: Part[], incoming: Part[]): Part[] {
             description: part.description ?? previous.description,
             durationSeconds: part.durationSeconds ?? previous.durationSeconds,
             sortOrder: part.sortOrder ?? previous.sortOrder,
+            channelId: part.channelId ?? previous.channelId,
+            channelTitle: part.channelTitle ?? previous.channelTitle,
+            channelUrl: part.channelUrl ?? previous.channelUrl,
             playback: pickPlaybackPosition(previous.playback, part.playback),
             addedAt: previous.addedAt
           }
@@ -258,26 +269,86 @@ export function applyPartMeta(series: Series, videoId: string, patch: PartMetaPa
   return changed ? { ...series, parts, updatedAt: Date.now() } : series
 }
 
-/** Rellena las duraciones que falten a partir de los metadatos de YouTube. */
+/**
+ * Rellena los metadatos que falten (duración, descripción y canal) a partir de
+ * lo que devuelve YouTube. No pisa datos ya guardados.
+ */
 export function applyPartDurations(series: Series, metas: Map<string, PartMetaPatch>): Series {
   let changed = false
   const parts = series.parts.map((part) => {
-    if (part.durationSeconds != null) return part
-
     const meta = metas.get(part.videoId)
     if (!meta) return part
 
-    const durationSeconds = meta.durationSeconds ?? part.durationSeconds
+    const durationSeconds = part.durationSeconds ?? meta.durationSeconds
     const description = part.description ?? meta.description
-    if (durationSeconds === part.durationSeconds && description === part.description) {
+    const channelId = part.channelId ?? meta.channelId
+    const channelTitle = part.channelTitle ?? meta.channelTitle
+    const channelUrl = part.channelUrl ?? meta.channelUrl
+
+    if (
+      durationSeconds === part.durationSeconds &&
+      description === part.description &&
+      channelId === part.channelId &&
+      channelTitle === part.channelTitle &&
+      channelUrl === part.channelUrl
+    ) {
       return part
     }
 
     changed = true
-    return { ...part, durationSeconds, description }
+    return { ...part, durationSeconds, description, channelId, channelTitle, channelUrl }
   })
 
   return changed ? { ...series, parts, updatedAt: Date.now() } : series
+}
+
+/**
+ * Agrupa los canales de los que proceden los capítulos de una serie. Se usa en
+ * la ficha para poder abrir cada canal aunque la serie mezcle varios.
+ */
+export function collectSeriesChannels(series: Series): SeriesChannel[] {
+  const byKey = new Map<string, SeriesChannel>()
+
+  for (const part of series.parts) {
+    const channelTitle = part.channelTitle?.trim()
+    const channelUrl =
+      part.channelUrl ?? (part.channelId ? channelUrlFor(part.channelId) : undefined)
+    const key = part.channelId ?? channelUrl ?? channelTitle
+    if (!key) continue
+
+    const current = byKey.get(key)
+    if (current) {
+      current.parts += 1
+      continue
+    }
+
+    byKey.set(key, {
+      channelId: part.channelId,
+      channelTitle: channelTitle || series.channelTitle,
+      channelUrl,
+      parts: 1
+    })
+  }
+
+  // Las series antiguas no guardaban el canal de cada parte: se mantiene el
+  // canal principal como respaldo para no dejar la ficha sin enlace.
+  if (byKey.size === 0) {
+    const channelUrl =
+      series.channelUrl ?? (series.channelId ? channelUrlFor(series.channelId) : undefined)
+    if (series.channelTitle || channelUrl) {
+      const key = series.channelId ?? channelUrl ?? series.channelTitle
+      byKey.set(key, {
+        channelId: series.channelId,
+        channelTitle: series.channelTitle,
+        channelUrl,
+        parts: series.parts.length
+      })
+    }
+  }
+
+  return [...byKey.values()].sort(
+    (a, b) => b.parts - a.parts || a.channelTitle.localeCompare(b.channelTitle)
+  )
 }
 
 export function mergeSeries(
@@ -417,6 +488,18 @@ export function normalizeSeries(value: Series): Series {
           typeof part.durationSeconds === 'number' ? part.durationSeconds : undefined,
         publishedAt: typeof part.publishedAt === 'string' ? part.publishedAt : undefined,
         thumbnail: typeof part.thumbnail === 'string' ? part.thumbnail : undefined,
+        channelId:
+          typeof part.channelId === 'string' && part.channelId.trim()
+            ? part.channelId.trim()
+            : undefined,
+        channelTitle:
+          typeof part.channelTitle === 'string' && part.channelTitle.trim()
+            ? part.channelTitle.trim()
+            : undefined,
+        channelUrl:
+          typeof part.channelUrl === 'string' && part.channelUrl.trim()
+            ? part.channelUrl.trim()
+            : undefined,
         playback: normalizePlaybackPosition(part.playback),
         addedAt: typeof part.addedAt === 'number' ? part.addedAt : now
       }))

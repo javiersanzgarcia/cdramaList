@@ -103,6 +103,12 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
                       <span className="mt-0.5 block break-words text-xs leading-snug text-ink-soft">
                         {part.title}
                       </span>
+                      {part.channelTitle && part.channelTitle !== series.channelTitle && (
+                        <span className="mt-0.5 flex items-start gap-1 text-[10px] leading-snug text-ink-faint">
+                          <Icon.Youtube className="mt-0.5 size-3 shrink-0" />
+                          <span className="break-words">{part.channelTitle}</span>
+                        </span>
+                      )}
                     </span>
                   </button>
 

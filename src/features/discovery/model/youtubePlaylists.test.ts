@@ -88,4 +88,96 @@ describe('fetchPlaylist', () => {
     expect(playlist.parts[1].partNumber).toBe(1)
     expect(playlist.parts[1].title).toBe(localized1)
   })
+
+  it('guarda el canal de cada vídeo cuando la lista mezcla canales', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        json({
+          items: [
+            {
+              id: 'PLmix',
+              snippet: {
+                title: 'Lista mezclada',
+                channelId: 'playlist-owner',
+                channelTitle: 'Canal de la lista'
+              },
+              contentDetails: { itemCount: 2 }
+            }
+          ]
+        })
+      )
+      .mockResolvedValueOnce(
+        json({
+          items: [
+            {
+              id: 'item2',
+              snippet: {
+                title: 'Capítulo 2',
+                channelId: 'playlist-owner',
+                channelTitle: 'Canal de la lista',
+                videoOwnerChannelId: 'c1',
+                videoOwnerChannelTitle: 'Canal A',
+                publishedAt: '2026-01-02T00:00:00Z'
+              },
+              contentDetails: { videoId: 'vid00000002' }
+            },
+            {
+              id: 'item1',
+              snippet: {
+                title: 'Capítulo 1',
+                channelId: 'playlist-owner',
+                channelTitle: 'Canal de la lista',
+                publishedAt: '2026-01-01T00:00:00Z'
+              },
+              contentDetails: { videoId: 'vid00000001' }
+            }
+          ]
+        })
+      )
+      .mockResolvedValueOnce(
+        json({
+          items: [
+            {
+              id: 'vid00000002',
+              snippet: {
+                title: 'Capítulo 2',
+                channelId: 'c1',
+                channelTitle: 'Canal A',
+                publishedAt: '2026-01-02T00:00:00Z'
+              },
+              contentDetails: { duration: 'PT10M' }
+            },
+            {
+              id: 'vid00000001',
+              snippet: {
+                title: 'Capítulo 1',
+                channelId: 'c2',
+                channelTitle: 'Canal B',
+                publishedAt: '2026-01-01T00:00:00Z'
+              },
+              contentDetails: { duration: 'PT10M' }
+            }
+          ]
+        })
+      )
+    vi.stubGlobal('fetch', fetchMock)
+
+    const playlist = await fetchPlaylist('PLmix', 'clave')
+
+    expect(
+      playlist.parts.find((part) => part.videoId === 'vid00000002')
+    ).toMatchObject({
+      channelId: 'c1',
+      channelTitle: 'Canal A',
+      channelUrl: expect.stringContaining('c1')
+    })
+    expect(
+      playlist.parts.find((part) => part.videoId === 'vid00000001')
+    ).toMatchObject({
+      channelId: 'c2',
+      channelTitle: 'Canal B',
+      channelUrl: expect.stringContaining('c2')
+    })
+  })
 })

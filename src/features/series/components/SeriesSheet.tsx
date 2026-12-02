@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { formatDate, formatDuration } from '../../../shared/lib/format'
 import { partLabel } from '../model/parts'
 import {
+  collectSeriesChannels,
   isSeriesComplete,
   nextPartIndex,
   progressPercent,
@@ -12,7 +13,7 @@ import {
 } from '../model/series'
 import { ORIGIN_COUNTRY_OPTIONS } from '../model/origin'
 import { statusMeta, statusOrder } from '../model/status'
-import { channelUrlFor, youtubeThumbnail } from '../../discovery/model/youtube'
+import { youtubeThumbnail } from '../../discovery/model/youtube'
 import type { ChapterCandidate, SeriesRefreshResult } from '../../discovery/types'
 import type { Series, SeriesOriginCountry, SeriesStatus } from '../types'
 import type { Tag } from '../../tags/types'
@@ -121,8 +122,7 @@ export const SeriesSheet: React.FC<SeriesSheetProps> = ({
   const nextIndex = nextPartIndex(series)
   const nextPart = series.parts[nextIndex]
   const progress = progressPercent(series)
-  const channelUrl =
-    series.channelUrl ?? (series.channelId ? channelUrlFor(series.channelId) : undefined)
+  const channels = collectSeriesChannels(series)
 
   // Solo se conocen las duraciones que ha devuelto YouTube: si falta alguna,
   // el total es parcial y se indica con un «+» para no engañar.
@@ -372,21 +372,44 @@ export const SeriesSheet: React.FC<SeriesSheetProps> = ({
             </span>
           </div>
 
-          <div className="mt-3 flex items-center gap-2 text-xs text-ink-subtle">
-            <Icon.Youtube className="size-4 shrink-0" />
-            <span className="truncate">{series.channelTitle}</span>
-            {channelUrl && (
-              <a
-                href={channelUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="ml-auto inline-flex shrink-0 items-center gap-1 font-medium text-ink-muted transition hover:text-ink-bright"
-              >
-                Ver canal
-                <Icon.ExternalLink className="size-3.5" />
-              </a>
-            )}
-          </div>
+          {channels.length > 0 && (
+            <div className="mt-3">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-subtle">
+                {channels.length === 1 ? 'Canal' : 'Canales'}
+              </p>
+              <ul className="mt-1.5 space-y-1.5">
+                {channels.map((channel) => (
+                  <li
+                    key={channel.channelId ?? channel.channelUrl ?? channel.channelTitle}
+                    className="flex items-start gap-2 text-xs text-ink-subtle"
+                  >
+                    <Icon.Youtube className="mt-0.5 size-4 shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      {channel.channelUrl ? (
+                        <a
+                          href={channel.channelUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex max-w-full items-start gap-1 font-medium text-ink-muted transition hover:text-ink-bright"
+                        >
+                          <span className="break-words">{channel.channelTitle}</span>
+                          <Icon.ExternalLink className="mt-0.5 size-3 shrink-0" />
+                        </a>
+                      ) : (
+                        <span className="break-words font-medium text-ink-muted">
+                          {channel.channelTitle}
+                        </span>
+                      )}
+                      <span className="block text-[10px] text-ink-faint">
+                        {channel.parts}{' '}
+                        {channel.parts === 1 ? 'capítulo' : 'capítulos'}
+                      </span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {publishedLabel && (
             <p className="mt-1.5 text-[11px] text-ink-subtle">Publicada el {publishedLabel}</p>

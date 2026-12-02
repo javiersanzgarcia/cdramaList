@@ -1,7 +1,10 @@
 import type { Part, Series } from '../types'
 import { FAVORITES_REFRESH_COOLDOWN_MS } from './constants'
 import {
+  applyPartDurations,
+  collectSeriesChannels,
   combineSeries,
+  mergeParts,
   normalizePlaybackPosition,
   normalizeSeries,
   pickPlaybackPosition,
@@ -102,5 +105,153 @@ describe('series model', () => {
     expect(normalizeSeries(local).lastFavoritesRefreshAt).toBe(markedAt)
     expect(combineSeries(local, incoming).lastFavoritesRefreshAt).toBe(markedAt)
     expect(combineSeries(incoming, local).lastFavoritesRefreshAt).toBe(markedAt)
+  })
+
+  it('normaliza el canal de cada parte sin tocar el canal principal', () => {
+    const normalized = normalizeSeries(
+      makeSeries({
+        channelTitle: 'Canal principal',
+        parts: [
+          makePart('a', {
+            channelId: ' c1 ',
+            channelTitle: ' Canal A ',
+            channelUrl: ' https://youtube.com/@canal-a '
+          }),
+          makePart('b')
+        ]
+      })
+    )
+
+    expect(normalized.channelTitle).toBe('Canal principal')
+    expect(normalized.parts.find((part) => part.videoId === 'a')).toMatchObject({
+      channelId: 'c1',
+      channelTitle: 'Canal A',
+      channelUrl: 'https://youtube.com/@canal-a'
+    })
+    expect(normalized.parts.find((part) => part.videoId === 'b')?.channelTitle).toBeUndefined()
+  })
+
+  it('conserva el canal de una parte al combinarla con una copia sin canal', () => {
+    const existing = makePart('a', {
+      channelId: 'c1',
+      channelTitle: 'Canal A',
+      channelUrl: 'https://youtube.com/@canal-a'
+    })
+    const incoming = makePart('a', { title: 'Título nuevo' })
+
+    expect(mergeParts([existing], [incoming])).toEqual([
+      {
+        ...existing,
+        title: 'Título nuevo'
+      }
+    ])
+    expect(
+      mergeParts([existing], [
+        { ...incoming, channelId: 'c2', channelTitle: 'Canal B' }
+      ])[0]
+    ).toMatchObject({ channelId: 'c2', channelTitle: 'Canal B' })
+  })
+
+  it('rellena duración, descripción y canal sin pisar los datos existentes', () => {
+    const series = makeSeries({
+      parts: [
+        makePart('a', { durationSeconds: 60, channelTitle: 'Canal A' }),
+        makePart('b')
+      ]
+    })
+
+    const updated = applyPartDurations(
+      series,
+      new Map([
+        [
+          'a',
+          {
+            durationSeconds: 90,
+            description: 'Descripción A',
+            channelId: 'c2',
+            channelTitle: 'Canal B',
+            channelUrl: 'https://youtube.com/@canal-b'
+          }
+        ],
+        [
+          'b',
+          {
+            durationSeconds: 120,
+            channelId: 'c3',
+            channelTitle: 'Canal C',
+            channelUrl: 'https://youtube.com/@canal-c'
+          }
+        ]
+      ])
+    )
+
+    expect(updated.parts.find((part) => part.videoId === 'a')).toMatchObject({
+      durationSeconds: 60,
+      description: 'Descripción A',
+      channelId: 'c2',
+      channelTitle: 'Canal A',
+      channelUrl: 'https://youtube.com/@canal-b'
+    })
+    expect(updated.parts.find((part) => part.videoId === 'b')).toMatchObject({
+      durationSeconds: 120,
+      channelId: 'c3',
+      channelTitle: 'Canal C',
+      channelUrl: 'https://youtube.com/@canal-c'
+    })
+  })
+
+  it('agrupa los canales de las partes y ordena por número de capítulos', () => {
+    const channels = collectSeriesChannels(
+      makeSeries({
+        channelTitle: 'Canal principal',
+        parts: [
+          makePart('a', {
+            channelId: 'c1',
+            channelTitle: 'Canal A',
+            channelUrl: 'https://youtube.com/@canal-a'
+          }),
+          makePart('b', {
+            channelId: 'c1',
+            channelTitle: 'Canal A',
+            channelUrl: 'https://youtube.com/@canal-a'
+          }),
+          makePart('c', { channelId: 'c2', channelTitle: 'Canal B' })
+        ]
+      })
+    )
+
+    expect(channels).toEqual([
+      {
+        channelId: 'c1',
+        channelTitle: 'Canal A',
+        channelUrl: 'https://youtube.com/@canal-a',
+        parts: 2
+      },
+      {
+        channelId: 'c2',
+        channelTitle: 'Canal B',
+        channelUrl: expect.stringContaining('c2'),
+        parts: 1
+      }
+    ])
+  })
+
+  it('usa el canal principal cuando las partes antiguas no guardan canal', () => {
+    const channels = collectSeriesChannels(
+      makeSeries({
+        channelId: 'principal',
+        channelTitle: 'Canal principal',
+        channelUrl: 'https://youtube.com/@principal'
+      })
+    )
+
+    expect(channels).toEqual([
+      {
+        channelId: 'principal',
+        channelTitle: 'Canal principal',
+        channelUrl: 'https://youtube.com/@principal',
+        parts: 2
+      }
+    ])
   })
 })

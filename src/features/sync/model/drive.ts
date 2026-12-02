@@ -270,6 +270,9 @@ function canonicalSeries(series: Series) {
         durationSeconds: part.durationSeconds ?? null,
         publishedAt: part.publishedAt ?? null,
         thumbnail: part.thumbnail ?? null,
+        channelId: part.channelId ?? null,
+        channelTitle: part.channelTitle ?? null,
+        channelUrl: part.channelUrl ?? null,
         playback: part.playback
           ? { seconds: part.playback.seconds, updatedAt: part.playback.updatedAt }
           : null,

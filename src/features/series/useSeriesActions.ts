@@ -170,8 +170,13 @@ export function useSeriesActions({
   async function fillMissingDurations(item: Series): Promise<void> {
     if (!apiKey) return
 
+    // Además de la duración, se completa el canal de cada parte: así las series
+    // antiguas muestran todos sus canales en la ficha sin gastar búsquedas.
     const missing = item.parts.filter(
-      (part) => part.durationSeconds == null && !durationAttemptsRef.current.has(part.videoId)
+      (part) =>
+        (part.durationSeconds == null ||
+          (!part.channelId && !part.channelUrl && !part.channelTitle)) &&
+        !durationAttemptsRef.current.has(part.videoId)
     )
     if (missing.length === 0) return
 

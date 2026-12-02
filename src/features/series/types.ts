@@ -34,6 +34,10 @@ export interface Part {
   durationSeconds?: number
   publishedAt?: string
   thumbnail?: string
+  /** Canal del que procede este vídeo; puede diferir del canal principal. */
+  channelId?: string
+  channelTitle?: string
+  channelUrl?: string
   addedAt: number
   /** Punto desde el que reanudar esta parte; se borra al marcarla como vista. */
   playback?: PlaybackPosition
@@ -50,6 +54,18 @@ export interface PartInfo {
 export interface PartMetaPatch {
   description?: string
   durationSeconds?: number
+  channelId?: string
+  channelTitle?: string
+  channelUrl?: string
+}
+
+/** Canal agrupado a partir de las partes de una serie. */
+export interface SeriesChannel {
+  channelId?: string
+  channelTitle: string
+  channelUrl?: string
+  /** Número de capítulos de la serie subidos por este canal. */
+  parts: number
 }
 
 export interface SemanticFingerprint {

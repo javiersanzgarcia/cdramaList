@@ -200,9 +200,27 @@ export async function discoverSeriesUpdates(
   // coreano/chino. La consulta a `videos.list` ya trae la versión localizada:
   // se aprovecha para refrescarlos sin gastar cuota adicional.
   const parts = series.parts.map((part) => {
-    const localized = referenceVideos.get(part.videoId)?.title
-    return localized && localized !== part.title ? { ...part, title: localized } : part
+    const reference = referenceVideos.get(part.videoId)
+    if (!reference) return part
+
+    const title =
+      reference.title && reference.title !== part.title ? reference.title : part.title
+    const channelId = part.channelId ?? reference.channelId
+    const channelTitle = part.channelTitle ?? reference.channelTitle
+    const channelUrl = part.channelUrl ?? reference.channelUrl
+
+    if (
+      title === part.title &&
+      channelId === part.channelId &&
+      channelTitle === part.channelTitle &&
+      channelUrl === part.channelUrl
+    ) {
+      return part
+    }
+
+    return { ...part, title, channelId, channelTitle, channelUrl }
   })
+  // Puede incluir títulos traducidos o canales recién completados.
   const titlesUpdated = parts.some((part, index) => part !== series.parts[index])
 
   const descriptionTitles: string[] = []

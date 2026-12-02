@@ -27,6 +27,9 @@ export function candidateToPart(
     durationSeconds: candidate.durationSeconds,
     publishedAt: candidate.publishedAt,
     thumbnail: candidate.thumbnail ?? youtubeThumbnail(candidate.videoId),
+    channelId: candidate.channelId,
+    channelTitle: candidate.channelTitle,
+    channelUrl: candidate.channelUrl,
     addedAt: Date.now()
   }
 }

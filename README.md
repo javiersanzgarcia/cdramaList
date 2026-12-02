@@ -6,6 +6,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Fire TV:** se puede usar con el navegador TV Bro; consulta [Instalar en Fire TV](#instalar-en-fire-tv-tv-bro).
 
+## Novedades de la 1.11.6
+
+- **Todos los canales de una serie, desde su ficha.** Cada capítulo guarda el canal del que procede, también cuando una lista mezcla vídeos de varios canales. La ficha muestra la sección «Canal» o «Canales» con un enlace a cada uno y cuántos capítulos aporta, así que ya no hace falta abrir el reproductor para llegar a ellos. La lista de capítulos indica el canal cuando es distinto del principal y el reproductor muestra el canal del capítulo que estás viendo. Las series antiguas completan esta información al abrir su ficha o actualizarlas, reutilizando las consultas de metadatos que ya se hacían.
+
 ## Novedades de la 1.11.5
 
 - **Los títulos ya no se recortan.** La ficha de la serie muestra el título completo, y la lista de capítulos, los candidatos sugeridos y el reproductor muestran el título entero de cada vídeo, envolviendo en varias líneas cuando hace falta, sin puntos suspensivos ni límite de líneas.

@@ -23,4 +23,18 @@ describe('syncSignature', () => {
       syncSignature([{ ...series, lastFavoritesRefreshAt: 1_234 }])
     )
   })
+
+  it('incluye el canal de cada parte en la firma de sincronización', () => {
+    const part = { videoId: 'a', title: 'Parte', addedAt: 1 }
+    const series = makeSeries({ parts: [part] })
+
+    expect(syncSignature([series])).not.toBe(
+      syncSignature([
+        {
+          ...series,
+          parts: [{ ...part, channelId: 'c2', channelTitle: 'Canal B' }]
+        }
+      ])
+    )
+  })
 })

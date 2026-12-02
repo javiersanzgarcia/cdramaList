@@ -134,6 +134,9 @@ export function toPart(video: VideoMeta, info: PartInfo): Part {
     durationSeconds: video.durationSeconds,
     publishedAt: video.publishedAt,
     thumbnail: video.thumbnail ?? youtubeThumbnail(video.videoId),
+    channelId: video.channelId,
+    channelTitle: video.channelTitle,
+    channelUrl: video.channelUrl,
     addedAt: Date.now()
   }
 }

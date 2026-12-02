@@ -111,8 +111,9 @@ export async function fetchPlaylist(
     const videoId = item.contentDetails?.videoId ?? item.snippet.resourceId?.videoId
     // `playlistItems` no trae títulos localizados: se aprovecha la consulta a
     // `videos.list` que ya se hace para las duraciones.
-    const title = durations.get(videoId ?? '')?.title ?? item.snippet.title
-    const originalTitle = durations.get(videoId ?? '')?.originalTitle
+    const meta = videoId ? durations.get(videoId) : undefined
+    const title = meta?.title ?? item.snippet.title
+    const originalTitle = meta?.originalTitle
 
     if (
       !videoId ||
@@ -124,15 +125,28 @@ export async function fetchPlaylist(
     // El título localizado puede haber perdido el número de capítulo: se mira
     // primero el original y se conserva el título traducido para la interfaz.
     const info = detectPartFromTitles(originalTitle, title)
+    // Una lista puede mezclar vídeos de varios canales: se guarda el de cada
+    // parte para poder abrirlos desde la ficha de la serie.
+    const channelId =
+      meta?.channelId ?? item.snippet.videoOwnerChannelId ?? item.snippet.channelId
+    const channelTitle =
+      meta?.channelTitle ||
+      item.snippet.videoOwnerChannelTitle ||
+      item.snippet.channelTitle
+    const channelUrl =
+      meta?.channelUrl ?? (channelId ? channelUrlFor(channelId) : undefined)
     parts.push({
       videoId,
       title,
       partNumber: info.partNumber ?? index + 1,
       totalParts: info.totalParts ?? items.length,
       isFinal: info.isFinal,
-      durationSeconds: durations.get(videoId)?.durationSeconds,
+      durationSeconds: meta?.durationSeconds,
       publishedAt: item.snippet.publishedAt,
       thumbnail: pickThumbnail(item.snippet.thumbnails) ?? youtubeThumbnail(videoId),
+      channelId,
+      channelTitle,
+      channelUrl,
       addedAt: Date.now()
     })
   }

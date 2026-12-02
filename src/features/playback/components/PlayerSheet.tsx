@@ -198,7 +198,7 @@ export const PlayerSheet: React.FC<PlayerSheetProps> = ({
           <div className="min-w-0 flex-1">
             <p className="break-words text-sm font-semibold text-ink">{series.title}</p>
             <p className="truncate text-[11px] text-ink-subtle">
-              {partLabel(part, safeIndex)} · {series.channelTitle}
+              {partLabel(part, safeIndex)} · {part.channelTitle ?? series.channelTitle}
             </p>
           </div>
 
