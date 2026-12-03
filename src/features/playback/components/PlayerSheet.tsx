@@ -8,7 +8,14 @@ import type { PartMetaPatch, Series } from '@/features/series/types'
 import { useSheet } from '@/shared/hooks/useSheet'
 import * as Icon from '@/shared/components/Icons'
 import { YOUTUBE_WATCH_URL } from '@/features/playback/constants'
-import { YouTubePlayer, type YouTubePlayerHandle } from '@/features/playback/components/YouTubePlayer'
+import { PlayerControls } from '@/features/playback/components/PlayerControls'
+import { PlayerDescription } from '@/features/playback/components/PlayerDescription'
+import { PlayerHeader } from '@/features/playback/components/PlayerHeader'
+import { PlayerPartsList } from '@/features/playback/components/PlayerPartsList'
+import {
+  YouTubePlayer,
+  type YouTubePlayerHandle
+} from '@/features/playback/components/YouTubePlayer'
 
 interface PlayerSheetProps {
   series: Series
@@ -35,13 +42,10 @@ export const PlayerSheet: React.FC<PlayerSheetProps> = ({
   const [playerError, setPlayerError] = useState(false)
   const [description, setDescription] = useState('')
   const [descriptionLoading, setDescriptionLoading] = useState(false)
-  const [descriptionExpanded, setDescriptionExpanded] = useState(false)
-  const [descriptionCanExpand, setDescriptionCanExpand] = useState(false)
   const [fetchedDuration, setFetchedDuration] = useState<{
     videoId: string
     seconds: number
   } | null>(null)
-  const descriptionRef = useRef<HTMLParagraphElement>(null)
   const playerRef = useRef<YouTubePlayerHandle>(null)
 
   const seriesRef = useRef(series)
@@ -72,9 +76,6 @@ export const PlayerSheet: React.FC<PlayerSheetProps> = ({
     if (!targetPart || targetPart.videoId !== partVideoId) return
 
     let cancelled = false
-    setDescriptionExpanded(false)
-    setDescriptionCanExpand(false)
-
     const needsDescription = !targetPart.description
     const needsDuration = targetPart.durationSeconds == null
 
@@ -130,14 +131,6 @@ export const PlayerSheet: React.FC<PlayerSheetProps> = ({
     }
   }, [partVideoId, safeIndex, apiKey, series.id])
 
-  useEffect(() => {
-    if (descriptionExpanded || descriptionLoading) return
-
-    const element = descriptionRef.current
-    if (!element) return
-    setDescriptionCanExpand(element.scrollHeight > element.clientHeight + 1)
-  }, [description, descriptionLoading, descriptionExpanded])
-
   if (!part) return null
 
   const watched = series.watched.includes(part.videoId)
@@ -185,33 +178,13 @@ export const PlayerSheet: React.FC<PlayerSheetProps> = ({
       aria-label={`Reproductor de ${series.title}`}
     >
       <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col pb-[calc(env(safe-area-inset-bottom)+1.25rem)]">
-        <header className="sticky top-0 z-10 flex items-center gap-2 border-b border-line-soft bg-canvas/95 px-3 pb-2.5 pt-[calc(env(safe-area-inset-top)+0.6rem)] backdrop-blur-xl">
-          <button
-            type="button"
-            onClick={handleClose}
-            aria-label="Cerrar reproductor"
-            className="grid size-9 shrink-0 place-items-center rounded-full bg-surface text-ink-soft transition hover:text-ink-bright active:scale-90"
-          >
-            <Icon.ChevronLeft className="size-5" />
-          </button>
-
-          <div className="min-w-0 flex-1">
-            <p className="break-words text-sm font-semibold text-ink">{series.title}</p>
-            <p className="truncate text-[11px] text-ink-subtle">
-              {partLabel(part, safeIndex)} · {part.channelTitle ?? series.channelTitle}
-            </p>
-          </div>
-
-          <a
-            href={watchUrl}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="Abrir en YouTube"
-            className="grid size-9 shrink-0 place-items-center rounded-full bg-surface text-ink-muted transition hover:text-ink-bright active:scale-90"
-          >
-            <Icon.ExternalLink className="size-4" />
-          </a>
-        </header>
+        <PlayerHeader
+          title={series.title}
+          partLabel={partLabel(part, safeIndex)}
+          channelTitle={part.channelTitle ?? series.channelTitle}
+          watchUrl={watchUrl}
+          onClose={handleClose}
+        />
 
         <YouTubePlayer
           ref={playerRef}
@@ -274,90 +247,26 @@ export const PlayerSheet: React.FC<PlayerSheetProps> = ({
             </button>
           </div>
 
-          {(description || descriptionLoading) && (
-            <div className="mt-3 rounded-2xl border border-line/80 bg-surface/40 p-3">
-              <p className="text-[10px] font-semibold uppercase tracking-wide text-ink-subtle">
-                Descripción
-              </p>
+          <PlayerDescription
+            key={part.videoId}
+            description={description}
+            loading={descriptionLoading}
+          />
 
-              {descriptionLoading ? (
-                <div className="mt-2 space-y-1.5" aria-hidden="true">
-                  <div className="h-2.5 w-full animate-pulse rounded bg-surface-raised" />
-                  <div className="h-2.5 w-11/12 animate-pulse rounded bg-surface-raised" />
-                  <div className="h-2.5 w-4/5 animate-pulse rounded bg-surface-raised" />
-                </div>
-              ) : (
-                <>
-                  <p
-                    ref={descriptionRef}
-                    className={`mt-1.5 whitespace-pre-line text-xs leading-relaxed text-ink-muted ${
-                      descriptionExpanded ? '' : 'line-clamp-4'
-                    }`}
-                  >
-                    {description}
-                  </p>
-                  {descriptionCanExpand && (
-                    <button
-                      type="button"
-                      onClick={() => setDescriptionExpanded((current) => !current)}
-                      aria-expanded={descriptionExpanded}
-                      className="mt-1.5 text-[11px] font-semibold text-brand-soft transition hover:text-brand-softer active:scale-95"
-                    >
-                      {descriptionExpanded ? 'Ver menos' : 'Ver más'}
-                    </button>
-                  )}
-                </>
-              )}
-            </div>
-          )}
-
-          <div className="mt-3 flex items-center gap-2">
-            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-raised">
-              <div
-                className={`h-full rounded-full transition-all ${complete ? 'bg-success' : 'bg-brand'}`}
-                style={{ width: `${progressPercent(series)}%` }}
-              />
-            </div>
-            <span className="shrink-0 text-[11px] font-medium text-ink-subtle">
-              {watchedTotal}/{total}
-            </span>
-          </div>
-
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => goTo(safeIndex - 1)}
-              disabled={!hasPrevious}
-              className="flex items-center justify-center gap-1.5 rounded-2xl border border-line px-3 py-2.5 text-xs font-semibold text-ink-soft transition hover:border-line-strong hover:text-ink-bright active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-30"
-            >
-              <Icon.ChevronLeft className="size-4" />
-              Anterior
-            </button>
-            <button
-              type="button"
-              onClick={() => goTo(safeIndex + 1)}
-              disabled={!hasNext}
-              className="flex items-center justify-center gap-1.5 rounded-2xl border border-line px-3 py-2.5 text-xs font-semibold text-ink-soft transition hover:border-line-strong hover:text-ink-bright active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-30"
-            >
-              Siguiente
-              <Icon.ChevronRight className="size-4" />
-            </button>
-          </div>
-
-          <div className="mt-2">
-            <button
-              type="button"
-              onClick={() => {
-                onSetWatched(series.id, part.videoId, true)
-                if (hasNext) goTo(safeIndex + 1, false)
-              }}
-              disabled={!hasNext}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand px-4 py-3 text-sm font-semibold text-ink-bright shadow-lg shadow-brand/25 transition hover:bg-brand-bright active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-30"
-            >
-              <Icon.Check className="size-4" />
-              {hasNext ? 'Vista y siguiente' : 'Última parte'}
-            </button>
-          </div>
+          <PlayerControls
+            complete={complete}
+            progress={progressPercent(series)}
+            watchedTotal={watchedTotal}
+            total={total}
+            hasPrevious={hasPrevious}
+            hasNext={hasNext}
+            onPrevious={() => goTo(safeIndex - 1)}
+            onNext={() => goTo(safeIndex + 1)}
+            onMarkNext={() => {
+              onSetWatched(series.id, part.videoId, true)
+              if (hasNext) goTo(safeIndex + 1, false)
+            }}
+          />
         </div>
 
         <section className="px-4 pt-6">
@@ -368,70 +277,7 @@ export const PlayerSheet: React.FC<PlayerSheetProps> = ({
             <span className="text-[11px] text-ink-faint">{watchedTotal} vistas</span>
           </div>
 
-          <ul className="mt-2 space-y-1">
-            {series.parts.map((item, itemIndex) => {
-              const isWatched = series.watched.includes(item.videoId)
-              const isCurrent = itemIndex === safeIndex
-              const itemDuration = formatDuration(item.durationSeconds)
-
-              return (
-                <li key={item.videoId}>
-                  <button
-                    type="button"
-                    onClick={() => goTo(itemIndex)}
-                    aria-current={isCurrent ? 'true' : undefined}
-                    className={`flex w-full items-center gap-2.5 rounded-2xl border p-2 text-left transition active:scale-[0.995] ${
-                      isCurrent
-                        ? 'border-brand/40 bg-brand/10'
-                        : 'border-transparent hover:bg-surface/70'
-                    }`}
-                  >
-                    <span className="relative aspect-video w-20 shrink-0 overflow-hidden rounded-lg bg-surface">
-                      {item.thumbnail && (
-                        <img
-                          src={item.thumbnail}
-                          alt=""
-                          loading="lazy"
-                          onError={(event) => {
-                            event.currentTarget.style.display = 'none'
-                          }}
-                          className="size-full object-cover"
-                        />
-                      )}
-                      {isCurrent && (
-                        <span className="absolute inset-0 grid place-items-center bg-overlay/55">
-                          <Icon.Play className="size-5 text-ink-bright" />
-                        </span>
-                      )}
-                    </span>
-
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-center gap-1.5 text-[11px] font-semibold text-brand-soft">
-                        {partLabel(item, itemIndex)}
-                        {itemDuration && (
-                          <span className="font-normal text-ink-faint">· {itemDuration}</span>
-                        )}
-                      </span>
-                      <span className="mt-0.5 block break-words text-xs leading-snug text-ink-soft">
-                        {item.title}
-                      </span>
-                    </span>
-
-                    <span
-                      className={`grid size-6 shrink-0 place-items-center rounded-full ${
-                        isWatched
-                          ? 'bg-success/15 text-success-soft'
-                          : 'bg-surface-raised/70 text-ink-faint'
-                      }`}
-                      aria-hidden="true"
-                    >
-                      <Icon.Check className="size-3.5" />
-                    </span>
-                  </button>
-                </li>
-              )
-            })}
-          </ul>
+          <PlayerPartsList series={series} currentIndex={safeIndex} onGoTo={goTo} />
         </section>
       </div>
     </div>
