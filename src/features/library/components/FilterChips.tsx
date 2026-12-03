@@ -10,12 +10,25 @@ const filters: { value: Filter; label: string }[] = [
   { value: 'favorites', label: 'Favoritas' }
 ]
 
+const superFavoritesFilter: { value: Filter; label: string } = {
+  value: 'superfavorites',
+  label: 'Superfavoritas'
+}
+
 interface FilterChipsProps {
   value: Filter
   onChange: (filter: Filter) => void
+  /** Muestra el filtro de superfavoritas (solo tiene sentido en «Mi lista»). */
+  includeSuperFavorites?: boolean
 }
 
-export const FilterChips: React.FC<FilterChipsProps> = ({ value, onChange }) => {
+export const FilterChips: React.FC<FilterChipsProps> = ({
+  value,
+  onChange,
+  includeSuperFavorites = false
+}) => {
+  const options = includeSuperFavorites ? [...filters, superFavoritesFilter] : filters
+
   return (
     <div className="relative mt-3 min-w-0 flex-1">
       <select
@@ -26,7 +39,7 @@ export const FilterChips: React.FC<FilterChipsProps> = ({ value, onChange }) => 
         aria-label="Filtrar series"
         className="w-full cursor-pointer appearance-none rounded-full border border-line bg-surface/70 py-2 pl-4 pr-11 text-sm font-semibold text-ink outline-none transition hover:border-line-strong focus:border-brand/60 focus:ring-2 focus:ring-brand/25"
       >
-        {filters.map((filter) => (
+        {options.map((filter) => (
           <option key={filter.value} value={filter.value} className="bg-surface text-ink">
             {filter.label}
           </option>

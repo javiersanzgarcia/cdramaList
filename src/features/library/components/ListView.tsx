@@ -82,7 +82,11 @@ export const ListView: React.FC<ListViewProps> = ({
 
           <SearchBar value={query} onChange={onQueryChange} />
           <div className="flex gap-2">
-            <FilterChips value={listFilter} onChange={onListFilterChange} />
+            <FilterChips
+              value={listFilter}
+              onChange={onListFilterChange}
+              includeSuperFavorites
+            />
             <SortSelect value={sort} onChange={onSortChange} />
           </div>
 

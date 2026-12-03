@@ -60,8 +60,13 @@ export function filterSeries(series: Series[], query: string, filter: Filter): S
       item.channelTitle.toLowerCase().includes(term)
 
     const matchesFilter =
-      filter === 'all' ||
-      (filter === 'favorites' ? item.favorite : seriesStatus(item) === filter)
+      filter === 'all'
+        ? true
+        : filter === 'favorites'
+          ? item.favorite
+          : filter === 'superfavorites'
+            ? item.favorite && item.superFavorite === true
+            : seriesStatus(item) === filter
 
     return matchesQuery && matchesFilter
   })

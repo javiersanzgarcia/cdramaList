@@ -5,7 +5,7 @@ import type { DriveSync } from '../sync/types'
 
 export type SeriesStatus = 'watching' | 'planned' | 'completed'
 
-export type Filter = 'all' | SeriesStatus | 'favorites'
+export type Filter = 'all' | SeriesStatus | 'favorites' | 'superfavorites'
 
 /** Criterio de ordenación de «Mi lista». */
 export type SeriesSort = 'recent' | 'created' | 'title' | 'progress' | 'favorites'

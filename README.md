@@ -6,6 +6,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Fire TV:** se puede usar con el navegador TV Bro; consulta [Instalar en Fire TV](#instalar-en-fire-tv-tv-bro).
 
+## Novedades de la 1.11.8
+
+- **Filtro «Superfavoritas» en «Mi lista».** El selector de filtros de la pestaña «Mi lista» incluye ahora **Superfavoritas**, que muestra solo las favoritas marcadas con la estrella. En Inicio el filtro sigue igual, sin esa opción.
+
 ## Novedades de la 1.11.7
 
 - **Superfavoritas: las series que quieres comprobar siempre.** Dentro de tus favoritas, marca con la estrella las que no quieres perder de vista. Al pulsar **Actualizar todas las favoritas** se revisan siempre, aunque se hayan comprobado hace menos de 48 horas y sin consumir el hueco de las 12 favoritas normales del lote. La estrella aparece en la ficha y junto al canal en las tarjetas, y se sincroniza con Drive. Si quitas una serie de favoritas, también deja de ser superfavorita.
@@ -209,7 +213,7 @@ Las etiquetas son globales: cada serie guarda solo el id de las que tiene asigna
 
 Marca series como favoritas (el corazón de la tarjeta o de la ficha) y filtra por **Favoritas**. Con el filtro de favoritas activo aparece el botón **Actualizar todas las favoritas**, que busca capítulos nuevos en todas ellas de una vez.
 
-Las **superfavoritas** son favoritas con estrella: se revisan siempre en ese botón, aunque se hayan buscado hace menos de 48 horas, y no ocupan uno de los 12 huecos reservados a las favoritas normales. Para marcarlas, abre la ficha, pulsa el corazón y después la estrella que aparece debajo.
+Las **superfavoritas** son favoritas con estrella: se revisan siempre en ese botón, aunque se hayan buscado hace menos de 48 horas, y no ocupan uno de los 12 huecos reservados a las favoritas normales. Para marcarlas, abre la ficha, pulsa el corazón y después la estrella que aparece debajo. En «Mi lista» puedes elegir el filtro **Superfavoritas** para ver solo esas series.
 
 - Mientras trabaja, la app avisa de que no cierres ni cambies de pantalla, porque el lote puede tardar.
 - Las series con novedades se abren **en cola**: revisas la primera y pasas a la siguiente con **Revisar siguiente serie**.

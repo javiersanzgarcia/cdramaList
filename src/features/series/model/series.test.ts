@@ -4,6 +4,7 @@ import {
   applyPartDurations,
   collectSeriesChannels,
   combineSeries,
+  filterSeries,
   mergeParts,
   normalizePlaybackPosition,
   normalizeSeries,
@@ -120,6 +121,25 @@ describe('series model', () => {
     expect(result.selected.map((item) => item.id)).toEqual(['super', 'normal-pendiente'])
     expect(result.skipped).toBe(1)
     expect(result.remaining).toBe(0)
+  })
+
+  it('filtra solo las superfavoritas de «Mi lista»', () => {
+    const series = [
+      makeSeries({ id: 'super', favorite: true, superFavorite: true }),
+      makeSeries({ id: 'favorita', favorite: true }),
+      makeSeries({ id: 'normal' }),
+      // Aunque llegue una marca huérfana, sin favorita no cuenta.
+      makeSeries({ id: 'huerfana', favorite: false, superFavorite: true })
+    ]
+
+    expect(filterSeries(series, '', 'superfavorites').map((item) => item.id)).toEqual([
+      'super'
+    ])
+    expect(filterSeries(series, '', 'favorites').map((item) => item.id)).toEqual([
+      'super',
+      'favorita'
+    ])
+    expect(filterSeries(series, '', 'all')).toHaveLength(4)
   })
 
   it('solo considera superfavorita si la serie sigue siendo favorita', () => {
