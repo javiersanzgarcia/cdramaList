@@ -1,6 +1,6 @@
 import type React from 'react'
 import type { FavoritesMessage } from '@/features/library/hooks/useFavoritesRefresh'
-import * as Icon from '@/shared/components/Icons'
+import * as Icon from '@/components/Icons'
 
 interface FavoritesRefreshPanelProps {
   busy: boolean

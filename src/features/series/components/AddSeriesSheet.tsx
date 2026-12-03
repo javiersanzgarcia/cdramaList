@@ -1,5 +1,5 @@
 import type React from 'react'
-import { useSheet } from '@/shared/hooks/useSheet'
+import { useSheet } from '@/hooks/useSheet'
 import { AddSeriesAttachedCard } from '@/features/series/components/AddSeriesAttachedCard'
 import { AddSeriesError } from '@/features/series/components/AddSeriesError'
 import { AddSeriesHeader } from '@/features/series/components/AddSeriesHeader'

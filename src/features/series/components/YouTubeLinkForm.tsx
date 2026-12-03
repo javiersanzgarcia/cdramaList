@@ -1,6 +1,6 @@
 import type React from 'react'
 import type { FormEventHandler } from 'react'
-import * as Icon from '@/shared/components/Icons'
+import * as Icon from '@/components/Icons'
 
 interface YouTubeLinkFormProps {
   mode: 'add' | 'create'

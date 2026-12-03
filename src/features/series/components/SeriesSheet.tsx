@@ -7,11 +7,11 @@ import {
   progressPercent,
   seriesStatus,
   watchedCount
-} from '@/features/series/model/series'
+} from '@/features/series/services/series'
 import type { Series, SeriesOriginCountry, SeriesStatus } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
-import { formatDate, formatDuration } from '@/shared/lib/format'
-import { useSheet } from '@/shared/hooks/useSheet'
+import { formatDate, formatDuration } from '@/utils/format'
+import { useSheet } from '@/hooks/useSheet'
 import { SeriesAliasesEditor } from '@/features/series/components/SeriesAliasesEditor'
 import { SeriesCover } from '@/features/series/components/SeriesCover'
 import { SeriesFooterActions } from '@/features/series/components/SeriesFooterActions'

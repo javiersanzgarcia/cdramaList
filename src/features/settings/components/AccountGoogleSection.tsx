@@ -1,6 +1,6 @@
 import type React from 'react'
 import type { DriveSync, GoogleUser } from '@/features/sync/types'
-import * as Icon from '@/shared/components/Icons'
+import * as Icon from '@/components/Icons'
 
 interface AccountGoogleSectionProps {
   user: GoogleUser | null

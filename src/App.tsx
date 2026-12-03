@@ -1,5 +1,5 @@
-import { AppView } from '@/app/components/AppView'
-import { useAppController } from '@/app/useAppController'
+import { AppView } from '@/pages/AppView'
+import { useAppController } from '@/hooks/useAppController'
 
 const App = () => {
   const controller = useAppController()

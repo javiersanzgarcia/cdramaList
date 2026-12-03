@@ -1,6 +1,6 @@
 import type React from 'react'
 import type { ReactNode } from 'react'
-import { continueWatching } from '@/features/series/model/series'
+import { continueWatching } from '@/features/series/services/series'
 import type { Filter, Series } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
 import { ContinueWatchingRow } from '@/features/library/components/ContinueWatchingRow'
@@ -12,7 +12,7 @@ import {
   useFavoritesRefresh,
   type FavoritesRefreshResult
 } from '@/features/library/hooks/useFavoritesRefresh'
-import * as Icon from '@/shared/components/Icons'
+import * as Icon from '@/components/Icons'
 
 interface HomeViewProps {
   header: ReactNode

@@ -1,7 +1,7 @@
 import type React from 'react'
-import { formatDuration } from '@/shared/lib/format'
+import { formatDuration } from '@/utils/format'
 import type { ChapterCandidate } from '@/features/discovery/types'
-import * as Icon from '@/shared/components/Icons'
+import * as Icon from '@/components/Icons'
 
 interface CandidateCardProps {
   candidate: ChapterCandidate
@@ -55,9 +55,7 @@ export const CandidateCard: React.FC<CandidateCardProps> = ({
         </a>
 
         <div className="min-w-0 flex-1">
-          <p className="break-words text-xs leading-snug text-ink-strong">
-            {candidate.title}
-          </p>
+          <p className="break-words text-xs leading-snug text-ink-strong">{candidate.title}</p>
           <p className="mt-0.5 truncate text-[10px] text-ink-subtle">
             {candidate.channelTitle}
             {duration ? ` · ${duration}` : ''}

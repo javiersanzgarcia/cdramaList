@@ -12,13 +12,16 @@ import {
   YOUTUBE_PLAYER_ENDED_STATE,
   YOUTUBE_PLAYER_PAUSED_STATE,
   YOUTUBE_PLAYER_PLAYING_STATE
-} from '@/features/playback/constants'
-import { createIframeBridge, type IframeBridge } from '@/features/playback/model/iframeBridge'
+} from '@/features/playback/services/constants'
+import {
+  createIframeBridge,
+  type IframeBridge
+} from '@/features/playback/services/iframeBridge'
 import {
   loadYouTubeApi,
   type PlaybackHandle,
   type YTPlayer
-} from '@/features/playback/model/youtubePlayerApi'
+} from '@/features/playback/services/youtubePlayerApi'
 
 const ENDED = YOUTUBE_PLAYER_ENDED_STATE
 const PLAYING = YOUTUBE_PLAYER_PLAYING_STATE

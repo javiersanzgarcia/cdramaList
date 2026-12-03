@@ -3,7 +3,7 @@ import type { ChapterCandidate } from '@/features/discovery/types'
 import type { Series, SeriesDraft } from '@/features/series/types'
 import { AddSeriesSuggestion } from '@/features/series/components/AddSeriesSuggestion'
 import { SeriesDraftPartsReview } from '@/features/series/components/SeriesDraftPartsReview'
-import * as Icon from '@/shared/components/Icons'
+import * as Icon from '@/components/Icons'
 
 export interface CandidateMessage {
   kind: 'ok' | 'error'

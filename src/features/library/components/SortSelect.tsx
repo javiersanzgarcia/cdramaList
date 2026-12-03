@@ -1,6 +1,6 @@
 import type React from 'react'
 import type { SeriesSort } from '@/features/series/types'
-import * as Icon from '@/shared/components/Icons'
+import * as Icon from '@/components/Icons'
 
 const options: { value: SeriesSort; label: string }[] = [
   { value: 'recent', label: 'Recientes' },

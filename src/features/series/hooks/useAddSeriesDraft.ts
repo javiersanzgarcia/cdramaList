@@ -4,9 +4,9 @@ import {
   buildCandidateState,
   parseCandidateNumber,
   validateCandidateNumber
-} from '@/features/discovery/model/candidates'
-import { sortParts } from '@/features/series/model/parts'
-import { findExistingSeries } from '@/features/series/model/series'
+} from '@/features/discovery/services/candidates'
+import { sortParts } from '@/features/series/services/parts'
+import { findExistingSeries } from '@/features/series/services/series'
 import type { ChapterCandidate } from '@/features/discovery/types'
 import type { Part, Series, SeriesDraft } from '@/features/series/types'
 import {
@@ -14,8 +14,8 @@ import {
   discoverPlaylist,
   discoverVideoSeries,
   fetchManualVideo
-} from '@/features/discovery/model/youtubeDrafts'
-import { parseYouTubeUrl, YouTubeError } from '@/features/discovery/model/youtube'
+} from '@/features/discovery/services/youtubeDrafts'
+import { parseYouTubeUrl, YouTubeError } from '@/features/discovery/services/youtube'
 import type { CandidateMessage } from '@/features/series/components/AddSeriesPreview'
 
 export type AddSeriesPhase = 'input' | 'loading' | 'preview' | 'error'

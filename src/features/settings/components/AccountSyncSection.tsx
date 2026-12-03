@@ -1,8 +1,8 @@
 import type React from 'react'
 import type { DriveSync, GoogleUser } from '@/features/sync/types'
-import { formatDateTime } from '@/shared/lib/format'
+import { formatDateTime } from '@/utils/format'
 import { AccountDriveGuide } from '@/features/settings/components/AccountDriveGuide'
-import * as Icon from '@/shared/components/Icons'
+import * as Icon from '@/components/Icons'
 
 interface AccountSyncSectionProps {
   user: GoogleUser | null

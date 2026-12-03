@@ -1,6 +1,6 @@
 import type React from 'react'
 import type { ReactNode } from 'react'
-import { filterSeries, sortSeries } from '@/features/series/model/series'
+import { filterSeries, sortSeries } from '@/features/series/services/series'
 import type { Filter, Series, SeriesSort } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
 import { EmptyState } from '@/features/library/components/EmptyState'
@@ -8,7 +8,7 @@ import { FilterChips } from '@/features/library/components/FilterChips'
 import { SearchBar } from '@/features/library/components/SearchBar'
 import { SortSelect } from '@/features/library/components/SortSelect'
 import { TagFilterBar } from '@/features/tags/components/TagFilterBar'
-import * as Icon from '@/shared/components/Icons'
+import * as Icon from '@/components/Icons'
 import { SeriesCard } from '@/features/library/components/SeriesCard'
 
 interface ListViewProps {

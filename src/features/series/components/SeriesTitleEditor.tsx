@@ -2,7 +2,7 @@ import type React from 'react'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { Series } from '@/features/series/types'
-import * as Icon from '@/shared/components/Icons'
+import * as Icon from '@/components/Icons'
 
 interface SeriesTitleEditorProps {
   series: Series

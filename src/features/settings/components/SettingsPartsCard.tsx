@@ -1,5 +1,5 @@
 import type React from 'react'
-import * as Icon from '@/shared/components/Icons'
+import * as Icon from '@/components/Icons'
 
 export const SettingsPartsCard: React.FC = () => {
   return (

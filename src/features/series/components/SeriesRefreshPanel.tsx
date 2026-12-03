@@ -4,11 +4,11 @@ import {
   buildCandidateState,
   parseCandidateNumber,
   validateCandidateNumber
-} from '@/features/discovery/model/candidates'
+} from '@/features/discovery/services/candidates'
 import type { ChapterCandidate, SeriesRefreshResult } from '@/features/discovery/types'
 import type { Series } from '@/features/series/types'
 import { CandidateCard } from '@/features/series/components/CandidateCard'
-import * as Icon from '@/shared/components/Icons'
+import * as Icon from '@/components/Icons'
 
 interface SeriesRefreshPanelProps {
   series: Series

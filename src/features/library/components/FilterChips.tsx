@@ -1,6 +1,6 @@
 import type React from 'react'
 import type { Filter } from '@/features/series/types'
-import * as Icon from '@/shared/components/Icons'
+import * as Icon from '@/components/Icons'
 
 const FILTERS: { value: Filter; label: string }[] = [
   { value: 'all', label: 'Todas' },

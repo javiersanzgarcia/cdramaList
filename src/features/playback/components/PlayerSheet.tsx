@@ -1,13 +1,17 @@
 import type React from 'react'
 import { useEffect, useRef, useState } from 'react'
-import { formatDuration } from '@/shared/lib/format'
-import { partLabel } from '@/features/series/model/parts'
-import { progressPercent, resumeSeconds, watchedCount } from '@/features/series/model/series'
-import { fetchVideoMeta } from '@/features/discovery/model/youtubeApi'
+import { formatDuration } from '@/utils/format'
+import { partLabel } from '@/features/series/services/parts'
+import {
+  progressPercent,
+  resumeSeconds,
+  watchedCount
+} from '@/features/series/services/series'
+import { fetchVideoMeta } from '@/features/discovery/services/youtubeApi'
 import type { PartMetaPatch, Series } from '@/features/series/types'
-import { useSheet } from '@/shared/hooks/useSheet'
-import * as Icon from '@/shared/components/Icons'
-import { YOUTUBE_WATCH_URL } from '@/features/playback/constants'
+import { useSheet } from '@/hooks/useSheet'
+import * as Icon from '@/components/Icons'
+import { YOUTUBE_WATCH_URL } from '@/features/playback/services/constants'
 import { PlayerControls } from '@/features/playback/components/PlayerControls'
 import { PlayerDescription } from '@/features/playback/components/PlayerDescription'
 import { PlayerHeader } from '@/features/playback/components/PlayerHeader'

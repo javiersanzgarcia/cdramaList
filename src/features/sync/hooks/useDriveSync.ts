@@ -6,11 +6,16 @@ import {
   revokeGoogleToken,
   storeDriveToken,
   tokenIsValid
-} from '@/features/sync/model/google'
-import { DriveError, pullFromDrive, pushToDrive, syncSignature } from '@/features/sync/model/drive'
-import { mergeSeriesCollections } from '@/features/series/model/series'
-import { mergeTagCollections, pruneSeriesTags } from '@/features/tags/model/tags'
-import { AUTO_SYNC_DEBOUNCE_MS } from '@/features/sync/model/constants'
+} from '@/features/sync/services/google'
+import {
+  DriveError,
+  pullFromDrive,
+  pushToDrive,
+  syncSignature
+} from '@/features/sync/services/drive'
+import { mergeSeriesCollections } from '@/features/series/services/series'
+import { mergeTagCollections, pruneSeriesTags } from '@/features/tags/services/tags'
+import { AUTO_SYNC_DEBOUNCE_MS } from '@/features/sync/services/constants'
 import type {
   AccessToken,
   DrivePersistenceState,
@@ -21,7 +26,7 @@ import type {
 } from '@/features/sync/types'
 import type { Series } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
-import { useAppStore } from '@/store/appStore'
+import { useAppStore } from '@/context/appStore'
 
 type DriveState = DrivePersistenceState
 

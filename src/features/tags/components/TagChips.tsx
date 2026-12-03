@@ -1,6 +1,6 @@
 import type React from 'react'
 import type { Tag } from '@/features/tags/types'
-import * as Icon from '@/shared/components/Icons'
+import * as Icon from '@/components/Icons'
 
 interface TagChipsProps {
   tags: Tag[]

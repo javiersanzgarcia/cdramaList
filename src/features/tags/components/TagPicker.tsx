@@ -1,11 +1,11 @@
 import type React from 'react'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { normalizeTagName, resolveSeriesTags } from '@/features/tags/model/tags'
-import { MAX_TAG_NAME_LENGTH } from '@/features/tags/model/constants'
+import { normalizeTagName, resolveSeriesTags } from '@/features/tags/services/tags'
+import { MAX_TAG_NAME_LENGTH } from '@/features/tags/services/constants'
 import type { Tag } from '@/features/tags/types'
 import type { Series } from '@/features/series/types'
-import * as Icon from '@/shared/components/Icons'
+import * as Icon from '@/components/Icons'
 
 interface TagPickerProps {
   series: Series

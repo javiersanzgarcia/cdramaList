@@ -6,7 +6,7 @@ import { SettingsApiKeyCard } from '@/features/settings/components/SettingsApiKe
 import { SettingsDataCard } from '@/features/settings/components/SettingsDataCard'
 import { SettingsInstallCard } from '@/features/settings/components/SettingsInstallCard'
 import { SettingsPartsCard } from '@/features/settings/components/SettingsPartsCard'
-import { TopBar } from '@/shared/components/TopBar'
+import { TopBar } from '@/components/TopBar'
 
 interface SettingsViewProps {
   apiKey: string

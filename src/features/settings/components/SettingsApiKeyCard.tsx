@@ -1,6 +1,6 @@
 import type React from 'react'
 import { useState } from 'react'
-import * as Icon from '@/shared/components/Icons'
+import * as Icon from '@/components/Icons'
 
 interface SettingsApiKeyCardProps {
   apiKey: string

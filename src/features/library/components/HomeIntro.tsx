@@ -2,7 +2,7 @@ import type React from 'react'
 import { FilterChips } from '@/features/library/components/FilterChips'
 import { SearchBar } from '@/features/library/components/SearchBar'
 import type { Filter } from '@/features/series/types'
-import * as Icon from '@/shared/components/Icons'
+import * as Icon from '@/components/Icons'
 
 interface HomeIntroProps {
   apiKeyConfigured: boolean

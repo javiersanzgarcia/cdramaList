@@ -6,6 +6,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Fire TV:** se puede usar con el navegador TV Bro; consulta [Instalar en Fire TV](#instalar-en-fire-tv-tv-bro).
 
+## Novedades de la 1.12.0
+
+- **Mejoras internas sin cambios de uso.** El código se reorganiza por funcionalidad con una estructura común: `components/`, `hooks/`, `services/` y `types/` dentro de cada feature, más un `index.ts` por feature que expone su API pública. Las piezas compartidas pasan a `components/`, `hooks/`, `utils/`, `context/`, `types/` y `pages/` en la raíz de `src/`. La app sigue funcionando igual.
+
 ## Novedades de la 1.11.10
 
 - **Mejoras internas sin cambios de uso.** Los componentes más grandes de la app se dividen en piezas más pequeñas y fáciles de mantener: portada, ajustes, cuenta, fichas, reproductor e iconos. La app sigue funcionando igual.
@@ -366,21 +370,27 @@ npm run lint     # lint con oxlint
 
 ```text
 src/
-├── app/                 # composición raíz, navegación y tipos de aplicación
+├── components/          # UI reutilizable (iconos, barra, overlays, etc.)
+├── context/             # estado global con Zustand y migración de localStorage
 ├── features/
-│   ├── discovery/       # model/ (API, playlists, ranking, IA semántica), types.ts
-│   ├── library/         # componentes del inicio, lista y tarjetas
-│   ├── playback/        # componentes de reproducción
-│   ├── series/          # components/, model/ (partes, títulos, progreso), types.ts
-│   ├── settings/        # componentes de ajustes y cuenta
-│   └── sync/            # hooks/, model/, types.ts para Google Drive
-├── shared/              # UI, hooks y utilidades reutilizables
-├── store/               # Zustand persistido y migración de localStorage
+│   ├── discovery/       # services/ (API, playlists, ranking, IA), types/, index.ts
+│   ├── library/         # components/, hooks/ e index.ts
+│   ├── playback/        # components/, services/ e index.ts
+│   ├── series/          # components/, hooks/, services/, types/ e index.ts
+│   ├── settings/        # components/ e index.ts
+│   ├── sync/            # hooks/, services/, types/ e index.ts
+│   └── tags/            # components/, hooks/, services/, types/ e index.ts
+├── hooks/               # hooks globales (persistencia, revisión, hojas…)
+├── pages/               # composición raíz de la app y overlays
 ├── styles/
 │   └── colors.css       # paleta única de la app (tokens semánticos)
-├── App.tsx               # composición de features
-└── index.css             # Tailwind y estilos base
+├── types/               # tipos globales de la aplicación
+├── utils/               # funciones puras y constantes transversales
+├── App.tsx              # entrada de la app
+└── index.css            # Tailwind y estilos base
 ```
+
+Cada feature expone su API pública desde su propio `index.ts`. Las importaciones internas siguen usando el alias `@/` y las rutas concretas para evitar ciclos entre módulos.
 
 ### Colores
 

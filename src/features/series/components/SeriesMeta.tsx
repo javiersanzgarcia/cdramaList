@@ -1,6 +1,6 @@
 import type React from 'react'
-import { ORIGIN_COUNTRY_OPTIONS } from '@/features/series/model/origin'
-import { statusMeta, statusOrder } from '@/features/series/model/status'
+import { ORIGIN_COUNTRY_OPTIONS } from '@/features/series/services/origin'
+import { statusMeta, statusOrder } from '@/features/series/services/status'
 import type {
   Series,
   SeriesChannel,
@@ -9,7 +9,7 @@ import type {
 } from '@/features/series/types'
 import { TagPicker } from '@/features/tags/components/TagPicker'
 import type { Tag } from '@/features/tags/types'
-import * as Icon from '@/shared/components/Icons'
+import * as Icon from '@/components/Icons'
 
 interface SeriesMetaProps {
   series: Series

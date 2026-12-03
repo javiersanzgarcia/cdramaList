@@ -1,10 +1,10 @@
 import type React from 'react'
-import { formatDuration } from '@/shared/lib/format'
-import { partLabel } from '@/features/series/model/parts'
+import { formatDuration } from '@/utils/format'
+import { partLabel } from '@/features/series/services/parts'
 import type { ChapterCandidate } from '@/features/discovery/types'
 import type { Part } from '@/features/series/types'
 import { CandidateCard } from '@/features/series/components/CandidateCard'
-import * as Icon from '@/shared/components/Icons'
+import * as Icon from '@/components/Icons'
 
 interface SeriesDraftPartsReviewProps {
   parts: Part[]

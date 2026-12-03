@@ -2,8 +2,8 @@ import type React from 'react'
 import { AccountGoogleSection } from '@/features/settings/components/AccountGoogleSection'
 import { AccountSyncSection } from '@/features/settings/components/AccountSyncSection'
 import type { DriveSync, GoogleUser } from '@/features/sync/types'
-import { useSheet } from '@/shared/hooks/useSheet'
-import * as Icon from '@/shared/components/Icons'
+import { useSheet } from '@/hooks/useSheet'
+import * as Icon from '@/components/Icons'
 
 interface AccountSheetProps {
   user: GoogleUser | null

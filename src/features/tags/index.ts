@@ -1,0 +1,7 @@
+export * from '@/features/tags/types'
+export * from '@/features/tags/components/TagChips'
+export * from '@/features/tags/components/TagFilterBar'
+export * from '@/features/tags/components/TagManagerSheet'
+export * from '@/features/tags/components/TagPicker'
+export * from '@/features/tags/hooks/useTagActions'
+export * from '@/features/tags/services/tags'
