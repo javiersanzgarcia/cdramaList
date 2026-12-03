@@ -97,6 +97,46 @@ describe('series model', () => {
     expect(result.remaining).toBe(1)
   })
 
+  it('revisa siempre las superfavoritas aunque tengan la marca reciente', () => {
+    const now = 2_000_000_000
+    const favorites = [
+      makeSeries({
+        id: 'super',
+        favorite: true,
+        superFavorite: true,
+        lastFavoritesRefreshAt: now - 1_000
+      }),
+      makeSeries({
+        id: 'normal-reciente',
+        favorite: true,
+        lastFavoritesRefreshAt: now - 2_000
+      }),
+      makeSeries({ id: 'normal-pendiente', favorite: true })
+    ]
+
+    const result = selectFavoritesForRefresh(favorites, now, 1)
+
+    // La superfavorita entra siempre y no consume el hueco de las normales.
+    expect(result.selected.map((item) => item.id)).toEqual(['super', 'normal-pendiente'])
+    expect(result.skipped).toBe(1)
+    expect(result.remaining).toBe(0)
+  })
+
+  it('solo considera superfavorita si la serie sigue siendo favorita', () => {
+    expect(
+      normalizeSeries(makeSeries({ favorite: true, superFavorite: true })).superFavorite
+    ).toBe(true)
+    expect(
+      normalizeSeries(makeSeries({ favorite: false, superFavorite: true })).superFavorite
+    ).toBe(false)
+    expect(
+      combineSeries(
+        makeSeries({ favorite: true, superFavorite: true, updatedAt: 2 }),
+        makeSeries({ favorite: true, updatedAt: 1 })
+      ).superFavorite
+    ).toBe(true)
+  })
+
   it('conserva la marca del lote de favoritas al normalizar y sincronizar', () => {
     const markedAt = 987_654
     const local = makeSeries({ lastFavoritesRefreshAt: markedAt, updatedAt: 10 })

@@ -33,6 +33,7 @@ interface SeriesSheetProps {
   onClose: () => void
   onPlay: (series: Series, index: number) => void
   onToggleFavorite: (id: string) => void
+  onToggleSuperFavorite: (id: string) => void
   onSetThumbnail: (id: string, thumbnail: string) => void
   onSetStatus: (id: string, status: SeriesStatus) => void
   onSetWatched: (seriesId: string, videoId: string, watched: boolean) => void
@@ -71,6 +72,7 @@ export const SeriesSheet: React.FC<SeriesSheetProps> = ({
   onClose,
   onPlay,
   onToggleFavorite,
+  onToggleSuperFavorite,
   onSetThumbnail,
   onSetStatus,
   onSetWatched,
@@ -269,20 +271,54 @@ export const SeriesSheet: React.FC<SeriesSheetProps> = ({
               {watched}/{total} partes
             </span>
 
-            <button
-              type="button"
-              onClick={() => onToggleFavorite(series.id)}
-              aria-label={series.favorite ? 'Quitar de favoritas' : 'Añadir a favoritas'}
-              aria-pressed={series.favorite}
-              className={`absolute right-2.5 top-2.5 grid size-9 place-items-center rounded-full backdrop-blur transition active:scale-90 ${
-                series.favorite
-                  ? 'bg-brand text-ink-bright'
-                  : 'bg-overlay/50 text-ink-bright/80 hover:text-ink-bright'
-              }`}
-            >
-              <Icon.Heart filled={series.favorite} className="size-4" />
-            </button>
+            <div className="absolute right-2.5 top-2.5 flex flex-col items-center gap-2">
+              <button
+                type="button"
+                onClick={() => onToggleFavorite(series.id)}
+                aria-label={series.favorite ? 'Quitar de favoritas' : 'Añadir a favoritas'}
+                aria-pressed={series.favorite}
+                className={`grid size-9 place-items-center rounded-full backdrop-blur transition active:scale-90 ${
+                  series.favorite
+                    ? 'bg-brand text-ink-bright'
+                    : 'bg-overlay/50 text-ink-bright/80 hover:text-ink-bright'
+                }`}
+              >
+                <Icon.Heart filled={series.favorite} className="size-4" />
+              </button>
+
+              {series.favorite && (
+                <button
+                  type="button"
+                  onClick={() => onToggleSuperFavorite(series.id)}
+                  aria-label={
+                    series.superFavorite
+                      ? 'Quitar de superfavoritas'
+                      : 'Marcar como superfavorita'
+                  }
+                  aria-pressed={series.superFavorite}
+                  title={
+                    series.superFavorite
+                      ? 'Superfavorita: se revisa siempre al actualizar favoritas'
+                      : 'Marcar como superfavorita'
+                  }
+                  className={`grid size-9 place-items-center rounded-full backdrop-blur transition active:scale-90 ${
+                    series.superFavorite
+                      ? 'bg-warning text-on-warning'
+                      : 'bg-overlay/50 text-ink-bright/80 hover:text-ink-bright'
+                  }`}
+                >
+                  <Icon.Star className="size-4" />
+                </button>
+              )}
+            </div>
           </div>
+
+          {series.superFavorite && (
+            <p className="mt-2 flex items-center gap-1.5 text-[11px] font-medium text-warning-soft">
+              <Icon.Star className="size-3.5 shrink-0" />
+              Superfavorita: se revisa siempre al actualizar favoritas.
+            </p>
+          )}
 
           {coverOptions.length > 0 && (
             <div className="mt-2 flex justify-end">

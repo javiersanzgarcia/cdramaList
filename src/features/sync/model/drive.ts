@@ -246,6 +246,7 @@ function canonicalSeries(series: Series) {
     channelUrl: series.channelUrl ?? null,
     thumbnail: series.thumbnail ?? null,
     favorite: series.favorite,
+    superFavorite: series.superFavorite === true,
     tagIds: [...(series.tagIds ?? [])].sort(),
     status: series.status ?? null,
     discardedCandidates: [...(series.discardedCandidates ?? [])].sort(),

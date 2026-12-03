@@ -37,4 +37,12 @@ describe('syncSignature', () => {
       ])
     )
   })
+
+  it('incluye la marca de superfavorita en la firma de sincronización', () => {
+    const series = makeSeries({ favorite: true })
+
+    expect(syncSignature([series])).not.toBe(
+      syncSignature([{ ...series, superFavorite: true }])
+    )
+  })
 })

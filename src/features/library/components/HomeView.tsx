@@ -242,6 +242,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
               {favoritesBusy ? 'Buscando novedades…' : 'Actualizar todas las favoritas'}
             </button>
 
+            {allSeries.some((item) => item.favorite && item.superFavorite) && (
+              <p className="flex items-start gap-1.5 px-1 text-[11px] leading-relaxed text-ink-subtle">
+                <Icon.Star className="mt-0.5 size-3.5 shrink-0 text-warning-soft" />
+                Las superfavoritas se revisan siempre, aunque se hayan revisado hace poco.
+              </p>
+            )}
+
             {favoritesMessage && (
               <p
                 className={`rounded-2xl border px-3 py-2 text-[11px] leading-relaxed ${

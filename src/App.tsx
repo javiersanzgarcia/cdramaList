@@ -92,6 +92,7 @@ const App: React.FC = () => {
     playSeries,
     savePosition,
     toggleFavorite,
+    toggleSuperFavorite,
     setSeriesThumbnail,
     setSeriesStatus,
     updateAliases,
@@ -499,6 +500,7 @@ const App: React.FC = () => {
           onClose={closeSeries}
           onPlay={playSeries}
           onToggleFavorite={toggleFavorite}
+          onToggleSuperFavorite={toggleSuperFavorite}
           onSetThumbnail={setSeriesThumbnail}
           onSetStatus={setSeriesStatus}
           onSetWatched={setWatched}

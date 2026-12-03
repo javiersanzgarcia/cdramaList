@@ -95,6 +95,12 @@ export interface Series {
   parts: Part[]
   watched: string[]
   favorite: boolean
+  /**
+   * Superfavorita: se revisa siempre en «Actualizar todas las favoritas», sin
+   * esperar el periodo de 48 horas. Solo puede estar activa si `favorite` lo
+   * está; al quitar la favorita se desactiva.
+   */
+  superFavorite?: boolean
   /** Etiquetas globales asignadas a la serie (referencias por id). */
   tagIds?: string[]
   /**

@@ -94,8 +94,27 @@ export function useSeriesActions({
 
   function toggleFavorite(id: string) {
     updateSeries((current) =>
+      current.map((item) => {
+        if (item.id !== id) return item
+        const favorite = !item.favorite
+        return {
+          ...item,
+          favorite,
+          // Al quitar la favorita también se quita la superfavorita: no puede
+          // quedar una marca que ya no se revisa.
+          superFavorite: favorite ? item.superFavorite : false,
+          updatedAt: Date.now()
+        }
+      })
+    )
+  }
+
+  function toggleSuperFavorite(id: string) {
+    updateSeries((current) =>
       current.map((item) =>
-        item.id === id ? { ...item, favorite: !item.favorite, updatedAt: Date.now() } : item
+        item.id === id && item.favorite
+          ? { ...item, superFavorite: !item.superFavorite, updatedAt: Date.now() }
+          : item
       )
     )
   }
@@ -683,6 +702,7 @@ export function useSeriesActions({
     playSeries,
     savePosition,
     toggleFavorite,
+    toggleSuperFavorite,
     setSeriesThumbnail,
     setSeriesStatus,
     updateAliases,

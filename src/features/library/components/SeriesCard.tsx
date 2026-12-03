@@ -93,7 +93,15 @@ export const SeriesCard = memo(function SeriesCard({
           <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-ink">
             {series.title}
           </h3>
-          <p className="mt-0.5 line-clamp-1 text-xs text-ink-subtle">{series.channelTitle}</p>
+          <p className="mt-0.5 flex items-center gap-1 text-xs text-ink-subtle">
+            {series.superFavorite && (
+              <span className="flex shrink-0 items-center text-warning-soft">
+                <Icon.Star className="size-3" />
+                <span className="sr-only">Superfavorita</span>
+              </span>
+            )}
+            <span className="line-clamp-1">{series.channelTitle}</span>
+          </p>
         </div>
       </button>
 

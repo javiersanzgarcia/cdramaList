@@ -461,6 +461,10 @@ export function normalizeSeries(value: Series): Series {
   const now = Date.now()
   const title = value.title.trim() || 'Serie sin título'
   const aliases = normalizeAliases(value.aliases)
+  const favorite = Boolean(value.favorite)
+  // Una superfavorita que ya no es favorita se degrada: el flag solo tiene
+  // sentido dentro de favoritas.
+  const superFavorite = favorite && value.superFavorite === true
   const channelTitle = value.channelTitle || YOUTUBE_CHANNEL_FALLBACK
   const parts = keepOnlyLastFinal(
     value.parts
@@ -527,7 +531,8 @@ export function normalizeSeries(value: Series): Series {
     thumbnail: value.thumbnail,
     parts,
     watched: value.watched.filter((id) => typeof id === 'string'),
-    favorite: Boolean(value.favorite),
+    favorite,
+    superFavorite,
     tagIds: normalizeTagIds(value.tagIds),
     status:
       value.status === 'watching' || value.status === 'planned' || value.status === 'completed'
@@ -557,18 +562,25 @@ export function selectFavoritesForRefresh(
   limit = FAVORITES_REFRESH_MAX_SERIES,
   cooldownMs = FAVORITES_REFRESH_COOLDOWN_MS
 ): { selected: Series[]; skipped: number; remaining: number } {
-  const pending = favorites.filter(
+  // Las superfavoritas se revisan siempre, aunque se acaben de buscar: su
+  // cooldown no aplica. Las favoritas normales mantienen el límite por lote
+  // para no agotar la cuota diaria de YouTube en una sola pulsación.
+  const superFavorites = favorites
+    .filter((item) => item.favorite && item.superFavorite)
+    .sort((a, b) => (a.lastFavoritesRefreshAt ?? 0) - (b.lastFavoritesRefreshAt ?? 0))
+  const regular = favorites.filter((item) => !(item.favorite && item.superFavorite))
+  const pending = regular.filter(
     (item) =>
       !item.lastFavoritesRefreshAt || now - item.lastFavoritesRefreshAt >= cooldownMs
   )
-  const selected = [...pending]
+  const regularSelected = [...pending]
     .sort((a, b) => (a.lastFavoritesRefreshAt ?? 0) - (b.lastFavoritesRefreshAt ?? 0))
     .slice(0, limit)
 
   return {
-    selected,
-    skipped: favorites.length - pending.length,
-    remaining: pending.length - selected.length
+    selected: [...superFavorites, ...regularSelected],
+    skipped: regular.length - pending.length,
+    remaining: pending.length - regularSelected.length
   }
 }
 
@@ -721,6 +733,9 @@ export function combineSeries(current: Series, incoming: Series, base?: Series):
   )
   const title = mergeField(base, current, incoming, newer, (item) => item.title)
   const favorite = mergeField(base, current, incoming, newer, (item) => item.favorite)
+  const superFavorite =
+    favorite &&
+    mergeField(base, current, incoming, newer, (item) => item.superFavorite === true)
   const tagIds = mergeTagIds(base, current, incoming, newer)
   const mergedStatus = mergeStatus(base, current, incoming, newer)
   const thumbnail =
@@ -756,6 +771,7 @@ export function combineSeries(current: Series, incoming: Series, base?: Series):
     title,
     createdAt: Math.min(current.createdAt, incoming.createdAt),
     favorite,
+    superFavorite,
     tagIds,
     aliases,
     originCountry,
