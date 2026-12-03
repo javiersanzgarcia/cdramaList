@@ -6,6 +6,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Fire TV:** se puede usar con el navegador TV Bro; consulta [Instalar en Fire TV](#instalar-en-fire-tv-tv-bro).
 
+## Novedades de la 1.12.1
+
+- **Mejoras internas sin cambios de uso.** Los contratos compartidos entre componentes y hooks (`CandidateMessage`, `FavoritesRefreshResult` y `FavoritesMessage`) pasan a los `types/` de su feature. La guía documenta cuándo un tipo debe vivir junto al componente y cuándo en `types/`.
+
 ## Novedades de la 1.12.0
 
 - **Mejoras internas sin cambios de uso.** El código se reorganiza por funcionalidad con una estructura común: `components/`, `hooks/`, `services/` y `types/` dentro de cada feature, más un `index.ts` por feature que expone su API pública. Las piezas compartidas pasan a `components/`, `hooks/`, `utils/`, `context/`, `types/` y `pages/` en la raíz de `src/`. La app sigue funcionando igual.
@@ -391,6 +395,8 @@ src/
 ```
 
 Cada feature expone su API pública desde su propio `index.ts`. Las importaciones internas siguen usando el alias `@/` y las rutas concretas para evitar ciclos entre módulos.
+
+Las props de cada componente se declaran en su propio archivo. Los tipos de dominio y los contratos compartidos entre módulos viven en `types/`; los contratos específicos de una implementación (handles, APIs externas) se quedan junto a su módulo. Usa `interface` para formas de objeto y `type` para uniones y alias derivados. La guía completa está en `AGENTS.md`.
 
 ### Colores
 

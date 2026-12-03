@@ -1,18 +1,5 @@
 import { useState } from 'react'
-
-export interface FavoritesRefreshResult {
-  updated: number
-  failed: number
-  warnings: string[]
-  syncFailed: boolean
-  skipped: number
-  remaining: number
-}
-
-export interface FavoritesMessage {
-  kind: 'info' | 'error'
-  text: string
-}
+import type { FavoritesMessage, FavoritesRefreshResult } from '@/features/library/types'
 
 interface UseFavoritesRefreshOptions {
   onRefreshFavorites: () => Promise<FavoritesRefreshResult>

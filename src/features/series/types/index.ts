@@ -152,6 +152,12 @@ export interface SeriesDraft {
   selectedIds: string[]
 }
 
+/** Aviso mostrado al revisar los candidatos de una serie. */
+export interface CandidateMessage {
+  kind: 'ok' | 'error'
+  text: string
+}
+
 /** Opciones con las que se construye el hook de acciones de series. */
 export interface UseSeriesActionsOptions {
   series: Series[]

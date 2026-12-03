@@ -1,3 +1,4 @@
+export * from '@/features/library/types'
 export * from '@/features/library/components/ContinueCard'
 export * from '@/features/library/components/ContinueWatchingRow'
 export * from '@/features/library/components/EmptyState'

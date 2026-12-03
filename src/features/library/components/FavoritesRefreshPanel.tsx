@@ -1,5 +1,5 @@
 import type React from 'react'
-import type { FavoritesMessage } from '@/features/library/hooks/useFavoritesRefresh'
+import type { FavoritesMessage } from '@/features/library/types'
 import * as Icon from '@/components/Icons'
 
 interface FavoritesRefreshPanelProps {

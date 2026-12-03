@@ -8,10 +8,8 @@ import { EmptyState } from '@/features/library/components/EmptyState'
 import { FavoritesRefreshPanel } from '@/features/library/components/FavoritesRefreshPanel'
 import { HomeIntro } from '@/features/library/components/HomeIntro'
 import { SeriesCard } from '@/features/library/components/SeriesCard'
-import {
-  useFavoritesRefresh,
-  type FavoritesRefreshResult
-} from '@/features/library/hooks/useFavoritesRefresh'
+import { useFavoritesRefresh } from '@/features/library/hooks/useFavoritesRefresh'
+import type { FavoritesRefreshResult } from '@/features/library/types'
 import * as Icon from '@/components/Icons'
 
 interface HomeViewProps {

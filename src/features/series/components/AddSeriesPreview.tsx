@@ -1,14 +1,9 @@
 import type React from 'react'
 import type { ChapterCandidate } from '@/features/discovery/types'
-import type { Series, SeriesDraft } from '@/features/series/types'
+import type { CandidateMessage, Series, SeriesDraft } from '@/features/series/types'
 import { AddSeriesSuggestion } from '@/features/series/components/AddSeriesSuggestion'
 import { SeriesDraftPartsReview } from '@/features/series/components/SeriesDraftPartsReview'
 import * as Icon from '@/components/Icons'
-
-export interface CandidateMessage {
-  kind: 'ok' | 'error'
-  text: string
-}
 
 interface AddSeriesPreviewProps {
   draft: SeriesDraft

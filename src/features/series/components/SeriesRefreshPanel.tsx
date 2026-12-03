@@ -6,7 +6,7 @@ import {
   validateCandidateNumber
 } from '@/features/discovery/services/candidates'
 import type { ChapterCandidate, SeriesRefreshResult } from '@/features/discovery/types'
-import type { Series } from '@/features/series/types'
+import type { CandidateMessage, Series } from '@/features/series/types'
 import { CandidateCard } from '@/features/series/components/CandidateCard'
 import * as Icon from '@/components/Icons'
 
@@ -52,10 +52,7 @@ export const SeriesRefreshPanel: React.FC<SeriesRefreshPanelProps> = ({
     () => buildCandidateState(initialCandidates ?? [], series.parts).finals
   )
   const [addingCandidateId, setAddingCandidateId] = useState<string | null>(null)
-  const [candidateMessage, setCandidateMessage] = useState<{
-    kind: 'ok' | 'error'
-    text: string
-  } | null>(null)
+  const [candidateMessage, setCandidateMessage] = useState<CandidateMessage | null>(null)
 
   function prepareCandidates(list: ChapterCandidate[], parts: Series['parts']) {
     const { numbers, finals } = buildCandidateState(list, parts)

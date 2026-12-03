@@ -8,7 +8,7 @@ import {
 import { sortParts } from '@/features/series/services/parts'
 import { findExistingSeries } from '@/features/series/services/series'
 import type { ChapterCandidate } from '@/features/discovery/types'
-import type { Part, Series, SeriesDraft } from '@/features/series/types'
+import type { CandidateMessage, Part, Series, SeriesDraft } from '@/features/series/types'
 import {
   candidateToPart,
   discoverPlaylist,
@@ -16,7 +16,6 @@ import {
   fetchManualVideo
 } from '@/features/discovery/services/youtubeDrafts'
 import { parseYouTubeUrl, YouTubeError } from '@/features/discovery/services/youtube'
-import type { CandidateMessage } from '@/features/series/components/AddSeriesPreview'
 
 export type AddSeriesPhase = 'input' | 'loading' | 'preview' | 'error'
 
