@@ -6,6 +6,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Fire TV:** se puede usar con el navegador TV Bro; consulta [Instalar en Fire TV](#instalar-en-fire-tv-tv-bro).
 
+## Novedades de la 1.11.9
+
+- **Mejoras internas sin cambios de uso.** Los imports usan el alias `@/` (configurado en TypeScript, Vite y Vitest), la ficha de serie se divide en componentes más pequeños y la guía interna pasa a usar oxlint. La app sigue funcionando igual.
+
 ## Novedades de la 1.11.8
 
 - **Filtro «Superfavoritas» en «Mi lista».** El selector de filtros de la pestaña «Mi lista» incluye ahora **Superfavoritas**, que muestra solo las favoritas marcadas con la estrella. En Inicio el filtro sigue igual, sin esa opción.

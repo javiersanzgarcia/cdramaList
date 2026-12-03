@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react'
-import { ErrorBoundary } from './ErrorBoundary'
+import { ErrorBoundary } from '@/shared/components/ErrorBoundary'
 
 function Boom(): never {
   throw new Error('boom')

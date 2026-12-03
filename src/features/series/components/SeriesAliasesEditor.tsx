@@ -1,10 +1,10 @@
 import type React from 'react'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { normalizeAliases } from '../model/series'
-import { MAX_SERIES_ALIASES } from '../model/constants'
-import type { Series } from '../types'
-import * as Icon from '../../../shared/components/Icons'
+import { normalizeAliases } from '@/features/series/model/series'
+import { MAX_SERIES_ALIASES } from '@/features/series/model/constants'
+import type { Series } from '@/features/series/types'
+import * as Icon from '@/shared/components/Icons'
 
 interface SeriesAliasesEditorProps {
   series: Series

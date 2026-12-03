@@ -1,6 +1,6 @@
-import type { Part } from '../types'
-import { stripPartMarkers } from './parts'
-import { extractKeywords } from './titleMatching'
+import type { Part } from '@/features/series/types'
+import { stripPartMarkers } from '@/features/series/model/parts'
+import { extractKeywords } from '@/features/series/model/titleMatching'
 import {
   MAX_ALIAS_LENGTH,
   MAX_KEYWORD_CONFIDENCE,
@@ -8,7 +8,7 @@ import {
   MAX_SERIES_ALIASES,
   MIN_ALIAS_LENGTH,
   MIN_SERIES_TITLE_LENGTH
-} from './constants'
+} from '@/features/series/model/constants'
 
 export function normalizeKeywordConfidence(value: unknown): Record<string, number> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return {}

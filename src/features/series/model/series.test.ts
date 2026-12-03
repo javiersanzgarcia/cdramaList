@@ -1,5 +1,5 @@
-import type { Part, Series } from '../types'
-import { FAVORITES_REFRESH_COOLDOWN_MS } from './constants'
+import type { Part, Series } from '@/features/series/types'
+import { FAVORITES_REFRESH_COOLDOWN_MS } from '@/features/series/model/constants'
 import {
   applyPartDurations,
   collectSeriesChannels,
@@ -13,7 +13,7 @@ import {
   selectFavoritesForRefresh,
   seriesStatus,
   watchedCount
-} from './series'
+} from '@/features/series/model/series'
 
 function makePart(videoId: string, overrides: Partial<Part> = {}): Part {
   return {

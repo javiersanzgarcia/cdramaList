@@ -40,7 +40,7 @@ Skill global para el desarrollo de proyectos **React + TypeScript**. Recoge las 
 | React Router          | v6+                 | Routing                  |
 | Vitest / Jest         | Latest              | Testing unitario         |
 | React Testing Library | Latest              | Testing de componentes   |
-| ESLint + Prettier     | Latest              | Calidad y formato        |
+| oxlint + Prettier     | Latest              | Calidad y formato        |
 | Node.js               | 20+                 | Runtime                  |
 
 > El proyecto puede usar cualquier librería de UI (MUI, Tailwind, Radix, etc.) o de estado (Zustand, Redux, Jotai, Context API). Las reglas de esta skill son agnósticas a esas elecciones.
@@ -51,7 +51,7 @@ Skill global para el desarrollo de proyectos **React + TypeScript**. Recoge las 
 
 ### TypeScript — Obligatorio
 
-- ✅ Tipado estricto (`"strict": true` en `tsconfig.json`) — **NUNCA `any`**
+- ✅ Tipado estricto (`"strict": true` en `tsconfig.app.json`) — **NUNCA `any`**
 - ✅ `interface` para props de componentes y objetos con estructura fija
 - ✅ `type` para unions, intersecciones y aliases
 - ✅ `import type` para imports usados únicamente como anotaciones de tipo
@@ -85,13 +85,13 @@ Skill global para el desarrollo de proyectos **React + TypeScript**. Recoge las 
 - ❌ No `console.log()` en código de producción — usar `console.error`, `console.warn` o un logger dedicado
 - ❌ No `debugger`
 - ❌ No `var` — usar `const` o `let`
-- ✅ ESLint sin errores ni warnings suprimidos
+- ✅ oxlint sin errores ni warnings suprimidos
 - ✅ `npx tsc --noEmit` sin errores antes de hacer commit
 - ✅ Sin código comentado ni imports sin usar
 
 ### Imports
 
-- ✅ Rutas absolutas desde `/src` (configurar `paths` en `tsconfig.json`) — evitar escaladas `../../..`
+- ✅ Rutas absolutas con el alias `@/*` apuntando a `src/*` (configurado en `tsconfig.app.json`, `vite.config.ts` y `vitest.config.ts`) — evitar escaladas `../../..`
 - ✅ `import type` para tipos puros
 - ✅ Agrupar imports: externos → internos → tipos → estilos
 
@@ -384,9 +384,9 @@ function Avatar() {
 Antes de declarar cualquier tarea completada:
 
 1. `npx tsc --noEmit` — cero errores de TypeScript
-2. `npm run lint` — cero errores ESLint
+2. `npm run lint` — cero errores oxlint
 3. `npm test` — todos los tests en verde
 4. Sin `console.log()`, sin `any`, sin `var`, sin imports sin usar
 5. Sin comentarios innecesarios ni código muerto
 6. Componentes con props tipadas, hooks con retorno tipado
-7. Si hay texto visible al usuario, debe estar externalizado (i18n o constante)
+7. Textos de interfaz en español; extraer a constantes compartidas los que se repitan entre componentes

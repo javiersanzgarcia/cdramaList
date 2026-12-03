@@ -1,8 +1,8 @@
 import type React from 'react'
 import { useState } from 'react'
-import type { DriveSyncStatus, GoogleUser } from '../../sync/types'
-import * as Icon from '../../../shared/components/Icons'
-import { TopBar } from '../../../shared/components/TopBar'
+import type { DriveSyncStatus, GoogleUser } from '@/features/sync/types'
+import * as Icon from '@/shared/components/Icons'
+import { TopBar } from '@/shared/components/TopBar'
 
 interface SettingsViewProps {
   apiKey: string

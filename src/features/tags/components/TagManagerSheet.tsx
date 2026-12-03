@@ -1,11 +1,11 @@
 import type React from 'react'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { normalizeTagName } from '../model/tags'
-import { MAX_TAG_NAME_LENGTH } from '../model/constants'
-import { useSheet } from '../../../shared/hooks/useSheet'
-import type { Tag } from '../types'
-import * as Icon from '../../../shared/components/Icons'
+import { normalizeTagName } from '@/features/tags/model/tags'
+import { MAX_TAG_NAME_LENGTH } from '@/features/tags/model/constants'
+import { useSheet } from '@/shared/hooks/useSheet'
+import type { Tag } from '@/features/tags/types'
+import * as Icon from '@/shared/components/Icons'
 
 interface TagManagerSheetProps {
   tags: Tag[]

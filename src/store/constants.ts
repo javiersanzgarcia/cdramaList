@@ -1,4 +1,4 @@
-import { APP_NAME } from '../shared/lib/constants'
+import { APP_NAME } from '@/shared/lib/constants'
 
 /** Versión del esquema del estado persistido en localStorage. */
 export const STORE_VERSION = 1

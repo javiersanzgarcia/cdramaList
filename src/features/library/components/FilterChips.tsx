@@ -1,8 +1,8 @@
 import type React from 'react'
-import type { Filter } from '../../series/types'
-import * as Icon from '../../../shared/components/Icons'
+import type { Filter } from '@/features/series/types'
+import * as Icon from '@/shared/components/Icons'
 
-const filters: { value: Filter; label: string }[] = [
+const FILTERS: { value: Filter; label: string }[] = [
   { value: 'all', label: 'Todas' },
   { value: 'planned', label: 'Pendientes' },
   { value: 'watching', label: 'En curso' },
@@ -10,7 +10,7 @@ const filters: { value: Filter; label: string }[] = [
   { value: 'favorites', label: 'Favoritas' }
 ]
 
-const superFavoritesFilter: { value: Filter; label: string } = {
+const SUPER_FAVORITES_FILTER: { value: Filter; label: string } = {
   value: 'superfavorites',
   label: 'Superfavoritas'
 }
@@ -27,7 +27,7 @@ export const FilterChips: React.FC<FilterChipsProps> = ({
   onChange,
   includeSuperFavorites = false
 }) => {
-  const options = includeSuperFavorites ? [...filters, superFavoritesFilter] : filters
+  const options = includeSuperFavorites ? [...FILTERS, SUPER_FAVORITES_FILTER] : FILTERS
 
   return (
     <div className="relative mt-3 min-w-0 flex-1">

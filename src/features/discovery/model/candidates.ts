@@ -1,5 +1,5 @@
-import type { CandidateState, ChapterCandidate } from '../types'
-import type { Part } from '../../series/types'
+import type { CandidateState, ChapterCandidate } from '@/features/discovery/types'
+import type { Part } from '@/features/series/types'
 
 /**
  * Asigna un número por defecto a cada candidato: usa el detectado si está

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildSeriesUpdateQueries, pickSearchQueries } from './seriesUpdates'
+import { buildSeriesUpdateQueries, pickSearchQueries } from '@/features/discovery/model/seriesUpdates'
 
 describe('pickSearchQueries', () => {
   it('respeta el límite de búsquedas globales y quita duplicados', () => {

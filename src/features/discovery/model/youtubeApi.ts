@@ -1,5 +1,5 @@
-import { parseIsoDuration } from '../../../shared/lib/format'
-import type { ParsedYouTubeUrl, Thumbnails, VideoMeta } from '../types'
+import { parseIsoDuration } from '@/shared/lib/format'
+import type { ParsedYouTubeUrl, Thumbnails, VideoMeta } from '@/features/discovery/types'
 import {
   YOUTUBE_API_BASE,
   YOUTUBE_CHANNEL_BASE,
@@ -15,9 +15,9 @@ import {
   YOUTUBE_THUMBNAIL_BASE,
   YOUTUBE_VIDEO_FALLBACK_TITLE,
   YOUTUBE_WATCH_URL
-} from './constants'
+} from '@/features/discovery/model/constants'
 
-export type { ParsedYouTubeUrl, Thumbnails, VideoMeta } from '../types'
+export type { ParsedYouTubeUrl, Thumbnails, VideoMeta } from '@/features/discovery/types'
 
 interface VideoSnippet {
   title: string

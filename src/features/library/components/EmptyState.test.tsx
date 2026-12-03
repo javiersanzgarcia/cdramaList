@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { EmptyState } from './EmptyState'
+import { EmptyState } from '@/features/library/components/EmptyState'
 
 describe('EmptyState', () => {
   it('muestra título, descripción y acción cuando se proporciona', async () => {

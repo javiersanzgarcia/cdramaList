@@ -1,7 +1,7 @@
-import { normalizeText } from '../../series/model/parts'
-import { isStopword } from '../../series/model/titleMatching'
-import { useAppStore } from '../../../store/appStore'
-import type { SynonymCacheEntry } from '../types'
+import { normalizeText } from '@/features/series/model/parts'
+import { isStopword } from '@/features/series/model/titleMatching'
+import { useAppStore } from '@/store/appStore'
+import type { SynonymCacheEntry } from '@/features/discovery/types'
 import {
   RAE_API_BASE,
   SYNONYM_BLOCK_DURATION_MS,
@@ -13,7 +13,7 @@ import {
   SYNONYM_MAX_WORDS,
   SYNONYM_NOT_FOUND_TTL,
   SYNONYM_REQUEST_TIMEOUT_MS
-} from './constants'
+} from '@/features/discovery/model/constants'
 
 const BLOCKED_LABEL = /coloquial|despectiv|regional|poco usado|vulgar|malsonante/i
 

@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { DriveError } from './drive'
+import { DriveError } from '@/features/sync/model/drive'
 import {
   canOpenGooglePopup,
   resolveAccessToken,
   storeDriveToken,
   tokenIsValid
-} from './google'
+} from '@/features/sync/model/google'
 
 type TokenCallback = (response: {
   access_token?: string

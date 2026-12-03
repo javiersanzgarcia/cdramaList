@@ -1,14 +1,14 @@
 import type React from 'react'
 import { useEffect, useRef, useState } from 'react'
-import { formatDuration } from '../../../shared/lib/format'
-import { partLabel } from '../../series/model/parts'
-import { progressPercent, resumeSeconds, watchedCount } from '../../series/model/series'
-import { fetchVideoMeta } from '../../discovery/model/youtubeApi'
-import type { PartMetaPatch, Series } from '../../series/types'
-import { useSheet } from '../../../shared/hooks/useSheet'
-import * as Icon from '../../../shared/components/Icons'
-import { YOUTUBE_WATCH_URL } from '../constants'
-import { YouTubePlayer, type YouTubePlayerHandle } from './YouTubePlayer'
+import { formatDuration } from '@/shared/lib/format'
+import { partLabel } from '@/features/series/model/parts'
+import { progressPercent, resumeSeconds, watchedCount } from '@/features/series/model/series'
+import { fetchVideoMeta } from '@/features/discovery/model/youtubeApi'
+import type { PartMetaPatch, Series } from '@/features/series/types'
+import { useSheet } from '@/shared/hooks/useSheet'
+import * as Icon from '@/shared/components/Icons'
+import { YOUTUBE_WATCH_URL } from '@/features/playback/constants'
+import { YouTubePlayer, type YouTubePlayerHandle } from '@/features/playback/components/YouTubePlayer'
 
 interface PlayerSheetProps {
   series: Series

@@ -1,2 +1,2 @@
-export * from './youtubeApi'
-export * from './youtubePlaylists'
+export * from '@/features/discovery/model/youtubeApi'
+export * from '@/features/discovery/model/youtubePlaylists'

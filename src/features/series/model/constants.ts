@@ -1,4 +1,4 @@
-import { DAY_MS } from '../../../shared/lib/constants'
+import { DAY_MS } from '@/shared/lib/constants'
 
 /** Cuánto se conserva la lápida de una serie borrada para propagar el borrado. */
 export const DELETED_SERIES_TTL = 30 * DAY_MS

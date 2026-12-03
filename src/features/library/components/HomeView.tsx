@@ -1,14 +1,14 @@
 import type React from 'react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { continueWatching } from '../../series/model/series'
-import type { Filter, Series } from '../../series/types'
-import type { Tag } from '../../tags/types'
-import { ContinueCard } from './ContinueCard'
-import { EmptyState } from './EmptyState'
-import { FilterChips } from './FilterChips'
-import * as Icon from '../../../shared/components/Icons'
-import { SearchBar } from './SearchBar'
-import { SeriesCard } from './SeriesCard'
+import { continueWatching } from '@/features/series/model/series'
+import type { Filter, Series } from '@/features/series/types'
+import type { Tag } from '@/features/tags/types'
+import { ContinueCard } from '@/features/library/components/ContinueCard'
+import { EmptyState } from '@/features/library/components/EmptyState'
+import { FilterChips } from '@/features/library/components/FilterChips'
+import * as Icon from '@/shared/components/Icons'
+import { SearchBar } from '@/features/library/components/SearchBar'
+import { SeriesCard } from '@/features/library/components/SeriesCard'
 
 interface HomeViewProps {
   header: ReactNode

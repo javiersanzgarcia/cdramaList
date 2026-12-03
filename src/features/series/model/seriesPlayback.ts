@@ -1,5 +1,5 @@
-import type { Part, PlaybackPosition, Series } from '../types'
-import { MAX_PLAYBACK_POSITION_SECONDS } from './constants'
+import type { Part, PlaybackPosition, Series } from '@/features/series/types'
+import { MAX_PLAYBACK_POSITION_SECONDS } from '@/features/series/model/constants'
 
 /** Convierte una posición guardada en un valor válido, o la descarta. */
 export function normalizePlaybackPosition(value: unknown): PlaybackPosition | undefined {

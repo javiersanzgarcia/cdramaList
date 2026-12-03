@@ -1,18 +1,18 @@
 import { useCallback } from 'react'
 import type { Dispatch, SetStateAction } from 'react'
-import { APP_NAME } from '../../shared/lib/constants'
-import { buildSnapshot } from '../../features/sync/model/drive'
+import { APP_NAME } from '@/shared/lib/constants'
+import { buildSnapshot } from '@/features/sync/model/drive'
 import {
   mergeSeriesCollections,
   normalizeSeries,
   isSeries
-} from '../../features/series/model/series'
-import { mergeTagCollections, normalizeTags } from '../../features/tags/model/tags'
-import type { Series } from '../../features/series/types'
-import type { Tag } from '../../features/tags/types'
-import type { PlayerState } from '../types'
-import type { Filter, SeriesSort } from '../../features/series/types'
-import type { ChapterCandidate } from '../../features/discovery/types'
+} from '@/features/series/model/series'
+import { mergeTagCollections, normalizeTags } from '@/features/tags/model/tags'
+import type { Series } from '@/features/series/types'
+import type { Tag } from '@/features/tags/types'
+import type { PlayerState } from '@/app/types'
+import type { Filter, SeriesSort } from '@/features/series/types'
+import type { ChapterCandidate } from '@/features/discovery/types'
 
 interface UseAppPersistenceOptions {
   allSeries: Series[]

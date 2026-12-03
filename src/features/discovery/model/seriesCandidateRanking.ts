@@ -1,7 +1,7 @@
-import type { ChapterCandidate, VideoMeta } from '../types'
-import type { Part, PartInfo } from '../../series/types'
-import { normalizedBaseTitle, tokenCount } from '../../series/model/titleMatching'
-import { channelUrlFor, youtubeThumbnail } from './youtubeApi'
+import type { ChapterCandidate, VideoMeta } from '@/features/discovery/types'
+import type { Part, PartInfo } from '@/features/series/types'
+import { normalizedBaseTitle, tokenCount } from '@/features/series/model/titleMatching'
+import { channelUrlFor, youtubeThumbnail } from '@/features/discovery/model/youtubeApi'
 import {
   CANDIDATE_SCORE_FINAL,
   CANDIDATE_SCORE_OVERLAP_WEIGHT,
@@ -10,7 +10,7 @@ import {
   CANDIDATE_SCORE_SHARED_WEIGHT,
   MAX_SEARCH_QUERY_LENGTH,
   MAX_SEARCH_TERMS
-} from './constants'
+} from '@/features/discovery/model/constants'
 
 export function uniqueTitles(values: Array<string | undefined>): string[] {
   const titles: string[] = []

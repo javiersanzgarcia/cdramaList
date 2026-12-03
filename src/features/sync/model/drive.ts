@@ -1,15 +1,15 @@
-import type { Series } from '../../series/types'
-import type { Tag } from '../../tags/types'
-import type { DriveErrorCode, DriveSnapshot, SnapshotPayload } from '../types'
-import { isSeries, normalizeSeries } from '../../series/model/series'
-import { normalizeTags, pruneDeletedTags } from '../../tags/model/tags'
-import { APP_NAME, DRIVE_SNAPSHOT_FILE } from '../../../shared/lib/constants'
+import type { Series } from '@/features/series/types'
+import type { Tag } from '@/features/tags/types'
+import type { DriveErrorCode, DriveSnapshot, SnapshotPayload } from '@/features/sync/types'
+import { isSeries, normalizeSeries } from '@/features/series/model/series'
+import { normalizeTags, pruneDeletedTags } from '@/features/tags/model/tags'
+import { APP_NAME, DRIVE_SNAPSHOT_FILE } from '@/shared/lib/constants'
 import {
   DRIVE_API_BASE,
   DRIVE_FILE_PAGE_SIZE,
   DRIVE_SNAPSHOT_VERSION,
   DRIVE_UPLOAD_API_BASE
-} from './constants'
+} from '@/features/sync/model/constants'
 
 export class DriveError extends Error {
   code?: DriveErrorCode

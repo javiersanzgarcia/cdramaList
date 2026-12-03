@@ -1,5 +1,5 @@
 import type React from 'react'
-import * as Icon from '../../../shared/components/Icons'
+import * as Icon from '@/shared/components/Icons'
 
 interface SearchBarProps {
   value: string

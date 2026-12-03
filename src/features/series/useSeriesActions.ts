@@ -1,14 +1,14 @@
 import { useRef } from 'react'
-import type { ChapterCandidate, SeriesRefreshResult } from '../discovery/types'
-import { candidateToPart } from '../discovery/model/youtubeDrafts'
-import { discoverSeriesUpdates } from '../discovery/model/seriesUpdates'
-import { fetchVideosByIds, YouTubeError } from '../discovery/model/youtubeApi'
+import type { ChapterCandidate, SeriesRefreshResult } from '@/features/discovery/types'
+import { candidateToPart } from '@/features/discovery/model/youtubeDrafts'
+import { discoverSeriesUpdates } from '@/features/discovery/model/seriesUpdates'
+import { fetchVideosByIds, YouTubeError } from '@/features/discovery/model/youtubeApi'
 import {
   FAVORITES_MAX_GLOBAL_SEARCHES,
   YOUTUBE_CHANNEL_FALLBACK
-} from '../discovery/model/constants'
-import { reorderParts, sortParts } from './model/parts'
-import { shouldRedetectOriginCountry } from './model/origin'
+} from '@/features/discovery/model/constants'
+import { reorderParts, sortParts } from '@/features/series/model/parts'
+import { shouldRedetectOriginCountry } from '@/features/series/model/origin'
 import {
   applyPartDurations,
   applyPartMeta,
@@ -23,7 +23,7 @@ import {
   reconcileCompletedStatus,
   selectFavoritesForRefresh,
   setPlaybackPosition
-} from './model/series'
+} from '@/features/series/model/series'
 import type {
   Part,
   PartMetaPatch,
@@ -33,7 +33,7 @@ import type {
   SeriesOriginCountry,
   SeriesStatus,
   UseSeriesActionsOptions
-} from './types'
+} from '@/features/series/types'
 
 export function useSeriesActions({
   series,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { detectPart, detectPartFromTitles, stripPartMarkers } from './parts'
+import { detectPart, detectPartFromTitles, stripPartMarkers } from '@/features/series/model/parts'
 
 describe('detectPart', () => {
   it('reconoce el número de capítulo en títulos chinos con 第N季', () => {

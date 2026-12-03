@@ -1,15 +1,15 @@
 import { memo } from 'react'
-import { formatDuration } from '../../../shared/lib/format'
+import { formatDuration } from '@/shared/lib/format'
 import {
   isSeriesComplete,
   nextPartIndex,
   progressPercent,
   resumeSeconds,
   watchedCount
-} from '../../series/model/series'
-import { partLabel } from '../../series/model/parts'
-import type { Series } from '../../series/types'
-import * as Icon from '../../../shared/components/Icons'
+} from '@/features/series/model/series'
+import { partLabel } from '@/features/series/model/parts'
+import type { Series } from '@/features/series/types'
+import * as Icon from '@/shared/components/Icons'
 
 interface ContinueCardProps {
   series: Series

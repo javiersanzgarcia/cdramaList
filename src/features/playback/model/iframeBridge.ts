@@ -2,7 +2,7 @@ import {
   YOUTUBE_IFRAME_HANDSHAKE_ATTEMPTS,
   YOUTUBE_IFRAME_HANDSHAKE_MS,
   YOUTUBE_MESSAGE_ORIGINS
-} from '../constants'
+} from '@/features/playback/constants'
 
 /**
  * Puente mínimo para el iframe de reserva, cuando no se pudo cargar el script

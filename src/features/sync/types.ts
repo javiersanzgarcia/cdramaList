@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react'
-import type { Series } from '../series/types'
-import type { Tag } from '../tags/types'
+import type { Series } from '@/features/series/types'
+import type { Tag } from '@/features/tags/types'
 
 export interface GoogleUser {
   sub: string

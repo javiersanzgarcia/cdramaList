@@ -1,4 +1,4 @@
-import type { Part, PartInfo, SemanticFingerprint, SeriesOriginCountry } from '../series/types'
+import type { Part, PartInfo, SemanticFingerprint, SeriesOriginCountry } from '@/features/series/types'
 
 /** Respuesta de la API de YouTube para las miniaturas de un vídeo. */
 export interface Thumbnails {

@@ -1,9 +1,9 @@
 import type React from 'react'
 import { useState } from 'react'
-import { formatDate, formatDuration } from '../../../shared/lib/format'
-import { partLabel } from '../model/parts'
-import type { Series } from '../types'
-import * as Icon from '../../../shared/components/Icons'
+import { formatDate, formatDuration } from '@/shared/lib/format'
+import { partLabel } from '@/features/series/model/parts'
+import type { Series } from '@/features/series/types'
+import * as Icon from '@/shared/components/Icons'
 
 interface SeriesPartsListProps {
   series: Series

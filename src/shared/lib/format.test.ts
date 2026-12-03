@@ -1,4 +1,4 @@
-import { formatDate, formatDuration, parseIsoDuration } from './format'
+import { formatDate, formatDuration, parseIsoDuration } from '@/shared/lib/format'
 
 describe('format', () => {
   describe('parseIsoDuration', () => {

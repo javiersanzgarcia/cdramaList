@@ -5,22 +5,22 @@ import {
   buildCandidateState,
   parseCandidateNumber,
   validateCandidateNumber
-} from '../../discovery/model/candidates'
-import { sortParts } from '../model/parts'
-import { findExistingSeries } from '../model/series'
-import type { ChapterCandidate } from '../../discovery/types'
-import type { Part, Series, SeriesDraft } from '../types'
+} from '@/features/discovery/model/candidates'
+import { sortParts } from '@/features/series/model/parts'
+import { findExistingSeries } from '@/features/series/model/series'
+import type { ChapterCandidate } from '@/features/discovery/types'
+import type { Part, Series, SeriesDraft } from '@/features/series/types'
 import {
   candidateToPart,
   discoverPlaylist,
   discoverVideoSeries,
   fetchManualVideo
-} from '../../discovery/model/youtubeDrafts'
-import { parseYouTubeUrl, YouTubeError } from '../../discovery/model/youtube'
-import { useSheet } from '../../../shared/hooks/useSheet'
-import { SeriesDraftPartsReview } from './SeriesDraftPartsReview'
-import { YouTubeLinkForm } from './YouTubeLinkForm'
-import * as Icon from '../../../shared/components/Icons'
+} from '@/features/discovery/model/youtubeDrafts'
+import { parseYouTubeUrl, YouTubeError } from '@/features/discovery/model/youtube'
+import { useSheet } from '@/shared/hooks/useSheet'
+import { SeriesDraftPartsReview } from '@/features/series/components/SeriesDraftPartsReview'
+import { YouTubeLinkForm } from '@/features/series/components/YouTubeLinkForm'
+import * as Icon from '@/shared/components/Icons'
 
 type Phase = 'input' | 'loading' | 'preview' | 'error'
 

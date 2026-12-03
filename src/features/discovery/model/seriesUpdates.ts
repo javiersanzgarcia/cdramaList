@@ -1,14 +1,14 @@
-import type { RankedCandidate, SeriesUpdate, VideoMeta } from '../types'
-import type { Part, Series, SeriesOriginCountry } from '../../series/types'
+import type { RankedCandidate, SeriesUpdate, VideoMeta } from '@/features/discovery/types'
+import type { Part, Series, SeriesOriginCountry } from '@/features/series/types'
 import {
   detectPartFromTitles,
   extractDescriptionTitle,
   sortParts
-} from '../../series/model/parts'
+} from '@/features/series/model/parts'
 import {
   detectOriginCountryFromMetadata,
   shouldRedetectOriginCountry
-} from '../../series/model/origin'
+} from '@/features/series/model/origin'
 import {
   buildGlobalSearchQuery,
   keywordConfidenceBonus,
@@ -16,22 +16,22 @@ import {
   sharedTokenCount,
   titleJaccard,
   tokenCount
-} from '../../series/model/titleMatching'
-import { analyzeSemanticEntries, semanticSimilarity } from './semanticAi'
-import { readCachedAiOrigin, writeCachedAiOrigin } from './originAiCache'
+} from '@/features/series/model/titleMatching'
+import { analyzeSemanticEntries, semanticSimilarity } from '@/features/discovery/model/semanticAi'
+import { readCachedAiOrigin, writeCachedAiOrigin } from '@/features/discovery/model/originAiCache'
 import {
   buildSynonymAliases,
   expandQueryWithSynonyms,
   fetchSynonyms,
   pickSynonymWordsFromTexts
-} from './synonyms'
+} from '@/features/discovery/model/synonyms'
 import {
   YouTubeError,
   fetchVideoMeta,
   fetchVideosByIds,
   searchYouTubeVideos
-} from './youtubeApi'
-import { fetchChannelUploads } from './youtubePlaylists'
+} from '@/features/discovery/model/youtubeApi'
+import { fetchChannelUploads } from '@/features/discovery/model/youtubePlaylists'
 import {
   candidateScore,
   combineSearchTerms,
@@ -39,7 +39,7 @@ import {
   toCandidate,
   toPart,
   uniqueTitles
-} from './seriesCandidateRanking'
+} from '@/features/discovery/model/seriesCandidateRanking'
 import {
   MAX_CANDIDATES,
   MAX_FINGERPRINT_CANDIDATES,
@@ -59,7 +59,7 @@ import {
   SERIES_UPDATE_TITLE_OVERLAP_SAME_CHANNEL,
   SERIES_UPDATE_TITLE_SHARED_SAME_CHANNEL,
   SEMANTIC_MAX_TEXT_LENGTH
-} from './constants'
+} from '@/features/discovery/model/constants'
 
 function compactText(value: string | undefined, maxLength: number): string | undefined {
   if (!value) return undefined

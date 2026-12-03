@@ -1,8 +1,8 @@
 import type { Dispatch, SetStateAction } from 'react'
-import type { SynonymCacheEntry } from '../features/discovery/types'
-import type { Series } from '../features/series/types'
-import type { Tag } from '../features/tags/types'
-import type { DrivePersistenceState, GoogleUser } from '../features/sync/types'
+import type { SynonymCacheEntry } from '@/features/discovery/types'
+import type { Series } from '@/features/series/types'
+import type { Tag } from '@/features/tags/types'
+import type { DrivePersistenceState, GoogleUser } from '@/features/sync/types'
 
 /** Parte del estado de la app que se guarda en localStorage. */
 export interface PersistedAppState {

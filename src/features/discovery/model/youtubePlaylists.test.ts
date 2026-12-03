@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fetchPlaylist } from './youtubePlaylists'
+import { fetchPlaylist } from '@/features/discovery/model/youtubePlaylists'
 
 function json(body: unknown): Response {
   return new Response(JSON.stringify(body), { status: 200 })

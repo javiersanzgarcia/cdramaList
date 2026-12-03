@@ -1,10 +1,10 @@
 import { memo } from 'react'
-import { isSeriesComplete, progressPercent, progressLabel } from '../../series/model/series'
-import { resolveSeriesTags } from '../../tags/model/tags'
-import type { Series } from '../../series/types'
-import type { Tag } from '../../tags/types'
-import { TagChips } from '../../tags/components/TagChips'
-import * as Icon from '../../../shared/components/Icons'
+import { isSeriesComplete, progressPercent, progressLabel } from '@/features/series/model/series'
+import { resolveSeriesTags } from '@/features/tags/model/tags'
+import type { Series } from '@/features/series/types'
+import type { Tag } from '@/features/tags/types'
+import { TagChips } from '@/features/tags/components/TagChips'
+import * as Icon from '@/shared/components/Icons'
 
 const gradients = [
   'from-cover-rose via-cover-red to-cover-orange',

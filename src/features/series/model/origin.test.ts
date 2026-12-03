@@ -3,9 +3,9 @@ import {
   detectOriginCountryFromText,
   detectSeriesOriginCountry,
   shouldRedetectOriginCountry
-} from './origin'
-import { combineSeries, normalizeSeries } from './series'
-import type { Part, Series } from '../types'
+} from '@/features/series/model/origin'
+import { combineSeries, normalizeSeries } from '@/features/series/model/series'
+import type { Part, Series } from '@/features/series/types'
 
 function makePart(videoId: string, overrides: Partial<Part> = {}): Part {
   return {

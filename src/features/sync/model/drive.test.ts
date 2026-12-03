@@ -1,5 +1,5 @@
-import type { Series } from '../../series/types'
-import { syncSignature } from './drive'
+import type { Series } from '@/features/series/types'
+import { syncSignature } from '@/features/sync/model/drive'
 
 function makeSeries(overrides: Partial<Series> = {}): Series {
   return {

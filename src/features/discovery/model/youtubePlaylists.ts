@@ -1,6 +1,6 @@
-import type { Part } from '../../series/types'
-import type { PlaylistData } from '../types'
-import { detectPartFromTitles } from '../../series/model/parts'
+import type { Part } from '@/features/series/types'
+import type { PlaylistData } from '@/features/discovery/types'
+import { detectPartFromTitles } from '@/features/series/model/parts'
 import {
   YouTubeError,
   channelUrlFor,
@@ -9,14 +9,14 @@ import {
   pickLocalizedTitle,
   pickThumbnail,
   youtubeThumbnail
-} from './youtubeApi'
-import type { Thumbnails, VideoMeta } from './youtubeApi'
+} from '@/features/discovery/model/youtubeApi'
+import type { Thumbnails, VideoMeta } from '@/features/discovery/model/youtubeApi'
 import {
   MAX_PLAYLIST_ITEMS,
   YOUTUBE_DELETED_VIDEO_TITLE,
   YOUTUBE_PLAYLIST_PAGE_SIZE,
   YOUTUBE_PRIVATE_VIDEO_TITLE
-} from './constants'
+} from '@/features/discovery/model/constants'
 
 interface PlaylistItem {
   id: string

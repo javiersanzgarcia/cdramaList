@@ -1,5 +1,5 @@
-import type { Filter, Series, SeriesSort, SeriesStatus } from '../types'
-import { statusOrder } from './status'
+import type { Filter, Series, SeriesSort, SeriesStatus } from '@/features/series/types'
+import { statusOrder } from '@/features/series/model/status'
 
 export function watchedCount(series: Series): number {
   return series.parts.filter((part) => series.watched.includes(part.videoId)).length

@@ -1,12 +1,12 @@
-import { normalizeText, stripPartMarkers } from './parts'
-import { STOPWORDS } from './stopwords'
+import { normalizeText, stripPartMarkers } from '@/features/series/model/parts'
+import { STOPWORDS } from '@/features/series/model/stopwords'
 import {
   KEYWORD_BONUS_MULTIPLIER,
   KEYWORD_BONUS_PER_WORD,
   MAX_KEYWORD_BONUS,
   MAX_TITLE_QUERY_LENGTH,
   MAX_TITLE_QUERY_WORDS
-} from './constants'
+} from '@/features/series/model/constants'
 
 export function buildSearchQuery(title: string): string {
   const base = stripPartMarkers(title)

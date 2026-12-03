@@ -1,7 +1,7 @@
-import type { ChapterCandidate } from '../discovery/types'
+import type { ChapterCandidate } from '@/features/discovery/types'
 import type { Dispatch, SetStateAction } from 'react'
-import type { PlayerState } from '../../app/types'
-import type { DriveSync } from '../sync/types'
+import type { PlayerState } from '@/app/types'
+import type { DriveSync } from '@/features/sync/types'
 
 export type SeriesStatus = 'watching' | 'planned' | 'completed'
 

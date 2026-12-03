@@ -1,4 +1,4 @@
-import { DAY_MS } from '../../../shared/lib/constants'
+import { DAY_MS } from '@/shared/lib/constants'
 
 /**
  * Ajustes afinables de la búsqueda de capítulos, los sinónimos y el análisis

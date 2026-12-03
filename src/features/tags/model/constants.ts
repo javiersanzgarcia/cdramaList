@@ -1,4 +1,4 @@
-import { DAY_MS } from '../../../shared/lib/constants'
+import { DAY_MS } from '@/shared/lib/constants'
 
 /** Cuánto se conserva la lápida de una etiqueta borrada para propagar el borrado. */
 export const DELETED_TAG_TTL = 30 * DAY_MS

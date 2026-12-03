@@ -1,5 +1,5 @@
-import type { SeriesOriginCountry } from '../../series/types'
-import { normalizeOriginCountry } from '../../series/model/origin'
+import type { SeriesOriginCountry } from '@/features/series/types'
+import { normalizeOriginCountry } from '@/features/series/model/origin'
 
 // La versión del prefijo permite invalidar respuestas antiguas si cambia el
 // prompt del Worker. Se guarda también `unknown` para no repetir una consulta

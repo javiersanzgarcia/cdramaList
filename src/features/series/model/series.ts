@@ -5,21 +5,21 @@ import type {
   SeriesChannel,
   SeriesDraft,
   SeriesStatus
-} from '../types'
-import { normalizeSemanticFingerprint } from '../../discovery/model/semanticAi'
-import { channelUrlFor } from '../../discovery/model/youtubeApi'
+} from '@/features/series/types'
+import { normalizeSemanticFingerprint } from '@/features/discovery/model/semanticAi'
+import { channelUrlFor } from '@/features/discovery/model/youtubeApi'
 import {
   YOUTUBE_CHANNEL_FALLBACK,
   YOUTUBE_VIDEO_FALLBACK_TITLE
-} from '../../discovery/model/constants'
-import { keepOnlyLastFinal, sortParts } from './parts'
-import { titleSimilarity } from './titleMatching'
-import { normalizeTagIds } from '../../tags/model/tags'
+} from '@/features/discovery/model/constants'
+import { keepOnlyLastFinal, sortParts } from '@/features/series/model/parts'
+import { titleSimilarity } from '@/features/series/model/titleMatching'
+import { normalizeTagIds } from '@/features/tags/model/tags'
 import {
   detectSeriesOriginCountry,
   normalizeOriginCountry,
   shouldRedetectOriginCountry
-} from './origin'
+} from '@/features/series/model/origin'
 import {
   DELETED_SERIES_TTL,
   FAVORITES_REFRESH_COOLDOWN_MS,
@@ -27,8 +27,8 @@ import {
   MAX_PART_DESCRIPTION_LENGTH,
   SERIES_MATCH_MIN_SIMILARITY,
   SERIES_MATCH_SAME_CHANNEL_SIMILARITY
-} from './constants'
-import { normalizePlaybackPosition, pickPlaybackPosition } from './seriesPlayback'
+} from '@/features/series/model/constants'
+import { normalizePlaybackPosition, pickPlaybackPosition } from '@/features/series/model/seriesPlayback'
 
 export {
   clearPlaybackPositions,
@@ -37,7 +37,7 @@ export {
   pickPlaybackPosition,
   resumeSeconds,
   setPlaybackPosition
-} from './seriesPlayback'
+} from '@/features/series/model/seriesPlayback'
 export {
   continueWatching,
   filterSeries,
@@ -49,7 +49,7 @@ export {
   sortSeries,
   sortSeriesByRecent,
   watchedCount
-} from './seriesProgress'
+} from '@/features/series/model/seriesProgress'
 
 // Progreso, estado y ordenación: ver ./seriesProgress.ts
 
@@ -435,7 +435,7 @@ import {
   normalizeDiscardedCandidates,
   normalizeKeywordConfidence,
   normalizeRemovedParts
-} from './seriesMetadata'
+} from '@/features/series/model/seriesMetadata'
 
 export {
   learnKeywordConfidence,
@@ -445,7 +445,7 @@ export {
   normalizeKeywordConfidence,
   normalizeRemovedParts,
   youtubeTitleAliases
-} from './seriesMetadata'
+} from '@/features/series/model/seriesMetadata'
 export function isSeries(value: unknown): value is Series {
   if (!value || typeof value !== 'object') return false
   const item = value as Record<string, unknown>

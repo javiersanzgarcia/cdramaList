@@ -1,9 +1,9 @@
 import type React from 'react'
-import { useSheet } from '../../../shared/hooks/useSheet'
-import type { DriveSync } from '../../sync/types'
-import { formatDateTime } from '../../../shared/lib/format'
-import type { GoogleUser } from '../../sync/types'
-import * as Icon from '../../../shared/components/Icons'
+import { useSheet } from '@/shared/hooks/useSheet'
+import type { DriveSync } from '@/features/sync/types'
+import { formatDateTime } from '@/shared/lib/format'
+import type { GoogleUser } from '@/features/sync/types'
+import * as Icon from '@/shared/components/Icons'
 
 interface AccountSheetProps {
   user: GoogleUser | null

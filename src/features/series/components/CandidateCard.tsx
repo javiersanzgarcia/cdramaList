@@ -1,7 +1,7 @@
 import type React from 'react'
-import { formatDuration } from '../../../shared/lib/format'
-import type { ChapterCandidate } from '../../discovery/types'
-import * as Icon from '../../../shared/components/Icons'
+import { formatDuration } from '@/shared/lib/format'
+import type { ChapterCandidate } from '@/features/discovery/types'
+import * as Icon from '@/shared/components/Icons'
 
 interface CandidateCardProps {
   candidate: ChapterCandidate

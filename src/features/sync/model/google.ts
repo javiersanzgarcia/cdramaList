@@ -1,6 +1,6 @@
-import type { AccessToken, GoogleUser } from '../types'
-import { DriveError } from './drive'
-import { DRIVE_TOKEN_STORAGE_KEY } from '../../../shared/lib/constants'
+import type { AccessToken, GoogleUser } from '@/features/sync/types'
+import { DriveError } from '@/features/sync/model/drive'
+import { DRIVE_TOKEN_STORAGE_KEY } from '@/shared/lib/constants'
 import {
   GOOGLE_DRIVE_SCOPES,
   GOOGLE_SCRIPT_SRC,
@@ -8,7 +8,7 @@ import {
   GOOGLE_TOKEN_DEFAULT_LIFETIME_S,
   GOOGLE_TOKEN_EXPIRY_MARGIN_S,
   GOOGLE_USERINFO_URL
-} from './constants'
+} from '@/features/sync/model/constants'
 
 interface GoogleTokenResponse {
   access_token?: string

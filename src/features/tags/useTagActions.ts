@@ -5,9 +5,9 @@ import {
   newTagId,
   pruneDeletedTags,
   pruneSeriesTags
-} from './model/tags'
-import type { Series } from '../series/types'
-import type { Tag } from './types'
+} from '@/features/tags/model/tags'
+import type { Series } from '@/features/series/types'
+import type { Tag } from '@/features/tags/types'
 
 interface UseTagActionsOptions {
   tags: Tag[]

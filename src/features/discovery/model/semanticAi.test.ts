@@ -1,5 +1,5 @@
 import { afterEach, vi } from 'vitest'
-import { analyzeSemanticEntries, generateSemanticFingerprints } from './semanticAi'
+import { analyzeSemanticEntries, generateSemanticFingerprints } from '@/features/discovery/model/semanticAi'
 
 const FINGERPRINT = {
   genres: ['romance'],

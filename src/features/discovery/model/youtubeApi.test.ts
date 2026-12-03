@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { YouTubeError, fetchJson, fetchVideoMeta, searchYouTubeVideos } from './youtubeApi'
+import { YouTubeError, fetchJson, fetchVideoMeta, searchYouTubeVideos } from '@/features/discovery/model/youtubeApi'
 
 describe('fetchJson', () => {
   afterEach(() => {

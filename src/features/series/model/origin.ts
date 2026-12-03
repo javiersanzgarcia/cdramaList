@@ -1,4 +1,4 @@
-import type { Series, SeriesOriginCountry } from '../types'
+import type { Series, SeriesOriginCountry } from '@/features/series/types'
 
 export interface OriginCountryOption {
   value: SeriesOriginCountry

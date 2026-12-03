@@ -1,5 +1,5 @@
 import type React from 'react'
-import * as Icon from './Icons'
+import * as Icon from '@/shared/components/Icons'
 
 interface BusyOverlayProps {
   open: boolean

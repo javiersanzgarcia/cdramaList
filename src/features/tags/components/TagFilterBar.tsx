@@ -1,6 +1,6 @@
 import type React from 'react'
-import type { Tag } from '../types'
-import * as Icon from '../../../shared/components/Icons'
+import type { Tag } from '@/features/tags/types'
+import * as Icon from '@/shared/components/Icons'
 
 interface TagFilterBarProps {
   tags: Tag[]

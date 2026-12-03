@@ -1,17 +1,17 @@
-import type { ChapterCandidate, PlaylistData } from '../types'
-import type { Part, Series, SeriesDraft } from '../../series/types'
-import { detectPartFromTitles, stripPartMarkers } from '../../series/model/parts'
-import { discoverSeriesUpdates } from './seriesUpdates'
-import { fetchPlaylist } from './youtubePlaylists'
-import { MAX_PLAYLIST_ITEMS } from './constants'
+import type { ChapterCandidate, PlaylistData } from '@/features/discovery/types'
+import type { Part, Series, SeriesDraft } from '@/features/series/types'
+import { detectPartFromTitles, stripPartMarkers } from '@/features/series/model/parts'
+import { discoverSeriesUpdates } from '@/features/discovery/model/seriesUpdates'
+import { fetchPlaylist } from '@/features/discovery/model/youtubePlaylists'
+import { MAX_PLAYLIST_ITEMS } from '@/features/discovery/model/constants'
 import {
   channelUrlFor,
   fetchVideoMeta,
   fetchVideoMetaWithoutKey,
   youtubeThumbnail
-} from './youtubeApi'
-import type { VideoMeta } from './youtubeApi'
-import { toPart } from './seriesCandidateRanking'
+} from '@/features/discovery/model/youtubeApi'
+import type { VideoMeta } from '@/features/discovery/model/youtubeApi'
+import { toPart } from '@/features/discovery/model/seriesCandidateRanking'
 
 export function candidateToPart(
   candidate: ChapterCandidate,

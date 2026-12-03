@@ -1,4 +1,4 @@
-import { readCachedAiOrigin, writeCachedAiOrigin } from './originAiCache'
+import { readCachedAiOrigin, writeCachedAiOrigin } from '@/features/discovery/model/originAiCache'
 
 describe('caché del país inferido', () => {
   beforeEach(() => {

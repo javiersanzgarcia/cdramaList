@@ -14,8 +14,8 @@ import {
   YOUTUBE_PLAYER_PAUSED_STATE,
   YOUTUBE_PLAYER_PLAYING_STATE,
   YOUTUBE_PLAYER_TIMEOUT_MS
-} from '../constants'
-import { createIframeBridge, type IframeBridge } from '../model/iframeBridge'
+} from '@/features/playback/constants'
+import { createIframeBridge, type IframeBridge } from '@/features/playback/model/iframeBridge'
 
 interface YTPlayer {
   cueVideoById: (options: { videoId: string; startSeconds?: number }) => void
