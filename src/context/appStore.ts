@@ -13,7 +13,7 @@ import type { Tag } from '@/features/tags/types'
 import type { DrivePersistenceState } from '@/features/sync/types'
 import { STORE_KEY } from '@/utils/constants'
 import { LEGACY_STORAGE, LEGACY_STORAGE_KEYS, STORE_VERSION } from '@/context/constants'
-import type { AppStore, PersistedAppState } from '@/context/types'
+import type { AppStore, PersistedAppState } from '@/types/store'
 
 const DEFAULT_DRIVE_STATE: DrivePersistenceState = {
   enabled: false,

@@ -319,5 +319,3 @@ export function useAppController() {
     busyOperation
   }
 }
-
-export type AppController = ReturnType<typeof useAppController>

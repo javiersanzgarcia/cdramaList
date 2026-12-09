@@ -1,3 +1,3 @@
 export * from '@/context/appStore'
 export * from '@/context/constants'
-export * from '@/context/types'
+export type { AppStore, PersistedAppState } from '@/types/store'

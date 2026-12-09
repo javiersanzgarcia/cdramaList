@@ -325,5 +325,3 @@ export function useAddSeriesDraft({
     toggleCandidateFinal
   }
 }
-
-export type AddSeriesDraftController = ReturnType<typeof useAddSeriesDraft>

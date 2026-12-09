@@ -20,7 +20,7 @@ interface SemanticResponse {
 }
 
 /** Resultado del análisis semántico de una entrada: etiquetas y país inferido. */
-export interface SemanticAnalysis {
+interface SemanticAnalysis {
   /** Ausente cuando la petición pidió solo el país (`originOnly`). */
   fingerprint?: SemanticFingerprint
   originCountry?: SeriesOriginCountry

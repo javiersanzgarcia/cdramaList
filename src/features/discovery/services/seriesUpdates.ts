@@ -79,7 +79,7 @@ function videoTitles(video: VideoMeta): string[] {
 }
 
 /** Opciones del modo de búsqueda (el lote de favoritas usa menos búsquedas). */
-export interface DiscoverSeriesUpdatesOptions {
+interface DiscoverSeriesUpdatesOptions {
   maxGlobalSearches?: number
 }
 
@@ -110,7 +110,7 @@ export function pickSearchQueries(
 }
 
 /** Datos necesarios para construir las consultas globales de una serie. */
-export interface SeriesSearchQueryInput {
+interface SeriesSearchQueryInput {
   title: string
   manualAliases?: string[]
   descriptionTitles?: string[]

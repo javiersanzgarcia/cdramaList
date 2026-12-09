@@ -1,6 +1,6 @@
 import type { Series, SeriesOriginCountry } from '@/features/series/types'
 
-export interface OriginCountryOption {
+interface OriginCountryOption {
   value: SeriesOriginCountry
   label: string
   shortLabel: string

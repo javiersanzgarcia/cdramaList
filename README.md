@@ -6,6 +6,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Fire TV:** se puede usar con el navegador TV Bro; consulta [Instalar en Fire TV](#instalar-en-fire-tv-tv-bro).
 
+## Novedades de la 1.12.3
+
+- **Mejoras internas sin cambios de uso.** Se aclara la convención de tipos: las props (`*Props`) se quedan en su componente y los contratos compartidos en `types/`. También se limpian exports de tipos internos sin uso.
+
 ## Novedades de la 1.12.2
 
 - **Mejoras internas sin cambios de uso.** La guía de agentes enlaza la instrucción principal de React y afina la convención sobre tipos del proyecto.
@@ -400,7 +404,7 @@ src/
 
 Cada feature expone su API pública desde su propio `index.ts`. Las importaciones internas siguen usando el alias `@/` y las rutas concretas para evitar ciclos entre módulos.
 
-Las props de cada componente se declaran en su propio archivo. Los tipos de dominio y los contratos compartidos entre módulos viven en `types/`; los contratos específicos de una implementación (handles, APIs externas) se quedan junto a su módulo. Usa `interface` para formas de objeto y `type` para uniones y alias derivados. La guía completa está en `AGENTS.md`.
+Las props de componente (`*Props`) se declaran en su propio archivo. Los tipos de dominio y los contratos compartidos entre módulos viven en `types/`; los contratos específicos de una implementación (handles, APIs externas) se quedan junto a su módulo. Usa `interface` para formas de objeto y `type` para uniones, intersecciones, mapped/conditional y alias derivados. La guía completa está en `AGENTS.md`.
 
 ### Colores
 

@@ -14,6 +14,7 @@ Al subir la versión, actualiza `package.json` (y `package-lock.json`) y añade 
 
 ## Tipos
 
-- Los tipos de dominio, DTOs, estados compartidos, interfaces y contratos que cruzan módulos o capas viven en `src/features/<feature>/types/index.ts`; los globales, en `src/types/`.
-- Los contratos específicos de un componente, hook o servicio que dependen de su implementación pueden quedarse junto al módulo (por ejemplo, un `Handle` de `forwardRef` o los tipos de la API de YouTube).
+- Las props de componente (`*Props`) se definen en el propio archivo del componente y no se exportan, salvo que otro módulo necesite ese contrato.
+- Los tipos de dominio, DTOs, estados compartidos y contratos que cruzan módulos o capas viven en `src/features/<feature>/types/index.ts`; los globales, en `src/types/`.
+- Los contratos específicos de un componente, hook o servicio que dependen de su implementación pueden quedarse junto al módulo (por ejemplo, un `Handle` de `forwardRef` o tipos de una API externa).
 - Usa `interface` para formas de objeto y `type` para uniones, intersecciones, mapped/conditional y alias derivados (`ReturnType`).
