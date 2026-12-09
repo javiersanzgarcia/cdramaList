@@ -6,6 +6,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Fire TV:** se puede usar con el navegador TV Bro; consulta [Instalar en Fire TV](#instalar-en-fire-tv-tv-bro).
 
+## Novedades de la 1.12.2
+
+- **Mejoras internas sin cambios de uso.** La guía de agentes enlaza la instrucción principal de React y afina la convención sobre tipos del proyecto.
+
 ## Novedades de la 1.12.1
 
 - **Mejoras internas sin cambios de uso.** Los contratos compartidos entre componentes y hooks (`CandidateMessage`, `FavoritesRefreshResult` y `FavoritesMessage`) pasan a los `types/` de su feature. La guía documenta cuándo un tipo debe vivir junto al componente y cuándo en `types/`.
