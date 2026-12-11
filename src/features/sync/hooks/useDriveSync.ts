@@ -13,9 +13,15 @@ import {
   pushToDrive,
   syncSignature
 } from '@/features/sync/services/drive'
-import { mergeSeriesCollections } from '@/features/series/services/series'
+import {
+  mergeSeriesCollections,
+  tombstoneSeriesWithUnavailableVideos
+} from '@/features/series/services/series'
 import { mergeTagCollections, pruneSeriesTags } from '@/features/tags/services/tags'
-import { AUTO_SYNC_DEBOUNCE_MS } from '@/features/sync/services/constants'
+import {
+  AUTO_SYNC_DEBOUNCE_MS,
+  DRIVE_CLEANUP_INTERVAL_MS
+} from '@/features/sync/services/constants'
 import type {
   AccessToken,
   DrivePersistenceState,
@@ -162,7 +168,7 @@ export function useDriveSync({
         const mergedTags = remote
           ? mergeTagCollections(localTags, remote.tags, lastSyncedTagsRef.current ?? undefined)
           : localTags
-        const merged = pruneSeriesTags(
+        let merged = pruneSeriesTags(
           remote
             ? mergeSeriesCollections(
                 local,
@@ -172,6 +178,21 @@ export function useDriveSync({
             : local,
           mergedTags
         )
+
+        let removedUnavailable = 0
+        const lastCleanupAt = useAppStore.getState().drive.lastCleanupAt
+        const shouldCleanup =
+          !lastCleanupAt || Date.now() - lastCleanupAt >= DRIVE_CLEANUP_INTERVAL_MS
+        if (shouldCleanup) {
+          try {
+            const result = await tombstoneSeriesWithUnavailableVideos(merged)
+            merged = result.series
+            removedUnavailable = result.removedIds.length
+            saveState({ lastCleanupAt: Date.now() })
+          } catch {
+            // La limpieza es oportunista: si la comprobación falla no bloquea la sync.
+          }
+        }
 
         let fileId = remote?.fileId ?? null
 
@@ -202,11 +223,15 @@ export function useDriveSync({
         setStatus('synced')
 
         if (!silent) {
+          const cleanupNote =
+            removedUnavailable > 0
+              ? ` Se eliminaron ${removedUnavailable} ${removedUnavailable === 1 ? 'serie cuyos vídeos ya no están disponibles' : 'series cuyos vídeos ya no están disponibles'}.`
+              : ''
           setMessage({
             kind: 'ok',
             text: remote
-              ? `Sincronizadas ${merged.length} series con Google Drive.`
-              : `Subidas ${merged.length} series a Google Drive.`
+              ? `Sincronizadas ${merged.filter((item) => !item.deletedAt).length} series con Google Drive.${cleanupNote}`
+              : `Subidas ${merged.filter((item) => !item.deletedAt).length} series a Google Drive.${cleanupNote}`
           })
         }
 

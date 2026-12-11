@@ -274,6 +274,56 @@ export async function fetchVideosByIds(
 }
 
 /**
+ * Comprueba por oEmbed (sin clave ni cuota) si un vídeo sigue disponible.
+ * Solo devuelve `true` cuando el proveedor confirma que no existe/no está
+ * disponible; ante errores de red o respuestas ambiguas devuelve `false`.
+ */
+async function isVideoUnavailable(videoId: string): Promise<boolean> {
+  const endpoint = `${YOUTUBE_OEMBED_URL}?url=${encodeURIComponent(`${YOUTUBE_WATCH_URL}${videoId}`)}&format=json`
+  const url = `https://noembed.com/embed?url=${encodeURIComponent(`${YOUTUBE_WATCH_URL}${videoId}`)}`
+
+  for (const candidate of [url, endpoint]) {
+    const controller = new AbortController()
+    const timeout = window.setTimeout(() => controller.abort(), YOUTUBE_PROXY_TIMEOUT_MS)
+
+    try {
+      const response = await fetch(candidate, { signal: controller.signal })
+      if (response.status === 404 || response.status === 401 || response.status === 403) {
+        return true
+      }
+      if (!response.ok) continue
+
+      const data = (await response.json()) as { error?: string; title?: string }
+      if (typeof data.error === 'string' && /not found|404|unauthorized/i.test(data.error)) {
+        return true
+      }
+      if (typeof data.title === 'string' && data.title.trim()) return false
+    } catch {
+      // Red/timeout: no se puede confirmar, se prueba siguiente o se ignora.
+    } finally {
+      window.clearTimeout(timeout)
+    }
+  }
+
+  return false
+}
+
+/**
+ * Devuelve los IDs confirmados como no disponibles en YouTube.
+ * No usa cuota de API; comprueba por oEmbed y solo marca cuando hay señal
+ * explícita de indisponibilidad.
+ */
+export async function findUnavailableVideoIds(ids: string[]): Promise<Set<string>> {
+  const unique = [...new Set(ids.filter((id) => VIDEO_ID.test(id)))]
+  if (unique.length === 0) return new Set()
+
+  const checks = await Promise.all(
+    unique.map(async (id) => [id, await isVideoUnavailable(id)] as const)
+  )
+  return new Set(checks.filter(([, unavailable]) => unavailable).map(([id]) => id))
+}
+
+/**
  * Busca vídeos en todo YouTube, no solo en un canal. Cada consulta cuesta 100
  * unidades de cuota; la actualización de una serie hace varias consultas
  * independientes (título, alias, descripción y partes) con un límite.

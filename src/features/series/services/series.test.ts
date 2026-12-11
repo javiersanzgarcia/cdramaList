@@ -12,6 +12,7 @@ import {
   progressPercent,
   selectFavoritesForRefresh,
   seriesStatus,
+  tombstoneSeriesWithUnavailableVideos,
   watchedCount
 } from '@/features/series/services/series'
 
@@ -308,5 +309,61 @@ describe('series model', () => {
         parts: 2
       }
     ])
+  })
+
+  it('marca como eliminada una serie cuando todos sus vídeos ya no existen', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
+      ok: false,
+      status: 404,
+      json: async () => ({})
+    } as Response)
+
+    const series = makeSeries({
+      parts: [makePart('abcdefghijk'), makePart('bcdefghijkl')]
+    })
+    const result = await tombstoneSeriesWithUnavailableVideos([series])
+
+    expect(result.removedIds).toEqual(['s1'])
+    expect(result.series[0]?.deletedAt).toEqual(expect.any(Number))
+    expect(result.series[0]?.updatedAt).toEqual(result.series[0]?.deletedAt)
+    expect(fetchMock).toHaveBeenCalled()
+    fetchMock.mockRestore()
+  })
+
+  it('no elimina la serie si queda algún vídeo disponible', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input)
+      if (url.includes('abcdefghijk')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ title: 'Disponible' })
+        } as Response
+      }
+      return { ok: false, status: 404, json: async () => ({}) } as Response
+    })
+
+    const original = makeSeries({
+      parts: [makePart('abcdefghijk'), makePart('bcdefghijkl')]
+    })
+    const result = await tombstoneSeriesWithUnavailableVideos([original])
+
+    expect(result.removedIds).toEqual([])
+    expect(result.series[0]).toBe(original)
+    fetchMock.mockRestore()
+  })
+
+  it('no elimina series cuando la comprobación no puede confirmar la baja', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'))
+
+    const original = makeSeries({
+      parts: [makePart('abcdefghijk'), makePart('bcdefghijkl')]
+    })
+    const result = await tombstoneSeriesWithUnavailableVideos([original])
+
+    expect(result.removedIds).toEqual([])
+    expect(result.series[0]).toBe(original)
+    expect(original.deletedAt).toBeUndefined()
+    fetchMock.mockRestore()
   })
 })

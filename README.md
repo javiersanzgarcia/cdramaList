@@ -6,6 +6,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Fire TV:** se puede usar con el navegador TV Bro; consulta [Instalar en Fire TV](#instalar-en-fire-tv-tv-bro).
 
+## Novedades de la 1.13.0
+
+- **Limpieza automática de series con vídeos eliminados.** Al sincronizar con Google Drive, una vez al día la app comprueba si los vídeos de las series siguen disponibles en YouTube (sin usar la cuota de la API de YouTube). Si todos los vídeos de una serie han desaparecido, la serie se marca como eliminada automáticamente y ese borrado se sincroniza con Drive.
+
 ## Novedades de la 1.12.3
 
 - **Mejoras internas sin cambios de uso.** Se aclara la convención de tipos: las props (`*Props`) se quedan en su componente y los contratos compartidos en `types/`. También se limpian exports de tipos internos sin uso.

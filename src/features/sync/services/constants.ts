@@ -23,3 +23,6 @@ export const GOOGLE_TOKEN_DEFAULT_LIFETIME_S = 3_000
 
 /** Retardo antes de subir cambios automáticamente (evita subidas en ráfaga). */
 export const AUTO_SYNC_DEBOUNCE_MS = 2_000
+
+/** Frecuencia mínima de la limpieza de vídeos eliminados durante la sync. */
+export const DRIVE_CLEANUP_INTERVAL_MS = 24 * 60 * 60 * 1000

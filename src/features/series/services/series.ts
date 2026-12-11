@@ -7,7 +7,10 @@ import type {
   SeriesStatus
 } from '@/features/series/types'
 import { normalizeSemanticFingerprint } from '@/features/discovery/services/semanticAi'
-import { channelUrlFor } from '@/features/discovery/services/youtubeApi'
+import {
+  channelUrlFor,
+  findUnavailableVideoIds
+} from '@/features/discovery/services/youtubeApi'
 import {
   YOUTUBE_CHANNEL_FALLBACK,
   YOUTUBE_VIDEO_FALLBACK_TITLE
@@ -835,6 +838,34 @@ export function pruneDeletedSeries(
     (item) => item.deletedAt == null || now - item.deletedAt < maxAgeMs
   )
   return kept.length === series.length ? series : kept
+}
+
+/**
+ * Marca como eliminadas las series cuyos vídeos ya no están disponibles en
+ * YouTube. Solo actúa cuando TODOS los vídeos de la serie han desaparecido y la
+ * comprobación da una señal explícita de indisponibilidad.
+ */
+export async function tombstoneSeriesWithUnavailableVideos(
+  series: Series[]
+): Promise<{ series: Series[]; removedIds: string[] }> {
+  const active = series.filter((item) => !item.deletedAt && item.parts.length > 0)
+  if (active.length === 0) return { series, removedIds: [] }
+
+  const ids = active.flatMap((item) => item.parts.map((part) => part.videoId))
+  const unavailable = await findUnavailableVideoIds(ids)
+  if (unavailable.size === 0) return { series, removedIds: [] }
+
+  const removedIds: string[] = []
+  const now = Date.now()
+  const next = series.map((item) => {
+    if (item.deletedAt || item.parts.length === 0) return item
+    const allGone = item.parts.every((part) => unavailable.has(part.videoId))
+    if (!allGone) return item
+    removedIds.push(item.id)
+    return { ...item, deletedAt: now, updatedAt: now }
+  })
+
+  return { series: removedIds.length > 0 ? next : series, removedIds }
 }
 
 export function mergeSeriesCollections(

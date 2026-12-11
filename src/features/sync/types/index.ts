@@ -15,6 +15,7 @@ export interface DrivePersistenceState {
   email?: string
   fileId?: string
   lastSyncedAt?: number
+  lastCleanupAt?: number
 }
 
 export interface SyncMessage {

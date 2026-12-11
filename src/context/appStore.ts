@@ -39,7 +39,8 @@ function sanitizeDriveState(value: unknown): DrivePersistenceState {
     auto: record.auto !== false,
     email: typeof record.email === 'string' ? record.email : undefined,
     fileId: typeof record.fileId === 'string' ? record.fileId : undefined,
-    lastSyncedAt: typeof record.lastSyncedAt === 'number' ? record.lastSyncedAt : undefined
+    lastSyncedAt: typeof record.lastSyncedAt === 'number' ? record.lastSyncedAt : undefined,
+    lastCleanupAt: typeof record.lastCleanupAt === 'number' ? record.lastCleanupAt : undefined
   }
 }
 
