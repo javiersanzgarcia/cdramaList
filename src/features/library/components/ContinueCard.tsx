@@ -17,7 +17,6 @@ interface ContinueCardProps {
   onOpen: (series: Series) => void
 }
 
-/** Tarjeta de «Continuar viendo»; memoizada para listas horizontales. */
 export const ContinueCard = memo(function ContinueCard({
   series,
   onPlay,

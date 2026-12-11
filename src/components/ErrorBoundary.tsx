@@ -1,7 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 
 interface ErrorBoundaryProps {
-  /** Contenido que se protege ante errores de renderizado. */
   children: ReactNode
 }
 

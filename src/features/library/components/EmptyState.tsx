@@ -8,7 +8,6 @@ interface EmptyStateProps {
   onAction?: () => void
 }
 
-/** Estado vacío reutilizable para secciones sin contenido. */
 export const EmptyState = memo(function EmptyState({
   icon,
   title,

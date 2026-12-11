@@ -46,7 +46,6 @@ function hasAny(text: string, patterns: RegExp[]): boolean {
   return patterns.some((pattern) => pattern.test(text))
 }
 
-/** Códigos de idioma que YouTube declara en `snippet.defaultLanguage`. */
 const LANGUAGE_COUNTRY: Record<string, SeriesOriginCountry> = {
   ko: 'KR',
   ja: 'JP',
@@ -155,7 +154,6 @@ const RULES: Array<{
   }
 ]
 
-/** Detecta el país de origen a partir de texto. Devuelve `unknown` si no hay señal fiable. */
 export function detectOriginCountryFromText(
   ...values: Array<string | undefined>
 ): SeriesOriginCountry {
@@ -223,7 +221,6 @@ export function detectOriginCountryFromMetadata({
   return ranked[0][0]
 }
 
-/** Detecta el país de origen de una serie usando sus metadatos disponibles. */
 export function detectSeriesOriginCountry(
   series: Pick<Series, 'title' | 'aliases' | 'channelTitle' | 'parts'>
 ): SeriesOriginCountry {

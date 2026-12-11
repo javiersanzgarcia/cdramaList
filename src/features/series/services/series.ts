@@ -210,7 +210,6 @@ function combineRemovedParts(
   return Object.keys(merged).length > 0 ? merged : undefined
 }
 
-/** Quita las lápidas de un vídeo vuelto a añadir a propósito. */
 export function clearRemovedParts(
   removed: Record<string, number> | undefined,
   videoIds: Iterable<string>

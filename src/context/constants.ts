@@ -1,9 +1,7 @@
 import { APP_NAME } from '@/utils/constants'
 
-/** Versión del esquema del estado persistido en localStorage. */
 export const STORE_VERSION = 1
 
-/** Claves usadas por versiones anteriores del estado persistido. */
 export const LEGACY_STORAGE = {
   series: `${APP_NAME}:series`,
   apiKey: `${APP_NAME}:apiKey`,
@@ -14,7 +12,6 @@ export const LEGACY_STORAGE = {
 
 export const LEGACY_STORAGE_KEYS = Object.values(LEGACY_STORAGE)
 
-/** Claves antiguas que ya no se usan y se limpian al arrancar. */
 export const LEGACY_CLEANUP_KEYS = [
   `${APP_NAME}:syncConfig`,
   `${APP_NAME}:syncDirty`,

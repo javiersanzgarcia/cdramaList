@@ -96,7 +96,6 @@ export function continueWatching(series: Series[]): Series[] {
   return sortSeriesByRecent(series.filter((item) => seriesStatus(item) === 'watching'))
 }
 
-/** Ordena por la última vez que se abrió o modificó la serie. */
 export function sortSeriesByRecent(series: Series[]): Series[] {
   return [...series].sort(
     (a, b) => (b.lastOpenedAt ?? b.updatedAt) - (a.lastOpenedAt ?? a.updatedAt)

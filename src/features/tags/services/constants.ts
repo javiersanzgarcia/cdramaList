@@ -1,6 +1,5 @@
 import { DAY_MS } from '@/utils/constants'
 
-/** Cuánto se conserva la lápida de una etiqueta borrada para propagar el borrado. */
 export const DELETED_TAG_TTL = 30 * DAY_MS
 
 /** Longitud máxima del nombre de una etiqueta. */

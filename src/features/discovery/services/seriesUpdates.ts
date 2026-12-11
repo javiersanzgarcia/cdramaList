@@ -73,12 +73,10 @@ function compactText(value: string | undefined, maxLength: number): string | und
   return clean ? clean.slice(0, maxLength) : undefined
 }
 
-/** Títulos por los que se puede comparar un vídeo: localizado y original. */
 function videoTitles(video: VideoMeta): string[] {
   return video.originalTitle ? [video.title, video.originalTitle] : [video.title]
 }
 
-/** Opciones del modo de búsqueda (el lote de favoritas usa menos búsquedas). */
 interface DiscoverSeriesUpdatesOptions {
   maxGlobalSearches?: number
 }
@@ -109,7 +107,6 @@ export function pickSearchQueries(
   return queries
 }
 
-/** Datos necesarios para construir las consultas globales de una serie. */
 interface SeriesSearchQueryInput {
   title: string
   manualAliases?: string[]
@@ -155,7 +152,6 @@ export function buildSeriesUpdateQueries(input: SeriesSearchQueryInput): string[
   return pickSearchQueries([identityQuery, ...referenceQueries], input.maxSearches)
 }
 
-/** Busca capítulos de la serie en las subidas del canal y en todo YouTube. */
 export async function discoverSeriesUpdates(
   series: Series,
   apiKey: string,

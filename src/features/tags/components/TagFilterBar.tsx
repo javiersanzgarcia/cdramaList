@@ -4,7 +4,6 @@ import * as Icon from '@/components/Icons'
 
 interface TagFilterBarProps {
   tags: Tag[]
-  /** Id de la etiqueta activa, o `'all'` para no filtrar. */
   value: string
   onChange: (value: string) => void
   onManage: () => void

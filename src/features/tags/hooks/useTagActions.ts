@@ -27,7 +27,6 @@ export function useTagActions({ tags, setTags, setSeries }: UseTagActionsOptions
     )
   }
 
-  /** Crea una etiqueta y devuelve su id, o `null` si el nombre no es válido. */
   function createTag(value: string): string | null {
     const name = normalizeTagName(value)
     if (!name) return null
@@ -41,7 +40,6 @@ export function useTagActions({ tags, setTags, setSeries }: UseTagActionsOptions
     return tag.id
   }
 
-  /** Renombra una etiqueta; las series la muestran actualizada al instante. */
   function renameTag(id: string, value: string): boolean {
     const name = normalizeTagName(value)
     if (!name) return false
@@ -57,7 +55,6 @@ export function useTagActions({ tags, setTags, setSeries }: UseTagActionsOptions
     return true
   }
 
-  /** Borra una etiqueta con lápida y la quita de todas las series. */
   function deleteTag(id: string): void {
     const now = Date.now()
     const nextTags = pruneDeletedTags(
@@ -70,7 +67,6 @@ export function useTagActions({ tags, setTags, setSeries }: UseTagActionsOptions
     setSeries((current) => pruneSeriesTags(current, nextTags))
   }
 
-  /** Añade o quita una etiqueta de una serie concreta. */
   function toggleSeriesTag(seriesId: string, tagId: string): void {
     const now = Date.now()
 

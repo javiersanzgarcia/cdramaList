@@ -2,37 +2,9 @@ import {
   YOUTUBE_IFRAME_API_SRC,
   YOUTUBE_PLAYER_TIMEOUT_MS
 } from '@/features/playback/services/constants'
+import type { YTNamespace } from '@/features/playback/types'
 
-export interface YTPlayer {
-  cueVideoById: (options: { videoId: string; startSeconds?: number }) => void
-  getCurrentTime: () => number
-  getPlayerState: () => number
-  playVideo: () => void
-  pauseVideo: () => void
-  destroy: () => void
-}
-
-/** Lo que la API oficial y el puente del iframe saben hacer por igual. */
-export interface PlaybackHandle {
-  getCurrentTime: () => number
-  getPlayerState: () => number
-  cueVideoById?: (options: { videoId: string; startSeconds?: number }) => void
-}
-
-export interface YTNamespace {
-  Player: new (
-    element: HTMLElement,
-    options: {
-      videoId: string
-      playerVars?: Record<string, string | number>
-      events?: {
-        onReady?: () => void
-        onStateChange?: (event: { data: number }) => void
-        onError?: () => void
-      }
-    }
-  ) => YTPlayer
-}
+export type { PlaybackHandle, YTNamespace, YTPlayer } from '@/features/playback/types'
 
 declare global {
   interface Window {

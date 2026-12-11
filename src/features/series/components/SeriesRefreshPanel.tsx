@@ -13,7 +13,6 @@ import * as Icon from '@/components/Icons'
 interface SeriesRefreshPanelProps {
   series: Series
   semanticConfigured: boolean
-  /** Candidatos ya encontrados (p. ej. al actualizar todas las favoritas). */
   initialCandidates?: ChapterCandidate[]
   onRefresh: (series: Series) => Promise<SeriesRefreshResult>
   onAddCandidate: (
@@ -23,7 +22,6 @@ interface SeriesRefreshPanelProps {
   ) => Promise<{ synced: boolean }>
   onDiscardCandidate: (series: Series, videoId: string) => void
   onBusyChange?: (busy: boolean) => void
-  /** Avisa de que la serie ya no tiene novedades pendientes de revisar. */
   onNewsHandled?: (seriesId: string) => void
 }
 

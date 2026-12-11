@@ -25,13 +25,11 @@ export interface SyncMessage {
 
 export type DriveErrorCode = 'auth' | 'permission' | 'network' | 'format' | 'notfound'
 
-/** Token OAuth2 de Google con su momento de caducidad. */
 export interface AccessToken {
   token: string
   expiresAt: number
 }
 
-/** Contenido de un snapshot leído de Drive. */
 export interface DriveSnapshot {
   fileId: string
   series: Series[]
@@ -39,7 +37,6 @@ export interface DriveSnapshot {
   exportedAt?: string
 }
 
-/** Formato del JSON que se exporta y se sube a Drive. */
 export interface SnapshotPayload {
   app: string
   version: number

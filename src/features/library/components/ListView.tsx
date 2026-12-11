@@ -15,14 +15,10 @@ interface ListViewProps {
   header: ReactNode
   series: Series[]
   tags: Tag[]
-  /** Id de la etiqueta activa, o `'all'`. */
   tagFilter: string
-  /** Filtro extra por estado o favoritas. */
   listFilter: Filter
-  /** Texto a buscar por título, alias o canal dentro de la lista. */
   query: string
   onQueryChange: (value: string) => void
-  /** Criterio de ordenación de la cuadrícula. */
   sort: SeriesSort
   onSortChange: (value: SeriesSort) => void
   onTagFilterChange: (value: string) => void

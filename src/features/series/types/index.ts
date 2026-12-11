@@ -8,10 +8,8 @@ export type SeriesStatus = 'watching' | 'planned' | 'completed'
 
 export type Filter = 'all' | SeriesStatus | 'favorites' | 'superfavorites'
 
-/** Criterio de ordenación de «Mi lista». */
 export type SeriesSort = 'recent' | 'created' | 'title' | 'progress' | 'favorites'
 
-/** País de origen de la serie. `unknown` se usa cuando no hay una señal fiable. */
 export type SeriesOriginCountry =
   'CN' | 'KR' | 'JP' | 'TH' | 'TR' | 'PH' | 'TW' | 'other' | 'unknown'
 
@@ -35,25 +33,20 @@ export interface Part {
   durationSeconds?: number
   publishedAt?: string
   thumbnail?: string
-  /** Canal del que procede este vídeo; puede diferir del canal principal. */
   channelId?: string
   channelTitle?: string
   channelUrl?: string
-  /** Marcada cuando YouTube confirma que el vídeo ya no está disponible. */
   unavailable?: boolean
   addedAt: number
-  /** Punto desde el que reanudar esta parte; se borra al marcarla como vista. */
   playback?: PlaybackPosition
 }
 
-/** Información de parte detectada en el título de un vídeo. */
 export interface PartInfo {
   partNumber?: number
   totalParts?: number
   isFinal: boolean
 }
 
-/** Metadatos de vídeo que se pueden aplicar a una parte. */
 export interface PartMetaPatch {
   description?: string
   durationSeconds?: number
@@ -62,12 +55,10 @@ export interface PartMetaPatch {
   channelUrl?: string
 }
 
-/** Canal agrupado a partir de las partes de una serie. */
 export interface SeriesChannel {
   channelId?: string
   channelTitle: string
   channelUrl?: string
-  /** Número de capítulos de la serie subidos por este canal. */
   parts: number
 }
 
@@ -82,13 +73,9 @@ export interface SemanticFingerprint {
 export interface Series {
   id: string
   title: string
-  /** Otros títulos con los que se publica la misma historia. */
   aliases: string[]
-  /** País de origen detectado o elegido manualmente. */
   originCountry?: SeriesOriginCountry
-  /** El país fue elegido a mano: la detección automática no debe pisarlo. */
   originCountryManual?: boolean
-  /** Confianza acumulada en palabras de capítulos aceptados manualmente. */
   keywordConfidence?: Record<string, number>
   semanticFingerprint?: SemanticFingerprint
   channelId?: string
@@ -104,7 +91,6 @@ export interface Series {
    * está; al quitar la favorita se desactiva.
    */
   superFavorite?: boolean
-  /** Etiquetas globales asignadas a la serie (referencias por id). */
   tagIds?: string[]
   /**
    * Estado elegido manualmente. Manda sobre el automático mientras no
@@ -155,13 +141,11 @@ export interface SeriesDraft {
   selectedIds: string[]
 }
 
-/** Aviso mostrado al revisar los candidatos de una serie. */
 export interface CandidateMessage {
   kind: 'ok' | 'error'
   text: string
 }
 
-/** Opciones con las que se construye el hook de acciones de series. */
 export interface UseSeriesActionsOptions {
   series: Series[]
   setSeries: Dispatch<SetStateAction<Series[]>>
@@ -175,7 +159,6 @@ export interface UseSeriesActionsOptions {
   setAddOpen: Dispatch<SetStateAction<boolean>>
 }
 
-/** Resumen de una actualización masiva de favoritas. */
 export interface RefreshFavoritesResult {
   updatedIds: string[]
   candidatesById: Record<string, ChapterCandidate[]>
@@ -184,6 +167,5 @@ export interface RefreshFavoritesResult {
   syncFailed: boolean
   /** Favoritas omitidas por haberse buscado hace menos de 48 horas. */
   skipped: number
-  /** Favoritas que quedan pendientes para la siguiente pulsación. */
   remaining: number
 }

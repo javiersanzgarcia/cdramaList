@@ -11,11 +11,9 @@ interface TagPickerProps {
   series: Series
   tags: Tag[]
   onToggle: (seriesId: string, tagId: string) => void
-  /** Crea una etiqueta y devuelve su id, o `null` si el nombre no es válido. */
   onCreate: (name: string) => string | null
 }
 
-/** Selector de etiquetas de una serie, con creación rápida desde la ficha. */
 export const TagPicker: React.FC<TagPickerProps> = ({ series, tags, onToggle, onCreate }) => {
   const [draft, setDraft] = useState('')
   const [message, setMessage] = useState<string | null>(null)

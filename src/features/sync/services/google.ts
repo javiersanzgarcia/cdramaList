@@ -146,7 +146,6 @@ export function clearStoredDriveToken() {
   }
 }
 
-/** Un token guardado solo sirve mientras no haya caducado. */
 export function tokenIsValid(token: AccessToken | null, now = Date.now()): boolean {
   return Boolean(token && typeof token.token === 'string' && now < token.expiresAt)
 }

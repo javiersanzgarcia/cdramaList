@@ -4,7 +4,6 @@ import type { Series } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
 import type { DrivePersistenceState, GoogleUser } from '@/features/sync/types'
 
-/** Parte del estado de la app que se guarda en localStorage. */
 export interface PersistedAppState {
   series: Series[]
   tags: Tag[]
@@ -14,7 +13,6 @@ export interface PersistedAppState {
   synonymCache: Record<string, SynonymCacheEntry>
 }
 
-/** Estado completo del store, con sus acciones. */
 export interface AppStore extends PersistedAppState {
   setSeries: Dispatch<SetStateAction<Series[]>>
   setTags: Dispatch<SetStateAction<Tag[]>>

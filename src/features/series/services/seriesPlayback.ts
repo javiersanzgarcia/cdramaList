@@ -1,7 +1,6 @@
 import type { Part, PlaybackPosition, Series } from '@/features/series/types'
 import { MAX_PLAYBACK_POSITION_SECONDS } from '@/features/series/services/constants'
 
-/** Convierte una posición guardada en un valor válido, o la descarta. */
 export function normalizePlaybackPosition(value: unknown): PlaybackPosition | undefined {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined
 
@@ -40,7 +39,6 @@ export function pickPlaybackPosition(
   return incoming.seconds >= current.seconds ? incoming : current
 }
 
-/** Guarda el punto de reanudación de una parte, sin retroceder. */
 export function setPlaybackPosition(
   series: Series,
   videoId: string,
@@ -64,7 +62,6 @@ export function setPlaybackPosition(
   return changed ? { ...series, parts } : series
 }
 
-/** Borra el punto de reanudación de las partes indicadas (o de todas). */
 export function clearPlaybackPositions(series: Series, videoIds?: Iterable<string>): Series {
   const cleared = videoIds ? new Set(videoIds) : null
   let changed = false

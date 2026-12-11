@@ -6,6 +6,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Fire TV:** se puede usar con el navegador TV Bro; consulta [Instalar en Fire TV](#instalar-en-fire-tv-tv-bro).
 
+## Novedades de la 1.14.1
+
+- **Revisión interna de tipos y comentarios.** Se alinean los tipos compartidos con la convención del proyecto (los contratos cross-módulo van a `types/`) y se eliminan comentarios innecesarios, dejando solo los que aportan límites, cuotas o tiempos.
+
 ## Novedades de la 1.14.0
 
 - **Autoetiquetado al crear series.** Al crear una serie nueva, si el nombre de una etiqueta aparece en el título, la etiqueta se asigna automáticamente. No se aplica a series ya existentes.

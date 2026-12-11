@@ -44,8 +44,6 @@ export function useAppController() {
   const [accountOpen, setAccountOpen] = useState(false)
 
   const [query, setQuery] = useState('')
-  // La búsqueda de «Mi lista» es independiente de la de Inicio: cambiar de
-  //pestaña no debe ocultar series sin que el usuario lo espere.
   const [listQuery, setListQuery] = useState('')
   const [listSort, setListSort] = useState<SeriesSort>('recent')
   const [filter, setFilter] = useState<Filter>('all')
@@ -58,8 +56,6 @@ export function useAppController() {
   const [addOpen, setAddOpen] = useState(false)
   const [addTargetId, setAddTargetId] = useState<string | null>(null)
   const [refreshing, setRefreshing] = useState(false)
-  // Distingue si el bloqueo de pantalla viene de actualizar una serie o del
-  // lote de favoritas, para mostrar el mensaje adecuado.
   const [busyOperation, setBusyOperation] = useState<'series' | 'favorites'>('series')
   const { canInstall, promptInstall } = useInstallPrompt()
   const {

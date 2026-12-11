@@ -15,7 +15,6 @@ function cacheKey(text: string): string {
   return `${CACHE_PREFIX}${(hash >>> 0).toString(36)}`
 }
 
-/** Lee el país que la IA devolvió para exactamente el mismo texto. */
 export function readCachedAiOrigin(text: string): SeriesOriginCountry | undefined {
   try {
     const raw = localStorage.getItem(cacheKey(text))

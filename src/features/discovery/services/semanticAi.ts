@@ -19,9 +19,7 @@ interface SemanticResponse {
   error?: unknown
 }
 
-/** Resultado del análisis semántico de una entrada: etiquetas y país inferido. */
 interface SemanticAnalysis {
-  /** Ausente cuando la petición pidió solo el país (`originOnly`). */
   fingerprint?: SemanticFingerprint
   originCountry?: SeriesOriginCountry
 }
@@ -168,7 +166,6 @@ export async function analyzeSemanticEntries(
   return results
 }
 
-/** Solo las etiquetas, para quien no necesite el país inferido. */
 export async function generateSemanticFingerprints(
   endpoint: string,
   entries: FingerprintInput[]

@@ -18,7 +18,6 @@ const SUPER_FAVORITES_FILTER: { value: Filter; label: string } = {
 interface FilterChipsProps {
   value: Filter
   onChange: (filter: Filter) => void
-  /** Muestra el filtro de superfavoritas (solo tiene sentido en «Mi lista»). */
   includeSuperFavorites?: boolean
 }
 

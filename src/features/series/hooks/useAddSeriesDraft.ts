@@ -17,7 +17,7 @@ import {
 } from '@/features/discovery/services/youtubeDrafts'
 import { parseYouTubeUrl, YouTubeError } from '@/features/discovery/services/youtube'
 
-export type AddSeriesPhase = 'input' | 'loading' | 'preview' | 'error'
+type AddSeriesPhase = 'input' | 'loading' | 'preview' | 'error'
 
 interface UseAddSeriesDraftOptions {
   apiKey: string

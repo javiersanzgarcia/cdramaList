@@ -54,12 +54,9 @@ interface SeriesSheetProps {
   onCreateTag: (name: string) => string | null
   onFillDurations: (series: Series) => Promise<void>
   onDelete: (id: string) => void
-  /** Series con novedades que quedan por revisar después de esta. */
   reviewRemaining: number
   onReviewNext: () => void
-  /** Candidatos ya encontrados para esta serie (lote de favoritas). */
   initialCandidates: ChapterCandidate[]
-  /** Avisa de que la serie ya no tiene novedades pendientes de revisar. */
   onNewsHandled: (seriesId: string) => void
 }
 

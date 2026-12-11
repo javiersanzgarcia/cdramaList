@@ -15,7 +15,6 @@ interface SortSelectProps {
   onChange: (value: SeriesSort) => void
 }
 
-/** Ordena la cuadrícula de «Mi lista» junto al filtro de estado. */
 export const SortSelect: React.FC<SortSelectProps> = ({ value, onChange }) => {
   return (
     <div className="relative mt-3 min-w-0 flex-1">

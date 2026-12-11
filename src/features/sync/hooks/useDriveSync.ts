@@ -63,8 +63,7 @@ export function useDriveSync({
 
   const seriesRef = useRef(series)
   const tagsRef = useRef(tags)
-  // Última copia sincronizada: sirve de base para combinar cambios de varios
-  // dispositivos sin que un campo pise los cambios del otro.
+  // Base de la última sync para combinar cambios sin pisar campos.
   const lastSyncedSeriesRef = useRef<Series[] | null>(null)
   const lastSyncedTagsRef = useRef<Tag[] | null>(null)
   const tokenRef = useRef<AccessToken | null>(null)

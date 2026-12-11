@@ -33,7 +33,6 @@ interface YouTubePlayerProps {
   startSeconds?: number
   onEnded?: () => void
   onError?: () => void
-  /** Posición actual, avisada periódicamente mientras se reproduce. */
   onProgress?: (seconds: number) => void
 }
 

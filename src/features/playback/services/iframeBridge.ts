@@ -3,18 +3,9 @@ import {
   YOUTUBE_IFRAME_HANDSHAKE_MS,
   YOUTUBE_MESSAGE_ORIGINS
 } from '@/features/playback/services/constants'
+import type { IframeBridge } from '@/features/playback/types'
 
-/**
- * Puente mínimo para el iframe de reserva, cuando no se pudo cargar el script
- * de la API de YouTube. El iframe sí entiende `postMessage`: basta con añadir
- * `enablejsapi=1` a su URL y avisar de que estamos escuchando. A partir de ahí
- * envía `infoDelivery` con el estado y el segundo actuales, igual que la API.
- */
-export interface IframeBridge {
-  getCurrentTime: () => number
-  getPlayerState: () => number
-  destroy: () => void
-}
+export type { IframeBridge } from '@/features/playback/types'
 
 interface InfoDelivery {
   event?: string

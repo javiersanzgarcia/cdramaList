@@ -17,7 +17,6 @@ interface TagManagerSheetProps {
   onDelete: (id: string) => void
 }
 
-/** Gestión de etiquetas: crear, renombrar y borrar. */
 export const TagManagerSheet: React.FC<TagManagerSheetProps> = ({
   tags,
   counts,

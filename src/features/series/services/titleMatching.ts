@@ -104,7 +104,7 @@ export function tokenCount(value: string): number {
   return new Set(tokenize(value).map(normalizeKeyword)).size
 }
 
-export type TokenAliases = ReadonlyMap<string, string>
+type TokenAliases = ReadonlyMap<string, string>
 
 function applyTokenAliases(tokens: Set<string>, aliases?: TokenAliases): Set<string> {
   const result = new Set<string>()
@@ -150,7 +150,6 @@ export function titleSimilarity(a: string, b: string, aliases?: TokenAliases): n
   return shared / Math.min(first.size, second.size)
 }
 
-/** Similitud de Jaccard, penaliza palabras adicionales para distinguir historias. */
 export function titleJaccard(a: string, b: string, aliases?: TokenAliases): number {
   const first = applyTokenAliases(new Set(tokenize(a)), aliases)
   const second = applyTokenAliases(new Set(tokenize(b)), aliases)

@@ -61,17 +61,12 @@ export function useSeriesActions({
   }
 
   function openSeries(item: Series) {
-    // Abrir la serie no cuenta como progreso: solo reproducir una parte
-    // cambia el estado automático a «en curso».
     setSelectedSeriesId(item.id)
   }
 
   function playSeries(item: Series, index: number) {
     const safeIndex = Math.min(Math.max(index, 0), Math.max(item.parts.length - 1, 0))
-
     setPlayer({ seriesId: item.id, index: safeIndex })
-    // Reproducir no elige estado: «en curso»/«completada» se deducen del
-    // progreso y de `lastOpenedAt`, así que un estado manual nunca se pisa.
     updateSeries((current) =>
       current.map((existing) =>
         existing.id === item.id
@@ -81,7 +76,6 @@ export function useSeriesActions({
     )
   }
 
-  /** Guarda la posición real de un vídeo para reanudarla después. */
   function savePosition(seriesId: string, videoId: string, seconds: number) {
     updateSeries((current) =>
       current.map((item) => {
@@ -102,8 +96,6 @@ export function useSeriesActions({
         return {
           ...item,
           favorite,
-          // Al quitar la favorita también se quita la superfavorita: no puede
-          // quedar una marca que ya no se revisa.
           superFavorite: favorite ? item.superFavorite : false,
           updatedAt: Date.now()
         }
@@ -121,7 +113,6 @@ export function useSeriesActions({
     )
   }
 
-  /** Cambia la portada de la serie por la de otra de sus partes. */
   function setSeriesThumbnail(id: string, thumbnail: string) {
     updateSeries((current) =>
       current.map((item) =>
@@ -446,7 +437,6 @@ export function useSeriesActions({
     }
   }
 
-  /** Guarda un candidato descartado para no volver a proponerlo. */
   function discardCandidate(item: Series, videoId: string) {
     updateSeries((current) =>
       current.map((existing) =>

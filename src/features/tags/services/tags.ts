@@ -2,13 +2,11 @@ import type { Series } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
 import { DELETED_TAG_TTL, MAX_TAG_NAME_LENGTH } from '@/features/tags/services/constants'
 
-/** Normaliza el nombre visible de una etiqueta. */
 export function normalizeTagName(value: unknown): string {
   if (typeof value !== 'string') return ''
   return value.trim().replace(/\s+/g, ' ').slice(0, MAX_TAG_NAME_LENGTH)
 }
 
-/** IDs de etiqueta asignados a una serie, sin duplicados. */
 export function normalizeTagIds(value: unknown): string[] {
   if (!Array.isArray(value)) return []
 
@@ -38,7 +36,6 @@ export function autoTagIdsForTitle(title: string, tags: Tag[]): string[] {
   })
 }
 
-/** Limpia y valida la lista de etiquetas leída de localStorage o de Drive. */
 export function normalizeTags(value: unknown): Tag[] {
   if (!Array.isArray(value)) return []
 
@@ -73,7 +70,6 @@ export function newTagId(): string {
     : `tag_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`
 }
 
-/** Etiquetas visibles (sin lápidas) de una serie, ordenadas por nombre. */
 export function resolveSeriesTags(series: Series, tags: Tag[]): Tag[] {
   const byId = new Map(tags.filter((tag) => !tag.deletedAt).map((tag) => [tag.id, tag]))
 
@@ -153,7 +149,6 @@ export function mergeTagCollections(local: Tag[], remote: Tag[], base?: Tag[]): 
   )
 }
 
-/** Elimina las lápidas de etiquetas con más de `maxAgeMs`. */
 export function pruneDeletedTags(
   tags: Tag[],
   maxAgeMs: number = DELETED_TAG_TTL,
