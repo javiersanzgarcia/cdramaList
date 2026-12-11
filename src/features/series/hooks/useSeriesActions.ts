@@ -24,6 +24,7 @@ import {
   selectFavoritesForRefresh,
   setPlaybackPosition
 } from '@/features/series/services/series'
+import { autoTagIdsForTitle } from '@/features/tags/services/tags'
 import type {
   Part,
   PartMetaPatch,
@@ -38,6 +39,7 @@ import type {
 export function useSeriesActions({
   series,
   setSeries,
+  tags,
   apiKey,
   semanticEndpoint,
   drive,
@@ -328,7 +330,9 @@ export function useSeriesActions({
       setSelectedSeriesId(existing.id)
     } else {
       const created = createSeries(draft, title, parts)
-      updateSeries((current) => [created, ...current])
+      const tagIds = autoTagIdsForTitle(created.title, tags)
+      const seriesToAdd = tagIds.length > 0 ? { ...created, tagIds } : created
+      updateSeries((current) => [seriesToAdd, ...current])
       setSelectedSeriesId(created.id)
     }
 

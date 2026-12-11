@@ -12,7 +12,7 @@ import {
   progressPercent,
   selectFavoritesForRefresh,
   seriesStatus,
-  tombstoneSeriesWithUnavailableVideos,
+  cleanupUnavailableVideos,
   watchedCount
 } from '@/features/series/services/series'
 
@@ -321,7 +321,7 @@ describe('series model', () => {
     const series = makeSeries({
       parts: [makePart('abcdefghijk'), makePart('bcdefghijkl')]
     })
-    const result = await tombstoneSeriesWithUnavailableVideos([series])
+    const result = await cleanupUnavailableVideos([series])
 
     expect(result.removedIds).toEqual(['s1'])
     expect(result.series[0]?.deletedAt).toEqual(expect.any(Number))
@@ -346,10 +346,13 @@ describe('series model', () => {
     const original = makeSeries({
       parts: [makePart('abcdefghijk'), makePart('bcdefghijkl')]
     })
-    const result = await tombstoneSeriesWithUnavailableVideos([original])
+    const result = await cleanupUnavailableVideos([original])
 
     expect(result.removedIds).toEqual([])
-    expect(result.series[0]).toBe(original)
+    expect(result.series[0]?.deletedAt).toBeUndefined()
+    expect(result.series[0]?.parts[0]?.unavailable).toBeUndefined()
+    expect(result.series[0]?.parts[1]?.unavailable).toBe(true)
+    expect(result.markedParts).toBe(1)
     fetchMock.mockRestore()
   })
 
@@ -359,11 +362,37 @@ describe('series model', () => {
     const original = makeSeries({
       parts: [makePart('abcdefghijk'), makePart('bcdefghijkl')]
     })
-    const result = await tombstoneSeriesWithUnavailableVideos([original])
+    const result = await cleanupUnavailableVideos([original])
 
     expect(result.removedIds).toEqual([])
     expect(result.series[0]).toBe(original)
     expect(original.deletedAt).toBeUndefined()
+    fetchMock.mockRestore()
+  })
+
+  it('marca como no disponibles solo las partes eliminadas cuando quedan otras', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input)
+      if (url.includes('bcdefghijkl')) {
+        return { ok: false, status: 404, json: async () => ({}) } as Response
+      }
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ title: 'Disponible' })
+      } as Response
+    })
+
+    const original = makeSeries({
+      parts: [makePart('abcdefghijk'), makePart('bcdefghijkl')]
+    })
+    const result = await cleanupUnavailableVideos([original])
+
+    expect(result.removedIds).toEqual([])
+    expect(result.markedParts).toBe(1)
+    expect(result.series[0]?.deletedAt).toBeUndefined()
+    expect(result.series[0]?.parts[0]?.unavailable).toBeUndefined()
+    expect(result.series[0]?.parts[1]?.unavailable).toBe(true)
     fetchMock.mockRestore()
   })
 })

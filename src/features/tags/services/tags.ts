@@ -17,6 +17,27 @@ export function normalizeTagIds(value: unknown): string[] {
   ]
 }
 
+function normalizeForMatch(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLocaleLowerCase()
+    .trim()
+}
+
+/** Solo al crear series. */
+export function autoTagIdsForTitle(title: string, tags: Tag[]): string[] {
+  const haystack = normalizeForMatch(title)
+  if (!haystack) return []
+
+  return tags.flatMap((tag) => {
+    if (tag.deletedAt) return []
+    const needle = normalizeForMatch(tag.name)
+    if (!needle) return []
+    return haystack.includes(needle) ? [tag.id] : []
+  })
+}
+
 /** Limpia y valida la lista de etiquetas leída de localStorage o de Drive. */
 export function normalizeTags(value: unknown): Tag[] {
   if (!Array.isArray(value)) return []

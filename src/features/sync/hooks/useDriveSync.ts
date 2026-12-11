@@ -14,8 +14,8 @@ import {
   syncSignature
 } from '@/features/sync/services/drive'
 import {
-  mergeSeriesCollections,
-  tombstoneSeriesWithUnavailableVideos
+  cleanupUnavailableVideos,
+  mergeSeriesCollections
 } from '@/features/series/services/series'
 import { mergeTagCollections, pruneSeriesTags } from '@/features/tags/services/tags'
 import {
@@ -180,17 +180,19 @@ export function useDriveSync({
         )
 
         let removedUnavailable = 0
+        let markedUnavailableParts = 0
         const lastCleanupAt = useAppStore.getState().drive.lastCleanupAt
         const shouldCleanup =
           !lastCleanupAt || Date.now() - lastCleanupAt >= DRIVE_CLEANUP_INTERVAL_MS
         if (shouldCleanup) {
           try {
-            const result = await tombstoneSeriesWithUnavailableVideos(merged)
+            const result = await cleanupUnavailableVideos(merged)
             merged = result.series
             removedUnavailable = result.removedIds.length
+            markedUnavailableParts = result.markedParts
             saveState({ lastCleanupAt: Date.now() })
           } catch {
-            // La limpieza es oportunista: si la comprobación falla no bloquea la sync.
+            // Limpieza oportunista: no bloquea la sync.
           }
         }
 
@@ -223,10 +225,18 @@ export function useDriveSync({
         setStatus('synced')
 
         if (!silent) {
-          const cleanupNote =
-            removedUnavailable > 0
-              ? ` Se eliminaron ${removedUnavailable} ${removedUnavailable === 1 ? 'serie cuyos vídeos ya no están disponibles' : 'series cuyos vídeos ya no están disponibles'}.`
-              : ''
+          const notes: string[] = []
+          if (removedUnavailable > 0) {
+            notes.push(
+              `Se eliminaron ${removedUnavailable} ${removedUnavailable === 1 ? 'serie cuyos vídeos ya no están disponibles' : 'series cuyos vídeos ya no están disponibles'}.`
+            )
+          }
+          if (markedUnavailableParts > 0) {
+            notes.push(
+              `Se marcaron ${markedUnavailableParts} ${markedUnavailableParts === 1 ? 'parte no disponible' : 'partes no disponibles'}.`
+            )
+          }
+          const cleanupNote = notes.length > 0 ? ` ${notes.join(' ')}` : ''
           setMessage({
             kind: 'ok',
             text: remote

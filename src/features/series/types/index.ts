@@ -2,6 +2,7 @@ import type { ChapterCandidate } from '@/features/discovery/types'
 import type { Dispatch, SetStateAction } from 'react'
 import type { PlayerState } from '@/types/app'
 import type { DriveSync } from '@/features/sync/types'
+import type { Tag } from '@/features/tags/types'
 
 export type SeriesStatus = 'watching' | 'planned' | 'completed'
 
@@ -38,6 +39,8 @@ export interface Part {
   channelId?: string
   channelTitle?: string
   channelUrl?: string
+  /** Marcada cuando YouTube confirma que el vídeo ya no está disponible. */
+  unavailable?: boolean
   addedAt: number
   /** Punto desde el que reanudar esta parte; se borra al marcarla como vista. */
   playback?: PlaybackPosition
@@ -162,6 +165,7 @@ export interface CandidateMessage {
 export interface UseSeriesActionsOptions {
   series: Series[]
   setSeries: Dispatch<SetStateAction<Series[]>>
+  tags: Tag[]
   apiKey: string
   semanticEndpoint: string
   drive: Pick<DriveSync, 'connected' | 'syncNow'>

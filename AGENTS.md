@@ -17,4 +17,10 @@ Al subir la versión, actualiza `package.json` (y `package-lock.json`) y añade 
 - Las props de componente (`*Props`) se definen en el propio archivo del componente y no se exportan, salvo que otro módulo necesite ese contrato.
 - Los tipos de dominio, DTOs, estados compartidos y contratos que cruzan módulos o capas viven en `src/features/<feature>/types/index.ts`; los globales, en `src/types/`.
 - Los contratos específicos de un componente, hook o servicio que dependen de su implementación pueden quedarse junto al módulo (por ejemplo, un `Handle` de `forwardRef` o tipos de una API externa).
+- No declares tipos nuevos en servicios/componentes si el contrato se usa fuera de ese módulo; muévelos a `types/`.
 - Usa `interface` para formas de objeto y `type` para uniones, intersecciones, mapped/conditional y alias derivados (`ReturnType`).
+
+## Comentarios
+
+- Evita comentarios innecesarios o narrativos; el código y los nombres deben explicar la intención.
+- Conserva solo comentarios concretos que aporten información no obvia: límites, cuotas, tiempos/frecuencias, condiciones de seguridad o reglas de negocio difíciles de ver en el código.

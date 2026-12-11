@@ -1,4 +1,9 @@
-import type { Part, PartInfo, SemanticFingerprint, SeriesOriginCountry } from '@/features/series/types'
+import type {
+  Part,
+  PartInfo,
+  SemanticFingerprint,
+  SeriesOriginCountry
+} from '@/features/series/types'
 
 /** Respuesta de la API de YouTube para las miniaturas de un vídeo. */
 export interface Thumbnails {
@@ -119,3 +124,5 @@ export interface FingerprintInput {
   /** Pide únicamente `originCountry`, sin generar etiquetas semánticas. */
   originOnly?: boolean
 }
+
+export type VideoAvailability = 'available' | 'unavailable' | 'unknown'

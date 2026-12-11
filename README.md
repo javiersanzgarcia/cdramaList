@@ -6,6 +6,11 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Fire TV:** se puede usar con el navegador TV Bro; consulta [Instalar en Fire TV](#instalar-en-fire-tv-tv-bro).
 
+## Novedades de la 1.14.0
+
+- **Autoetiquetado al crear series.** Al crear una serie nueva, si el nombre de una etiqueta aparece en el título, la etiqueta se asigna automáticamente. No se aplica a series ya existentes.
+- **Partes no disponibles en YouTube.** La comprobación diaria al sincronizar con Drive también detecta caídas parciales: si solo faltan algunos vídeos, la serie no se elimina y las partes afectadas se marcan como no disponibles para poder quitarlas o refrescar la serie.
+
 ## Novedades de la 1.13.0
 
 - **Limpieza automática de series con vídeos eliminados.** Al sincronizar con Google Drive, una vez al día la app comprueba si los vídeos de las series siguen disponibles en YouTube (sin usar la cuota de la API de YouTube). Si todos los vídeos de una serie han desaparecido, la serie se marca como eliminada automáticamente y ese borrado se sincroniza con Drive.

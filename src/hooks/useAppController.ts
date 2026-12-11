@@ -91,6 +91,7 @@ export function useAppController() {
     // reintroducir series borradas al construir la lista que se sincroniza.
     series: allSeries,
     setSeries,
+    tags,
     apiKey,
     semanticEndpoint: ENV_SEMANTIC_API_URL,
     drive,

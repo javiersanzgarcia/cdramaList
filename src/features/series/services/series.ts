@@ -7,10 +7,7 @@ import type {
   SeriesStatus
 } from '@/features/series/types'
 import { normalizeSemanticFingerprint } from '@/features/discovery/services/semanticAi'
-import {
-  channelUrlFor,
-  findUnavailableVideoIds
-} from '@/features/discovery/services/youtubeApi'
+import { channelUrlFor, getVideoAvailability } from '@/features/discovery/services/youtubeApi'
 import {
   YOUTUBE_CHANNEL_FALLBACK,
   YOUTUBE_VIDEO_FALLBACK_TITLE
@@ -162,6 +159,7 @@ export function mergeParts(existing: Part[], incoming: Part[]): Part[] {
             channelId: part.channelId ?? previous.channelId,
             channelTitle: part.channelTitle ?? previous.channelTitle,
             channelUrl: part.channelUrl ?? previous.channelUrl,
+            unavailable: previous.unavailable || part.unavailable ? true : undefined,
             playback: pickPlaybackPosition(previous.playback, part.playback),
             addedAt: previous.addedAt
           }
@@ -510,6 +508,7 @@ export function normalizeSeries(value: Series): Series {
           typeof part.channelUrl === 'string' && part.channelUrl.trim()
             ? part.channelUrl.trim()
             : undefined,
+        unavailable: part.unavailable === true ? true : undefined,
         playback: normalizePlaybackPosition(part.playback),
         addedAt: typeof part.addedAt === 'number' ? part.addedAt : now
       }))
@@ -840,32 +839,58 @@ export function pruneDeletedSeries(
   return kept.length === series.length ? series : kept
 }
 
-/**
- * Marca como eliminadas las series cuyos vídeos ya no están disponibles en
- * YouTube. Solo actúa cuando TODOS los vídeos de la serie han desaparecido y la
- * comprobación da una señal explícita de indisponibilidad.
- */
-export async function tombstoneSeriesWithUnavailableVideos(
+/** Solo actúa ante señal explícita: todos los vídeos caídos = lápida de serie; caída parcial = marca la parte. */
+export async function cleanupUnavailableVideos(
   series: Series[]
-): Promise<{ series: Series[]; removedIds: string[] }> {
+): Promise<{ series: Series[]; removedIds: string[]; markedParts: number }> {
   const active = series.filter((item) => !item.deletedAt && item.parts.length > 0)
-  if (active.length === 0) return { series, removedIds: [] }
+  if (active.length === 0) return { series, removedIds: [], markedParts: 0 }
 
   const ids = active.flatMap((item) => item.parts.map((part) => part.videoId))
-  const unavailable = await findUnavailableVideoIds(ids)
-  if (unavailable.size === 0) return { series, removedIds: [] }
+  const availability = await getVideoAvailability(ids)
+  const hasRelevant = [...availability.values()].some(
+    (status) => status === 'unavailable' || status === 'available'
+  )
+  if (!hasRelevant) return { series, removedIds: [], markedParts: 0 }
 
   const removedIds: string[] = []
+  let markedParts = 0
   const now = Date.now()
+  let changed = false
+
   const next = series.map((item) => {
     if (item.deletedAt || item.parts.length === 0) return item
-    const allGone = item.parts.every((part) => unavailable.has(part.videoId))
-    if (!allGone) return item
-    removedIds.push(item.id)
-    return { ...item, deletedAt: now, updatedAt: now }
+
+    const allUnavailable = item.parts.every(
+      (part) => availability.get(part.videoId) === 'unavailable'
+    )
+    if (allUnavailable) {
+      removedIds.push(item.id)
+      changed = true
+      return { ...item, deletedAt: now, updatedAt: now }
+    }
+
+    let partsChanged = false
+    const parts = item.parts.map((part) => {
+      const status = availability.get(part.videoId)
+      if (status === 'unavailable' && !part.unavailable) {
+        partsChanged = true
+        markedParts += 1
+        return { ...part, unavailable: true }
+      }
+      if (status === 'available' && part.unavailable) {
+        partsChanged = true
+        return { ...part, unavailable: undefined }
+      }
+      return part
+    })
+
+    if (!partsChanged) return item
+    changed = true
+    return { ...item, parts, updatedAt: now }
   })
 
-  return { series: removedIds.length > 0 ? next : series, removedIds }
+  return { series: changed ? next : series, removedIds, markedParts }
 }
 
 export function mergeSeriesCollections(

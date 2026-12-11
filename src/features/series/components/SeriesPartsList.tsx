@@ -26,6 +26,7 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
   const total = series.parts.length
   const pendingIndex = series.parts.findIndex((part) => part.videoId === pendingVideoId)
   const pendingPart = pendingIndex >= 0 ? series.parts[pendingIndex] : undefined
+  const unavailableCount = series.parts.filter((part) => part.unavailable).length
 
   // Quitar una parte es irreversible: la primera pulsación arma el botón y la
   // segunda la elimina de la serie.
@@ -57,6 +58,14 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
 
       {total > 0 ? (
         <>
+          {unavailableCount > 0 && (
+            <p className="mt-2 rounded-2xl border border-danger/30 bg-danger/10 px-3 py-2 text-[11px] leading-relaxed text-danger-soft">
+              {unavailableCount === 1
+                ? 'Hay 1 parte no disponible en YouTube.'
+                : `Hay ${unavailableCount} partes no disponibles en YouTube.`}{' '}
+              Puedes quitarla o refrescar la serie para buscar reemplazos.
+            </p>
+          )}
           <ul className="mt-2 space-y-1">
             {series.parts.map((part, index) => {
               const isWatched = series.watched.includes(part.videoId)
@@ -99,8 +108,19 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
                         {published && (
                           <span className="font-normal text-ink-faint">· {published}</span>
                         )}
+                        {part.unavailable && (
+                          <span className="rounded-full bg-danger/15 px-1.5 py-0.5 text-[10px] font-semibold text-danger-soft">
+                            No disponible
+                          </span>
+                        )}
                       </span>
-                      <span className="mt-0.5 block break-words text-xs leading-snug text-ink-soft">
+                      <span
+                        className={`mt-0.5 block break-words text-xs leading-snug ${
+                          part.unavailable
+                            ? 'text-ink-subtle line-through decoration-line-strong'
+                            : 'text-ink-soft'
+                        }`}
+                      >
                         {part.title}
                       </span>
                       {part.channelTitle && part.channelTitle !== series.channelTitle && (

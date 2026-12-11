@@ -1,5 +1,10 @@
 import { parseIsoDuration } from '@/utils/format'
-import type { ParsedYouTubeUrl, Thumbnails, VideoMeta } from '@/features/discovery/types'
+import type {
+  ParsedYouTubeUrl,
+  Thumbnails,
+  VideoAvailability,
+  VideoMeta
+} from '@/features/discovery/types'
 import {
   YOUTUBE_API_BASE,
   YOUTUBE_CHANNEL_BASE,
@@ -21,7 +26,6 @@ export type { ParsedYouTubeUrl, Thumbnails, VideoMeta } from '@/features/discove
 
 interface VideoSnippet {
   title: string
-  /** YouTube pone aquí el título traducido al idioma pedido con `hl`. */
   localized?: { title?: string; description?: string }
   channelId: string
   channelTitle: string
@@ -81,11 +85,6 @@ export function pickThumbnail(thumbnails?: Thumbnails): string | undefined {
   )
 }
 
-/**
- * `snippet.title` suele ser el título original (coreano, chino…), aunque se
- * pida `hl=es`. La traducción está en `snippet.localized.title`. Si no hay
- * localización, se conserva el original para no perder el título.
- */
 export function pickLocalizedTitle(snippet: {
   title: string
   localized?: { title?: string }
@@ -121,8 +120,6 @@ export async function fetchJson<T>(
   for (const [key, value] of Object.entries(params)) {
     url.searchParams.set(key, value)
   }
-  // Sin `hl`, `videos.list` devuelve el título original aunque la UI sea
-  // española. Con `hl=es`, la traducción aparece en `snippet.localized`.
   if (!url.searchParams.has('hl')) url.searchParams.set('hl', YOUTUBE_SEARCH_LANGUAGE)
   url.searchParams.set('key', apiKey)
 
@@ -153,8 +150,6 @@ export async function fetchJson<T>(
     const detail =
       body?.error?.message ?? `YouTube respondió con el código ${response.status}.`
 
-    // YouTube devuelve `quotaExceeded` en algunos endpoints y
-    // `rateLimitExceeded` (con «per day» en el detalle) en `search.list`.
     const dailyQuotaExceeded =
       reason === 'quotaExceeded' ||
       (reason === 'rateLimitExceeded' && /per day|daily/i.test(detail))
@@ -273,12 +268,7 @@ export async function fetchVideosByIds(
   return result
 }
 
-/**
- * Comprueba por oEmbed (sin clave ni cuota) si un vídeo sigue disponible.
- * Solo devuelve `true` cuando el proveedor confirma que no existe/no está
- * disponible; ante errores de red o respuestas ambiguas devuelve `false`.
- */
-async function isVideoUnavailable(videoId: string): Promise<boolean> {
+async function checkVideoAvailability(videoId: string): Promise<VideoAvailability> {
   const endpoint = `${YOUTUBE_OEMBED_URL}?url=${encodeURIComponent(`${YOUTUBE_WATCH_URL}${videoId}`)}&format=json`
   const url = `https://noembed.com/embed?url=${encodeURIComponent(`${YOUTUBE_WATCH_URL}${videoId}`)}`
 
@@ -289,45 +279,36 @@ async function isVideoUnavailable(videoId: string): Promise<boolean> {
     try {
       const response = await fetch(candidate, { signal: controller.signal })
       if (response.status === 404 || response.status === 401 || response.status === 403) {
-        return true
+        return 'unavailable'
       }
       if (!response.ok) continue
 
       const data = (await response.json()) as { error?: string; title?: string }
       if (typeof data.error === 'string' && /not found|404|unauthorized/i.test(data.error)) {
-        return true
+        return 'unavailable'
       }
-      if (typeof data.title === 'string' && data.title.trim()) return false
+      if (typeof data.title === 'string' && data.title.trim()) return 'available'
     } catch {
-      // Red/timeout: no se puede confirmar, se prueba siguiente o se ignora.
+      // Sin señal explícita.
     } finally {
       window.clearTimeout(timeout)
     }
   }
 
-  return false
+  return 'unknown'
 }
 
-/**
- * Devuelve los IDs confirmados como no disponibles en YouTube.
- * No usa cuota de API; comprueba por oEmbed y solo marca cuando hay señal
- * explícita de indisponibilidad.
- */
-export async function findUnavailableVideoIds(ids: string[]): Promise<Set<string>> {
+export async function getVideoAvailability(
+  ids: string[]
+): Promise<Map<string, VideoAvailability>> {
   const unique = [...new Set(ids.filter((id) => VIDEO_ID.test(id)))]
-  if (unique.length === 0) return new Set()
-
-  const checks = await Promise.all(
-    unique.map(async (id) => [id, await isVideoUnavailable(id)] as const)
+  const entries = await Promise.all(
+    unique.map(async (id) => [id, await checkVideoAvailability(id)] as const)
   )
-  return new Set(checks.filter(([, unavailable]) => unavailable).map(([id]) => id))
+  return new Map(entries)
 }
 
-/**
- * Busca vídeos en todo YouTube, no solo en un canal. Cada consulta cuesta 100
- * unidades de cuota; la actualización de una serie hace varias consultas
- * independientes (título, alias, descripción y partes) con un límite.
- */
+/** Cada consulta cuesta 100 unidades de cuota. */
 export async function searchYouTubeVideos(
   query: string,
   apiKey: string,
@@ -369,9 +350,6 @@ export async function searchYouTubeVideos(
       }
     })
 
-  // `search.list` no trae duración ni título localizado: `videos.list` da ambos
-  // en la misma llamada, así que se aprovecha para corregir el título original
-  // que YouTube devuelve en la búsqueda (por ejemplo, en coreano).
   const details = await fetchVideosByIds(
     videos.map((video) => video.videoId),
     apiKey
@@ -417,7 +395,7 @@ export async function fetchVideoMetaWithoutKey(videoId: string): Promise<VideoMe
         thumbnail: data.thumbnail_url || youtubeThumbnail(videoId)
       }
     } catch {
-      // Probamos el siguiente proxy.
+      // Siguiente proxy.
     } finally {
       window.clearTimeout(timeout)
     }
