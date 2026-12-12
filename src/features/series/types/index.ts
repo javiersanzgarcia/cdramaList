@@ -117,6 +117,12 @@ export interface CandidateMessage {
   text: string
 }
 
+export interface SeriesSuggestion {
+  series: Series
+  score: number
+  reasonTagIds: string[]
+}
+
 export interface UseSeriesActionsOptions {
   series: Series[]
   setSeries: Dispatch<SetStateAction<Series[]>>

@@ -1,4 +1,10 @@
-import type { Filter, Series, SeriesSort, SeriesStatus } from '@/features/series/types'
+import type {
+  Filter,
+  Series,
+  SeriesSort,
+  SeriesStatus,
+  SeriesSuggestion
+} from '@/features/series/types'
 import { statusOrder } from '@/features/series/services/status'
 
 export function watchedCount(series: Series): number {
@@ -106,4 +112,40 @@ export function sortSeries(series: Series[], sort: SeriesSort): Series[] {
     default:
       return ordered
   }
+}
+
+export function suggestPendingSeries(series: Series[], limit = 6): SeriesSuggestion[] {
+  const weights = new Map<string, number>()
+
+  for (const item of series) {
+    if (seriesStatus(item) !== 'completed') continue
+    for (const tagId of item.tagIds ?? []) {
+      weights.set(tagId, (weights.get(tagId) ?? 0) + 1)
+    }
+  }
+
+  if (weights.size === 0) return []
+
+  const suggestions: SeriesSuggestion[] = []
+
+  for (const item of series) {
+    if (seriesStatus(item) !== 'planned') continue
+    const tagIds = item.tagIds ?? []
+    if (tagIds.length === 0) continue
+
+    const reasonTagIds = tagIds
+      .filter((tagId) => (weights.get(tagId) ?? 0) > 0)
+      .sort((a, b) => (weights.get(b) ?? 0) - (weights.get(a) ?? 0))
+
+    if (reasonTagIds.length === 0) continue
+
+    const rawScore = reasonTagIds.reduce((sum, tagId) => sum + (weights.get(tagId) ?? 0), 0)
+    const score = rawScore / Math.sqrt(tagIds.length)
+
+    suggestions.push({ series: item, score, reasonTagIds })
+  }
+
+  return suggestions
+    .sort((a, b) => b.score - a.score || b.series.updatedAt - a.series.updatedAt)
+    .slice(0, limit)
 }

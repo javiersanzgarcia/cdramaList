@@ -51,6 +51,7 @@ export {
   seriesStatus,
   sortSeries,
   sortSeriesByRecent,
+  suggestPendingSeries,
   watchedCount
 } from '@/features/series/services/seriesProgress'
 

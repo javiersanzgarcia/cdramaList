@@ -1,6 +1,11 @@
 import type React from 'react'
 import { useState, type ReactNode } from 'react'
-import { filterSeries, seriesStatus, sortSeries } from '@/features/series/services/series'
+import {
+  filterSeries,
+  seriesStatus,
+  sortSeries,
+  suggestPendingSeries
+} from '@/features/series/services/series'
 import type { Filter, Series, SeriesSort } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
 import { EmptyState } from '@/features/library/components/EmptyState'
@@ -67,6 +72,19 @@ export const ListView: React.FC<ListViewProps> = ({
     : tagged
   const visible = sortSeries(filterSeries(byNews, query, listFilter), sort)
   const activeTag = tags.find((tag) => tag.id === tagFilter && !tag.deletedAt)
+
+  const suggestions = suggestPendingSeries(series)
+  const taggedIds = new Set(tagged.map((item) => item.id))
+  const visibleSuggestions =
+    (listFilter === 'all' || listFilter === 'planned') && !query.trim() && !onlyNewChapters
+      ? suggestions.filter((item) => taggedIds.has(item.series.id)).slice(0, 4)
+      : []
+  const suggestionIdSet = new Set(visibleSuggestions.map((item) => item.series.id))
+  const tagNameById = new Map(tags.map((tag) => [tag.id, tag.name]))
+  const gridItems =
+    visibleSuggestions.length > 0
+      ? visible.filter((item) => !suggestionIdSet.has(item.id))
+      : visible
 
   return (
     <>
@@ -172,16 +190,60 @@ export const ListView: React.FC<ListViewProps> = ({
               }}
             />
           ) : (
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              {visible.map((item) => (
-                <SeriesCard
-                  key={item.id}
-                  series={item}
-                  tags={tags}
-                  onOpen={onOpen}
-                  onToggleFavorite={onToggleFavorite}
-                />
-              ))}
+            <div className="mt-4 space-y-4">
+              {visibleSuggestions.length > 0 && (
+                <section className="rounded-3xl border border-line bg-surface/60 p-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-sm font-semibold text-ink-strong">
+                        Sugeridas para ti
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-ink-subtle">
+                        Pendientes con etiquetas parecidas a las series que ya completaste.
+                      </p>
+                    </div>
+                    <span className="rounded-full bg-surface-raised px-2 py-0.5 text-[10px] font-semibold text-ink-muted">
+                      {visibleSuggestions.length}
+                    </span>
+                  </div>
+                  <div className="mt-3 grid grid-cols-2 gap-3">
+                    {visibleSuggestions.map((suggestion) => {
+                      const reason = suggestion.reasonTagIds
+                        .map((id) => tagNameById.get(id))
+                        .filter(Boolean)
+                        .slice(0, 2)
+                        .join(', ')
+                      return (
+                        <div key={suggestion.series.id} className="min-w-0">
+                          <SeriesCard
+                            series={suggestion.series}
+                            tags={tags}
+                            onOpen={onOpen}
+                            onToggleFavorite={onToggleFavorite}
+                          />
+                          {reason && (
+                            <p className="mt-1 truncate px-1 text-[10px] text-ink-faint">
+                              Por {reason}
+                            </p>
+                          )}
+                        </div>
+                      )
+                    })}
+                  </div>
+                </section>
+              )}
+
+              <div className="grid grid-cols-2 gap-3">
+                {gridItems.map((item) => (
+                  <SeriesCard
+                    key={item.id}
+                    series={item}
+                    tags={tags}
+                    onOpen={onOpen}
+                    onToggleFavorite={onToggleFavorite}
+                  />
+                ))}
+              </div>
             </div>
           )}
         </div>
