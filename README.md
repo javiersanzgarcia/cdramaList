@@ -6,6 +6,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Fire TV:** se puede usar con el navegador TV Bro; consulta [Instalar en Fire TV](#instalar-en-fire-tv-tv-bro).
 
+## Novedades de la 1.15.0
+
+- **Métricas rápidas en «Mi lista».** La lista muestra contadores de series pendientes, en curso y completadas, y un filtro rápido para ver las favoritas con capítulos nuevos.
+
 ## Novedades de la 1.14.1
 
 - **Revisión interna de tipos y comentarios.** Se alinean los tipos compartidos con la convención del proyecto (los contratos cross-módulo van a `types/`) y se eliminan comentarios innecesarios, dejando solo los que aportan límites, cuotas o tiempos.

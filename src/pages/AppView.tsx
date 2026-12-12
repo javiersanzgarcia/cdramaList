@@ -161,6 +161,7 @@ export const AppView: React.FC<AppViewProps> = ({ controller }) => {
             onOpen={openSeriesFromUi}
             onToggleFavorite={toggleFavorite}
             onAdd={openAdd}
+            newChapterSeriesIds={reviewQueue}
           />
         )}
 
