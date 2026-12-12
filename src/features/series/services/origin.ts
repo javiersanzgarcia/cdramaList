@@ -107,8 +107,6 @@ const RULES: Array<{
       /\bjapon(?:es|esa|eses|esas)\b/,
       /\bjapan\b/,
       /\bjapanese\b/
-      // «Dorama» se usa en español para cualquier drama asiático, no solo el
-      // japonés: contarlo como Japón daba falsos empates con «dorama chino».
     ]
   },
   {
@@ -169,12 +167,6 @@ export function detectOriginCountryFromText(
   return 'unknown'
 }
 
-/**
- * Detecta el país usando todos los metadatos disponibles de una serie: título,
- * alias, canal, títulos de partes, descripciones y tags de YouTube. Las
- * descripciones y los tags suelen ser la única pista cuando el título está
- * traducido al español.
- */
 export function detectOriginCountryFromMetadata({
   title,
   aliases = [],
@@ -191,8 +183,6 @@ export function detectOriginCountryFromMetadata({
     defaultLanguage?: string
   }>
 }): SeriesOriginCountry {
-  // El idioma declarado por YouTube es una señal directa y fiable. Si todos los
-  // vídeos que lo indican coinciden, gana antes que el texto promocional.
   const languages = [
     ...new Set(
       videos
@@ -209,9 +199,6 @@ export function detectOriginCountryFromMetadata({
     )
   ].filter((value) => value !== 'unknown')
 
-  // Si todas las fuentes que han dado una pista coinciden, se acepta. Si hay
-  // contradicción entre fuentes, se prefiere la que más apariciones tiene;
-  // si empatan, `Desconocido` para no inventar.
   const counts = new Map<SeriesOriginCountry, number>()
   for (const value of perSource) counts.set(value, (counts.get(value) ?? 0) + 1)
   const ranked = [...counts.entries()].sort((a, b) => b[1] - a[1])
@@ -235,11 +222,6 @@ export function detectSeriesOriginCountry(
   })
 }
 
-/**
- * Indica si merece la pena volver a detectar el país. `unknown` no es un valor
- * definitivo: puede venir de una serie antigua creada antes de que existiera
- * esta función o de una búsqueda sin metadatos suficientes.
- */
 export function shouldRedetectOriginCountry(
   originCountry: SeriesOriginCountry | undefined,
   manual: boolean | undefined

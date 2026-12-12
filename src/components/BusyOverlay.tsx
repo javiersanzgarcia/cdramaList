@@ -7,11 +7,6 @@ interface BusyOverlayProps {
   message: string
 }
 
-/**
- * Capa modal que bloquea toda la interfaz mientras una operación crítica
- * (por ejemplo, actualizar una serie) está en curso. Evita cerrar el panel,
- * navegar o tocar cualquier control antes de que la operación termine.
- */
 export const BusyOverlay: React.FC<BusyOverlayProps> = ({ open, title, message }) => {
   if (!open) return null
 

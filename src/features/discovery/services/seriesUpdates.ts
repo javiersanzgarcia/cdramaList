@@ -178,7 +178,8 @@ export async function discoverSeriesUpdates(
       channelId = reference.channelId
       channelTitle = channelTitle || reference.channelTitle
       channelUrl = channelUrl ?? reference.channelUrl
-    } catch {
+    } catch (error) {
+      console.warn('[cdramalist]', error)
       failed = true
       warnings.push('No se ha podido identificar el canal; se buscará solo en todo YouTube.')
     }
@@ -198,8 +199,6 @@ export async function discoverSeriesUpdates(
     fetchVideosByIds([...known], apiKey).catch(() => new Map<string, VideoMeta>())
   ])
 
-  // Los capítulos guardados antes de pedir `hl=es` pueden tener el título en
-  // coreano/chino. La consulta a `videos.list` ya trae la versión localizada:
   // se aprovecha para refrescarlos sin gastar cuota adicional.
   const parts = series.parts.map((part) => {
     const reference = referenceVideos.get(part.videoId)
@@ -222,7 +221,6 @@ export async function discoverSeriesUpdates(
 
     return { ...part, title, channelId, channelTitle, channelUrl }
   })
-  // Puede incluir títulos traducidos o canales recién completados.
   const titlesUpdated = parts.some((part, index) => part !== series.parts[index])
 
   const descriptionTitles: string[] = []
@@ -249,7 +247,6 @@ export async function discoverSeriesUpdates(
     ])
   )
   const aliases = buildSynonymAliases(synonyms)
-  // `videos.list` ya trae el título original junto al localizado: se usa como
   // una de las consultas del límite existente, sin gastar cuota adicional.
   const originalTitles = [...referenceVideos.values(), ...uploads].map(
     (video) => video.originalTitle
@@ -300,7 +297,6 @@ export async function discoverSeriesUpdates(
 
   if (uploads.length === 0 && globalResults.length === 0 && failed) {
     if (failure instanceof YouTubeError) {
-      // Conserva el motivo (por ejemplo `quotaExceeded`) para que el lote de
       // favoritas pueda parar en cuanto se agota la cuota diaria.
       throw new YouTubeError(failure.message, failure.reason)
     }
@@ -358,7 +354,6 @@ export async function discoverSeriesUpdates(
   )
 
   for (const { video, source } of byId.values()) {
-    // Los vídeos ya descartados a mano no se vuelven a proponer.
     if (known.has(video.videoId) || discarded.has(video.videoId)) continue
 
     const titles = videoTitles(video)
@@ -445,8 +440,6 @@ export async function discoverSeriesUpdates(
         if (info.partNumber != null || info.isFinal || descriptionTitle) {
           semanticPool.push(candidate)
         } else if (recentChannelIds.has(video.videoId)) {
-          // Re-subidas con un título completamente distinto: se clasifican
-          // semánticamente para poder ofrecerlas como candidatas.
           recentPool.push(candidate)
         }
       }
@@ -478,11 +471,7 @@ export async function discoverSeriesUpdates(
           index
       )
       .slice(0, maxFingerprintCandidates)
-    // Aunque ya tengamos la huella semántica, volvemos a enviar la serie si su
-    // país está pendiente: el Worker ahora también devuelve el origen inferido.
-    // Las etiquetas van antes que las descripciones porque suelen contener las
     // pistas culturales (harem, emperatriz, xianxia…) que recorta el límite de
-    // caracteres del Worker.
     const referenceSample = [...referenceVideos.values()].slice(0, 3)
     const seriesAiText = [
       compactText(series.title, 160),
@@ -503,9 +492,6 @@ export async function discoverSeriesUpdates(
       .join('\n')
       .slice(0, SEMANTIC_MAX_TEXT_LENGTH)
 
-    // Si la huella ya existe, lo único que faltaría es el país. En ese caso se
-    // pide solo `originCountry` (sin etiquetas) y se reutiliza la respuesta
-    // cacheada para el mismo texto: así una serie no gasta neurons dos veces.
     const needsFingerprint = !semanticFingerprint
     if (needsOrigin && !series.originCountryManual) {
       aiOriginCountry = readCachedAiOrigin(seriesAiText)
@@ -540,8 +526,6 @@ export async function discoverSeriesUpdates(
       try {
         const analyses = await analyzeSemanticEntries(semanticEndpoint, entries)
         const seriesAnalysis = analyses.get('series')
-        // Si ya había huella, se conserva: esta llamada puede existir solo para
-        // pedir el país y su texto está preparado para eso, no para recalcularla.
         if (!semanticFingerprint) semanticFingerprint = seriesAnalysis?.fingerprint
         if (wantsAiOrigin && seriesAnalysis?.originCountry !== undefined) {
           aiOriginCountry = seriesAnalysis.originCountry
@@ -592,11 +576,6 @@ export async function discoverSeriesUpdates(
     }
   }
 
-  // El país se detecta solo con metadatos propios de la serie: descripciones y
-  // tags de sus capítulos suelen indicar «Chinese drama», «kdrama», «dizi»…,
-  // aunque el título esté traducido. Los resultados globales y los vídeos
-  // recientes del canal pueden pertenecer a otras historias, así que no se
-  // usan para adivinar el país.
   const detectedOriginCountry = detectOriginCountryFromMetadata({
     title: series.title,
     aliases: [...manualAliases, ...descriptionTitles],
@@ -608,9 +587,6 @@ export async function discoverSeriesUpdates(
       defaultLanguage: video.defaultLanguage
     }))
   })
-  // La IA solo entra en juego cuando los metadatos no dan ninguna pista y el
-  // usuario no ha fijado el país a mano. Si tampoco encuentra una señal fiable,
-  // se mantiene `Desconocido`.
   const originCountry =
     detectedOriginCountry !== 'unknown'
       ? detectedOriginCountry

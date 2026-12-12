@@ -1,10 +1,6 @@
 import type { CandidateState, ChapterCandidate } from '@/features/discovery/types'
 import type { Part } from '@/features/series/types'
 
-/**
- * Asigna un número por defecto a cada candidato: usa el detectado si está
- * libre y, si no, el siguiente hueco disponible.
- */
 export function buildCandidateState(
   candidates: ChapterCandidate[],
   parts: Part[]
@@ -39,10 +35,6 @@ export function parseCandidateNumber(value: string): number | undefined {
   return raw === '' ? undefined : Number(raw)
 }
 
-/**
- * Valida el número elegido para un candidato. Tiene en cuenta las partes ya
- * existentes y los números asignados al resto de candidatos.
- */
 export function validateCandidateNumber(
   value: string,
   parts: Part[],

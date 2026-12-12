@@ -9,13 +9,6 @@ interface TagFilterBarProps {
   onManage: () => void
 }
 
-/**
- * Filtro por etiqueta para «Mi lista». En pantallas táctiles las etiquetas van
- * en una fila con scroll horizontal (se desliza con el dedo). Sin puntero
- * táctil no hay gesto de arrastre y la barra de scroll está oculta, así que se
- * reparten en varias filas para que se vean todas: ratón, trackpad y mandos de
- * TV.
- */
 export const TagFilterBar: React.FC<TagFilterBarProps> = ({
   tags,
   value,

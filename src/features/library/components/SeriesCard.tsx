@@ -34,10 +34,6 @@ interface SeriesCardProps {
   onToggleFavorite: (id: string) => void
 }
 
-/**
- * Tarjeta de serie en listados; memoizada para evitar renders innecesarios
- * cuando sus props no cambian.
- */
 export const SeriesCard = memo(function SeriesCard({
   series,
   tags = [],

@@ -16,9 +16,6 @@ export const ContinueWatchingRow: React.FC<ContinueWatchingRowProps> = ({
 }) => {
   const continueScrollRef = useRef<HTMLDivElement>(null)
 
-  // La barra de scroll está oculta, así que en desktop la rueda del ratón no
-  // desplaza la fila horizontal. La convertimos en scroll horizontal mientras
-  // quede contenido por mostrar; en los extremos dejamos libre el scroll vertical.
   useEffect(() => {
     const element = continueScrollRef.current
     if (!element) return

@@ -26,10 +26,9 @@ export function createIframeBridge(
 
   function send(message: Record<string, unknown>) {
     try {
-      // `'*'` cubre tanto youtube.com como youtube-nocookie.com.
       iframe.contentWindow?.postMessage(JSON.stringify(message), '*')
-    } catch {
-      // El iframe pudo haberse cerrado al cambiar de parte.
+    } catch (error) {
+      console.warn('[cdramalist]', error)
     }
   }
 
@@ -38,8 +37,6 @@ export function createIframeBridge(
   }
 
   listen()
-  // YouTube puede tardar en instalarse dentro del iframe: se repite el saludo
-  // hasta que responde o se agotan los intentos.
   const handshake = window.setInterval(() => {
     listen()
     attempts += 1
@@ -49,8 +46,6 @@ export function createIframeBridge(
   }, YOUTUBE_IFRAME_HANDSHAKE_MS)
 
   function handleMessage(event: MessageEvent) {
-    // Solo mensajes de este vídeo: al cambiar de parte se monta un iframe nuevo
-    // y el anterior deja de enviar eventos.
     if (event.source !== iframe.contentWindow) return
     if (!YOUTUBE_MESSAGE_ORIGINS.includes(event.origin)) return
     if (typeof event.data !== 'string') return
@@ -58,11 +53,10 @@ export function createIframeBridge(
     let data: InfoDelivery
     try {
       data = JSON.parse(event.data) as InfoDelivery
-    } catch {
+    } catch (error) {
+      console.warn('[cdramalist]', error)
       return
     }
-    // YouTube informa del estado inicial con `initialDelivery` y de los
-    // cambios posteriores con `infoDelivery`.
     if (data.event !== 'infoDelivery' && data.event !== 'initialDelivery') return
     if (!data.info) return
 
@@ -70,8 +64,6 @@ export function createIframeBridge(
     if (typeof data.info.currentTime === 'number' && Number.isFinite(data.info.currentTime)) {
       seconds = data.info.currentTime
     }
-    // El estado se repite en cada entrega de información; solo avisamos de los
-    // cambios para no marcar la parte como vista dos veces al terminar.
     if (typeof data.info.playerState === 'number' && data.info.playerState !== state) {
       state = data.info.playerState
       onStateChange(state)

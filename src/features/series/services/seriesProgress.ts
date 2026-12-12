@@ -5,24 +5,12 @@ export function watchedCount(series: Series): number {
   return series.parts.filter((part) => series.watched.includes(part.videoId)).length
 }
 
-/**
- * Estado efectivo de una serie. Es la única fuente de verdad (la usan el badge,
- * los filtros, «Continuar viendo» y el agrupado de «Mi lista»).
- *
- * Prioridad:
- * 1. Todas las partes vistas ⇒ «completada», aunque haya estado manual: el
- *    progreso y el estado nunca deben contradecirse.
- * 2. Estado elegido a mano, si no contradice lo anterior.
- * 3. Automático: «en curso» con algo de progreso, «pendiente» si no hay nada.
- */
 export function seriesStatus(series: Series): SeriesStatus {
   const total = series.parts.length
   const watched = watchedCount(series)
 
   if (total > 0 && watched >= total) return 'completed'
 
-  // Un «completada» manual que ya no cubre todas las partes (por ejemplo, tras
-  // añadir capítulos) se ignora y se recalcula; uno sin partes se respeta.
   if (series.status === 'completed') {
     if (total === 0) return 'completed'
     return watched > 0 || series.lastOpenedAt ? 'watching' : 'planned'
@@ -30,7 +18,6 @@ export function seriesStatus(series: Series): SeriesStatus {
 
   if (series.status) return series.status
 
-  // Automático: con algo de progreso (parte vista o reproducida), en curso.
   if (watched > 0 || series.lastOpenedAt) return 'watching'
 
   return 'planned'
@@ -102,11 +89,6 @@ export function sortSeriesByRecent(series: Series[]): Series[] {
   )
 }
 
-/**
- * Aplica el criterio elegido en «Mi lista». Los criterios secundarios usan la
- * actividad reciente para desempatar, así que el orden anterior se conserva
- * cuando dos series tienen el mismo título, progreso o favorito.
- */
 export function sortSeries(series: Series[], sort: SeriesSort): Series[] {
   const ordered = sortSeriesByRecent(series)
 

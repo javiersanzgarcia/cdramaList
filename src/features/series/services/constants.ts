@@ -31,7 +31,6 @@ export const SERIES_MATCH_SAME_CHANNEL_SIMILARITY = 0.75
 export const MAX_TITLE_QUERY_WORDS = 10
 export const MAX_TITLE_QUERY_LENGTH = 100
 
-/** Puntos que aporta cada palabra aprendida al puntuar un candidato. */
 export const KEYWORD_BONUS_PER_WORD = 3
 export const KEYWORD_BONUS_MULTIPLIER = 2
 export const MAX_KEYWORD_BONUS = 12

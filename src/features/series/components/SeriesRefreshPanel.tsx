@@ -61,7 +61,6 @@ export const SeriesRefreshPanel: React.FC<SeriesRefreshPanelProps> = ({
   }
 
   function discardCandidate(videoId: string) {
-    // Se guarda en la serie para no volver a proponerlo en próximas búsquedas.
     onDiscardCandidate(series, videoId)
     const remaining = candidates.filter((candidate) => candidate.videoId !== videoId)
     setCandidates(remaining)
@@ -75,7 +74,6 @@ export const SeriesRefreshPanel: React.FC<SeriesRefreshPanelProps> = ({
       delete next[videoId]
       return next
     })
-    // Sin candidatos pendientes, la serie ya no cuenta como «con novedades».
     if (remaining.length === 0) onNewsHandled?.(series.id)
   }
 
@@ -139,9 +137,6 @@ export const SeriesRefreshPanel: React.FC<SeriesRefreshPanelProps> = ({
       prepareCandidates(result.candidates, result.parts)
       const warningText = result.warnings.length > 0 ? ` ${result.warnings.join(' ')}` : ''
 
-      // Sin candidatos no queda nada que validar, tanto si la búsqueda añadió
-      // capítulos exactos como si no: la serie debe salir de la cola para que
-      // el contador «Revisar novedades» no se quede atascado.
       if (result.candidates.length === 0) onNewsHandled?.(series.id)
 
       if (result.added === 0 && result.candidates.length === 0) {

@@ -128,7 +128,8 @@ export async function fetchJson<T>(
   const timeout = setTimeout(() => controller.abort(), YOUTUBE_REQUEST_TIMEOUT_MS)
   try {
     response = await fetch(url.toString(), { signal: controller.signal })
-  } catch {
+  } catch (error) {
+    console.warn('[cdramalist]', error)
     throw new YouTubeError(
       controller.signal.aborted
         ? 'YouTube tardó demasiado en responder. Inténtalo de nuevo.'
@@ -142,7 +143,8 @@ export async function fetchJson<T>(
     let body: GoogleErrorBody | undefined
     try {
       body = (await response.json()) as GoogleErrorBody
-    } catch {
+    } catch (error) {
+      console.warn('[cdramalist]', error)
       body = undefined
     }
 
@@ -187,7 +189,8 @@ export function parseYouTubeUrl(input: string): ParsedYouTubeUrl | null {
   let url: URL
   try {
     url = new URL(value.startsWith('http') ? value : `https://${value}`)
-  } catch {
+  } catch (error) {
+    console.warn('[cdramalist]', error)
     return null
   }
 
@@ -288,8 +291,8 @@ async function checkVideoAvailability(videoId: string): Promise<VideoAvailabilit
         return 'unavailable'
       }
       if (typeof data.title === 'string' && data.title.trim()) return 'available'
-    } catch {
-      // Sin señal explícita.
+    } catch (error) {
+      console.warn('[cdramalist]', error)
     } finally {
       window.clearTimeout(timeout)
     }
@@ -394,8 +397,8 @@ export async function fetchVideoMetaWithoutKey(videoId: string): Promise<VideoMe
         channelUrl: data.author_url,
         thumbnail: data.thumbnail_url || youtubeThumbnail(videoId)
       }
-    } catch {
-      // Siguiente proxy.
+    } catch (error) {
+      console.warn('[cdramalist]', error)
     } finally {
       window.clearTimeout(timeout)
     }

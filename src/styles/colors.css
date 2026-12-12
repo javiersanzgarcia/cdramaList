@@ -1,25 +1,4 @@
-/**
- * Paleta de la aplicación.
- *
- * Única fuente de verdad para los colores. Hay dos capas:
- *
- * 1. `--palette-*`: los valores literales, una sola vez cada uno.
- * 2. `--color-*`: los tokens semánticos que consumen los componentes. Apuntan
- *    a la capa anterior con `var()`, así que cambiar un tono base actualiza
- *    todos los tokens que lo comparten.
- *
- * Tailwind genera las utilidades a partir de los tokens semánticos
- * (`bg-canvas`, `text-ink-muted`, `border-line`…) y respeta los modificadores
- * de opacidad (`bg-brand/10`). Los valores están en OKLCH para que las mezclas
- * se mantengan uniformes.
- *
- * Los componentes deben usar los tokens `--color-*` (`bg-surface`,
- * `text-brand-soft`…), nunca los `--palette-*` directamente.
- */
-
-/* --- Valores base: cada tono se declara una única vez --- */
 :root {
-  /* Neutros (escala tipo zinc) */
   --palette-zinc-950: oklch(14.1% 0.005 285.823);
   --palette-zinc-900: oklch(21% 0.006 285.885);
   --palette-zinc-800: oklch(27.4% 0.006 286.033);
@@ -33,30 +12,25 @@
   --palette-white: oklch(100% 0 0);
   --palette-black: oklch(0% 0 0);
 
-  /* Marca (rosa) */
   --palette-rose-500: oklch(64.5% 0.246 16.439);
   --palette-rose-400: oklch(71.2% 0.194 13.428);
   --palette-rose-300: oklch(81% 0.117 11.638);
   --palette-rose-200: oklch(89.2% 0.058 10.001);
   --palette-rose-100: oklch(94.1% 0.03 12.58);
 
-  /* Éxito (esmeralda) */
   --palette-emerald-500: oklch(69.6% 0.17 162.48);
   --palette-emerald-400: oklch(76.5% 0.177 163.223);
   --palette-emerald-300: oklch(84.5% 0.143 164.978);
   --palette-emerald-200: oklch(90.5% 0.093 164.15);
 
-  /* Error/peligro (rojo) */
   --palette-red-400: oklch(70.4% 0.191 22.216);
 
-  /* Aviso (ámbar) */
   --palette-amber-950: oklch(27.9% 0.077 45.635);
   --palette-amber-400: oklch(82.8% 0.189 84.429);
   --palette-amber-300: oklch(87.9% 0.169 91.605);
   --palette-amber-200: oklch(92.4% 0.12 95.746);
   --palette-amber-100: oklch(96.2% 0.059 95.617);
 
-  /* Portadas decorativas */
   --palette-red-500: oklch(63.7% 0.237 25.331);
   --palette-orange-400: oklch(75% 0.183 55.934);
   --palette-orange-500: oklch(70.5% 0.213 47.604);
@@ -70,9 +44,7 @@
   --palette-pink-500: oklch(65.6% 0.241 354.308);
 }
 
-/* --- Tokens semánticos: qué papel cumple cada color --- */
 @theme {
-  /* Superficies neutras */
   --color-canvas: var(--palette-zinc-950);
   --color-surface: var(--palette-zinc-900);
   --color-surface-raised: var(--palette-zinc-800);
@@ -81,13 +53,11 @@
   --color-paper-soft: var(--palette-zinc-100);
   --color-overlay: var(--palette-black);
 
-  /* Bordes */
   --color-line: var(--palette-zinc-800);
   --color-line-soft: var(--palette-zinc-900);
   --color-line-strong: var(--palette-zinc-700);
   --color-line-contrast: var(--palette-zinc-600);
 
-  /* Texto */
   --color-ink: var(--palette-zinc-100);
   --color-ink-bright: var(--palette-white);
   --color-ink-strong: var(--palette-zinc-200);
@@ -97,31 +67,26 @@
   --color-ink-faint: var(--palette-zinc-600);
   --color-ink-inverse: var(--palette-zinc-900);
 
-  /* Marca */
   --color-brand: var(--palette-rose-500);
   --color-brand-bright: var(--palette-rose-400);
   --color-brand-soft: var(--palette-rose-300);
   --color-brand-softer: var(--palette-rose-200);
   --color-brand-softest: var(--palette-rose-100);
 
-  /* Éxito */
   --color-success: var(--palette-emerald-400);
   --color-success-strong: var(--palette-emerald-500);
   --color-success-soft: var(--palette-emerald-300);
   --color-success-softer: var(--palette-emerald-200);
 
-  /* Error/peligro */
   --color-danger: var(--palette-red-400);
   --color-danger-strong: var(--palette-red-500);
 
-  /* Aviso */
   --color-warning: var(--palette-amber-400);
   --color-warning-soft: var(--palette-amber-300);
   --color-warning-softer: var(--palette-amber-200);
   --color-warning-softest: var(--palette-amber-100);
   --color-on-warning: var(--palette-amber-950);
 
-  /* Portadas decorativas de las tarjetas */
   --color-cover-rose: var(--palette-rose-500);
   --color-cover-red: var(--palette-red-500);
   --color-cover-orange: var(--palette-orange-400);

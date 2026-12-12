@@ -125,7 +125,8 @@ export function loadStoredDriveToken(): AccessToken | null {
     }
 
     return { token: parsed.token, expiresAt: parsed.expiresAt }
-  } catch {
+  } catch (error) {
+    console.warn('[cdramalist]', error)
     return null
   }
 }
@@ -133,16 +134,16 @@ export function loadStoredDriveToken(): AccessToken | null {
 export function storeDriveToken(token: AccessToken) {
   try {
     window.localStorage.setItem(DRIVE_TOKEN_STORAGE_KEY, JSON.stringify(token))
-  } catch {
-    // Sin acceso a localStorage: el token queda solo en memoria.
+  } catch (error) {
+    console.warn('[cdramalist]', error)
   }
 }
 
 export function clearStoredDriveToken() {
   try {
     window.localStorage.removeItem(DRIVE_TOKEN_STORAGE_KEY)
-  } catch {
-    // Sin acceso a localStorage: no hay nada que borrar.
+  } catch (error) {
+    console.warn('[cdramalist]', error)
   }
 }
 
@@ -150,21 +151,11 @@ export function tokenIsValid(token: AccessToken | null, now = Date.now()): boole
   return Boolean(token && typeof token.token === 'string' && now < token.expiresAt)
 }
 
-/**
- * Google Identity abre una ventana cuando no puede renovar en silencio. Solo
- * se puede usar esa ventana justo después de una acción del usuario; hacerlo al
- * arrancar la PWA provoca el error «Failed to open popup window».
- */
 export function canOpenGooglePopup(): boolean {
   const activation = navigator.userActivation
   return !activation || activation.isActive
 }
 
-/**
- * Pide un access token OAuth2 con permiso sobre la carpeta privada de Drive.
- * - `prompt: ''` muestra el consentimiento solo la primera vez.
- * - `prompt: 'none'` intenta renovar el token sin interacción.
- */
 export async function requestDriveToken(
   clientId: string,
   prompt: '' | 'none' | 'consent' = ''
@@ -223,15 +214,6 @@ export async function requestDriveToken(
   })
 }
 
-/**
- * Consigue un token válido sin intervención del usuario cuando es posible.
- *
- * - Si todavía queda token en memoria o en la sesión del navegador, se usa.
- * - `prompt: 'none'` pide a Google una renovación silenciosa: **no abre popup**
- *   si sigue habiendo sesión, y solo falla cuando hace falta interacción.
- * - El resto de modos sí pueden mostrar el consentimiento y se usan desde una
- *   acción explícita del usuario (conectar o reconectar).
- */
 export async function resolveAccessToken(
   clientId: string,
   prompt: '' | 'none' | 'consent',
@@ -244,7 +226,6 @@ export async function resolveAccessToken(
 
   if (prompt === 'none') {
     if (!canOpenGooglePopup()) {
-      // Al arrancar no hay gesto del usuario: intentar el popup aquí solo
       // produce un error del navegador. Se espera a una acción explícita.
       throw new DriveError(
         'La sesión de Google Drive ha caducado. Pulsa «Reconectar Google Drive» para reanudar la sincronización.',
@@ -275,7 +256,8 @@ export async function fetchGoogleUserInfo(token: string): Promise<GoogleUser> {
       headers: { Authorization: `Bearer ${token}` },
       cache: 'no-store'
     })
-  } catch {
+  } catch (error) {
+    console.warn('[cdramalist]', error)
     throw new Error('No se pudo conectar con Google. Revisa tu conexión.')
   }
 
@@ -305,8 +287,8 @@ export async function fetchGoogleUserInfo(token: string): Promise<GoogleUser> {
 export function revokeGoogleToken(token: string) {
   try {
     window.google?.accounts.oauth2?.revoke(token, () => undefined)
-  } catch {
-    // La librería puede no estar cargada; no es un problema.
+  } catch (error) {
+    console.warn('[cdramalist]', error)
   }
 }
 

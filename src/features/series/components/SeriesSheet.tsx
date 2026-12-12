@@ -118,8 +118,6 @@ export const SeriesSheet: React.FC<SeriesSheetProps> = ({
   const status = seriesStatus(series)
   const progress = progressPercent(series)
 
-  // Solo se conocen las duraciones que ha devuelto YouTube: si falta alguna,
-  // el total es parcial y se indica con un «+» para no engañar.
   const totalDuration = series.parts.reduce(
     (sum, part) => sum + (part.durationSeconds ?? 0),
     0
@@ -155,8 +153,6 @@ export const SeriesSheet: React.FC<SeriesSheetProps> = ({
     onDelete(series.id)
   }
 
-  // Bajar de «Completada» reinicia el progreso: se pide confirmación para que no
-  // se pierda por un toque accidental. La segunda pulsación sí lo aplica.
   function handleSetStatus(option: SeriesStatus) {
     if (option !== 'completed' && complete && pendingStatus !== option) {
       setPendingStatus(option)

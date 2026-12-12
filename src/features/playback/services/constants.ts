@@ -3,7 +3,6 @@ export const YOUTUBE_PLAYER_TIMEOUT_MS = 12_000
 export const YOUTUBE_PLAYER_ENDED_STATE = 0
 export const YOUTUBE_PLAYER_PLAYING_STATE = 1
 export const YOUTUBE_PLAYER_PAUSED_STATE = 2
-/** Cada cuánto se guarda la posición mientras se reproduce. */
 export const PLAYBACK_SAVE_INTERVAL_MS = 30_000
 export const YOUTUBE_IFRAME_HANDSHAKE_MS = 600
 export const YOUTUBE_IFRAME_HANDSHAKE_ATTEMPTS = 8

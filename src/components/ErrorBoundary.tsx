@@ -23,7 +23,6 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
-    // Se registra para diagnóstico; la UI muestra un fallback recuperable.
     console.error('Error no controlado en la interfaz:', error, errorInfo)
   }
 

@@ -18,9 +18,6 @@ export function useFavoritesRefresh({ onRefreshFavorites }: UseFavoritesRefreshO
     try {
       const result = await onRefreshFavorites()
 
-      // Con novedades la ficha se abre sola; solo se muestra el aviso si no hay
-      // ninguna o si hubo problemas que el usuario deba conocer (avisos de la
-      // búsqueda o fallo al sincronizar con Drive).
       const hasNotices =
         result.warnings.length > 0 ||
         result.syncFailed ||

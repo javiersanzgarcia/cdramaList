@@ -48,12 +48,8 @@ export function useSeriesActions({
   setAddTargetId,
   setAddOpen
 }: UseSeriesActionsOptions) {
-  // Evita que el lote de favoritas se lance dos veces mientras sigue en curso,
-  // aunque la vista que lo inició se haya desmontado y vuelto a montar.
   const favoritesRunningRef = useRef(false)
   // Vídeos cuya duración ya se ha intentado obtener en esta sesión. Evita
-  // repetir la petición en cada apertura (y la duplicidad entre la ficha y el
-  // reproductor), sobre todo cuando YouTube no devuelve metadatos.
   const durationAttemptsRef = useRef(new Set<string>())
 
   function updateSeries(updater: (current: Series[]) => Series[]) {
@@ -79,8 +75,6 @@ export function useSeriesActions({
   function savePosition(seriesId: string, videoId: string, seconds: number) {
     updateSeries((current) =>
       current.map((item) => {
-        // Una parte ya vista empieza siempre desde cero: evita que un evento
-        // tardío del reproductor reescriba la posición que acabamos de borrar.
         if (item.id !== seriesId || item.watched.includes(videoId) || item.deletedAt)
           return item
         return setPlaybackPosition(item, videoId, seconds)
@@ -130,9 +124,6 @@ export function useSeriesActions({
         const watchedAll =
           partIds.length > 0 && partIds.every((videoId) => item.watched.includes(videoId))
 
-        // «Completada» da por vistas todas las partes; cualquier otro estado
-        // deja de estarlo, para que el estado y el progreso no se contradigan
-        // (una serie no completada nunca puede estar al 100 %).
         const watched =
           status === 'completed'
             ? [...new Set([...item.watched, ...partIds])]
@@ -146,8 +137,6 @@ export function useSeriesActions({
         if (status === item.status && sameWatched) return item
 
         const changed: Series = { ...item, status, watched, updatedAt: Date.now() }
-        // Cambiar el progreso desde cero (completar o reiniciar) descarta los
-        // puntos de reanudación: la serie debe verse desde el principio.
         return sameWatched ? changed : clearPlaybackPositions(changed)
       })
     )
@@ -183,7 +172,6 @@ export function useSeriesActions({
     if (!apiKey) return
 
     // Además de la duración, se completa el canal de cada parte: así las series
-    // antiguas muestran todos sus canales en la ficha sin gastar búsquedas.
     const missing = item.parts.filter(
       (part) =>
         (part.durationSeconds == null ||
@@ -193,8 +181,6 @@ export function useSeriesActions({
     if (missing.length === 0) return
 
     const videoIds = missing.map((part) => part.videoId)
-    // Se marcan antes de pedirlas para que abrir la ficha y el reproductor a la
-    // vez no lance la misma petición dos veces.
     for (const videoId of videoIds) durationAttemptsRef.current.add(videoId)
 
     try {
@@ -206,9 +192,8 @@ export function useSeriesActions({
           existing.id === item.id ? applyPartDurations(existing, metas) : existing
         )
       )
-    } catch {
-      // La duración es informativa: si falla (por ejemplo, sin conexión) se
-      // permite reintentar más tarde en vez de darla por perdida.
+    } catch (error) {
+      console.warn('[cdramalist]', error)
       for (const videoId of videoIds) {
         durationAttemptsRef.current.delete(videoId)
       }
@@ -251,13 +236,9 @@ export function useSeriesActions({
         const changed: Series = {
           ...item,
           watched: nextWatched,
-          // El estado se deduce del progreso: al cubrir (o dejar de cubrir)
-          // todas las partes se descarta el estado manual para que no quede una
-          // serie «completada» a medias. Otro estado manual se respeta.
           status: coversAll || item.status === 'completed' ? undefined : item.status,
           updatedAt: Date.now()
         }
-        // Marcar una parte como vista descarta su punto de reanudación.
         return watched ? clearPlaybackPositions(changed, [videoId]) : changed
       })
     )
@@ -290,16 +271,9 @@ export function useSeriesActions({
         return {
           ...item,
           parts,
-          // La parte quitada deja de contar como vista aunque lo estuviera.
           watched,
-          // Lápida de la parte: impide que el merge de la sincronización la
-          // re-añada desde otra copia que todavía la tenga. Se levanta sola si
-          // la parte se vuelve a añadir después.
           removedParts: { ...(item.removedParts ?? {}), [videoId]: removedAt },
-          // Además no se vuelve a proponer en las búsquedas de capítulos.
           discardedCandidates: [...new Set([...(item.discardedCandidates ?? []), videoId])],
-          // Al cambiar las partes, un «completada» manual puede haber dejado de
-          // cubrir la serie; el automático se recalcula solo con seriesStatus.
           status: reconcileCompletedStatus(item.status, watched, parts),
           updatedAt: removedAt
         }
@@ -332,8 +306,6 @@ export function useSeriesActions({
   }
 
   function deleteSeries(id: string) {
-    // En lugar de eliminarla, se marca con una lápida: así el borrado llega a
-    // los demás dispositivos y no vuelve a subirse desde su copia local.
     updateSeries((current) =>
       current.map((item) =>
         item.id === id ? { ...item, deletedAt: Date.now(), updatedAt: Date.now() } : item
@@ -358,7 +330,6 @@ export function useSeriesActions({
 
     const update = await discoverSeriesUpdates(item, apiKey, semanticEndpoint)
     const learnedFingerprint = !item.semanticFingerprint && Boolean(update.semanticFingerprint)
-    // El país puede descubrirse aunque no haya capítulos nuevos: sin esto, la
     // actualización de una serie ya al día descartaba el resultado.
     const learnedOrigin =
       shouldRedetectOriginCountry(item.originCountry, item.originCountryManual) &&
@@ -380,14 +351,11 @@ export function useSeriesActions({
     }
 
     // La búsqueda puede durar hasta un minuto: se aplica el resultado sobre la
-    // copia más reciente de la serie, no sobre la que había al pulsar.
     let nextSeries: Series[] = series
     updateSeries((current) => {
       nextSeries = current.map((existing) => {
         if (existing.id !== item.id || existing.deletedAt) return existing
 
-        // Se conservan las partes añadidas o editadas durante la búsqueda, pero
-        // no se reintroduce un vídeo quitado a mano de la serie.
         const parts = filterRemovedParts(
           mergeParts(existing.parts, update.parts),
           existing.removedParts
@@ -408,8 +376,6 @@ export function useSeriesActions({
           )
             ? (update.originCountry ?? existing.originCountry)
             : existing.originCountry,
-          // Si se han añadido capítulos, un «completada» que ya no cubre todas
-          // las partes se descarta y el estado vuelve a deducirse del progreso.
           status:
             update.added.length > 0
               ? reconcileCompletedStatus(existing.status, existing.watched, parts)
@@ -429,8 +395,6 @@ export function useSeriesActions({
     return {
       added: update.added.length,
       candidates: update.candidates,
-      // Se devuelven las partes realmente guardadas, incluidos los cambios
-      // hechos mientras se buscaban capítulos.
       parts: nextSeries.find((existing) => existing.id === item.id)?.parts ?? update.parts,
       warnings: update.warnings,
       synced
@@ -453,11 +417,6 @@ export function useSeriesActions({
     )
   }
 
-  /**
-   * Actualiza un lote reducido de favoritas. Cada serie revisada se marca
-   * aunque no tenga novedades: esa marca es la que evita repetir la búsqueda en
-   * las próximas 48 h. Se sincroniza una sola vez al terminar.
-   */
   async function handleRefreshFavorites(): Promise<RefreshFavoritesResult> {
     if (favoritesRunningRef.current) {
       return {
@@ -527,12 +486,8 @@ export function useSeriesActions({
           for (const warning of update.warnings) warnings.add(warning)
 
           const hasNews = update.added.length > 0 || update.candidates.length > 0
-          // Aunque no haya novedades, un fingerprint semántico aprendido en
-          // esta búsqueda debe guardarse para no repetir el trabajo.
           const learnedFingerprint =
             !current.semanticFingerprint && Boolean(update.semanticFingerprint)
-          // Lo mismo aplica al país: puede descubrirse aunque no haya capítulos
-          // nuevos, así que esa búsqueda también debe persistirse.
           const learnedOrigin =
             shouldRedetectOriginCountry(current.originCountry, current.originCountryManual) &&
             Boolean(update.originCountry && update.originCountry !== 'unknown')
@@ -540,15 +495,11 @@ export function useSeriesActions({
             hasNews || learnedFingerprint || learnedOrigin || update.titlesUpdated
           const parts = hasChanges
             ? // Igual que en la búsqueda individual: no se reintroduce un vídeo
-              // quitado a mano de la serie.
               filterRemovedParts(mergeParts(current.parts, update.parts), current.removedParts)
             : current.parts
 
           // Si la cuota se agotó, no se marca: la serie no ha podido buscarse
           // y debe poder reintentarse cuando la cuota se reinicie. En los demás
-          // casos la marca se guarda siempre, aunque no haya cambios, para no
-          // repetir la búsqueda en 48 h. `updatedAt` solo cambia si hay cambios
-          // reales, para no alterar el orden de «Seguir viendo».
           const shouldMark = !update.quotaExceeded
           const merged: Series = {
             ...current,
@@ -598,8 +549,6 @@ export function useSeriesActions({
               'Cuota diaria de búsquedas de YouTube agotada; se reinicia a medianoche (hora del Pacífico).'
             )
           }
-          // Un fallo no cuenta como búsqueda realizada: no se marca para poder
-          // reintentarlo cuando el servicio vuelva a estar disponible.
         }
 
         if (quotaReached) break
@@ -608,14 +557,11 @@ export function useSeriesActions({
       let syncFailed = false
 
       if (markedById.size > 0) {
-        // Se aplican solo las series revisadas sobre el estado más reciente,
-        // no se reemplaza toda la lista con el snapshot inicial del lote.
         let nextSeries: Series[] = series
         updateSeries((current) => {
           nextSeries = current.map((item) => markedById.get(item.id) ?? item)
           return nextSeries
         })
-        // Una sola sincronización al terminar, no una por cada serie.
         if (drive.connected) {
           syncFailed = !(await drive.syncNow(nextSeries))
         }
@@ -629,7 +575,6 @@ export function useSeriesActions({
         syncFailed,
         skipped,
         // Si la cuota se agotó a mitad de lote, las series no marcadas (las que
-        // no llegaron a buscarse o fallaron) siguen pendientes.
         remaining: remaining + (selected.length - markedCount)
       }
     } finally {
@@ -648,14 +593,10 @@ export function useSeriesActions({
 
     const part = candidateToPart(candidate, options)
 
-    // La confirmación del candidato comparte tiempo con otros cambios (vistos,
-    // estado, partes añadidas…), así que se aplica sobre la copia más reciente
-    // y no sobre la que había al pulsar «Añadir».
     let nextSeries: Series[] = series
     updateSeries((current) => {
       nextSeries = current.map((existing) => {
         if (existing.id !== item.id || existing.deletedAt) return existing
-        // Si otra ruta ya añadió el capítulo, no se duplica ni se toca la serie.
         if (existing.parts.some((current) => current.videoId === part.videoId)) {
           return existing
         }
@@ -665,8 +606,6 @@ export function useSeriesActions({
         return {
           ...existing,
           parts: nextParts,
-          // Confirmar un candidato es una re-adición explícita: levanta la
-          // lápida de la parte y la saca de los descartados.
           removedParts: clearRemovedParts(existing.removedParts, [part.videoId]),
           discardedCandidates: (existing.discardedCandidates ?? []).filter(
             (videoId) => videoId !== part.videoId

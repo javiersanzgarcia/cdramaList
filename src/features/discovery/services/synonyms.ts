@@ -69,11 +69,6 @@ export function normalizeWord(value: string): string {
   return normalizeText(value).replace(/[^\p{L}\p{N}]/gu, '')
 }
 
-/**
- * Palabras a las que merece la pena pedir sinónimos: sin enlaces, hashtags,
- * palabras vacías ni números. Se priorizan las más largas (suelen ser las más
- * específicas del título).
- */
 export function pickSynonymWords(value: string, limit = SYNONYM_MAX_WORDS): string[] {
   const cleaned = value.replace(/https?:\/\/\S+/gi, ' ').replace(/#[\p{L}\p{N}_]+/gu, ' ')
 
@@ -97,11 +92,6 @@ export function pickSynonymWords(value: string, limit = SYNONYM_MAX_WORDS): stri
   return candidates.slice(0, limit).map((entry) => entry.word)
 }
 
-/**
- * Reparte las palabras entre varios textos (primero el título real de la
- * descripción y después el resto) para no gastar consultas en palabras poco
- * relevantes.
- */
 export function pickSynonymWordsFromTexts(
   texts: Array<string | undefined>,
   limit = SYNONYM_MAX_WORDS
@@ -137,9 +127,6 @@ function extractSynonyms(data: ApiResponse, sourceWord: string): string[] {
   const senses = meanings.flatMap((meaning) => meaning.senses ?? [])
   const primaryCategory = senses.find((sense) => sense.category)?.category
 
-  // Los adjetivos suelen devolver sinónimos demasiado genéricos («moreno»,
-  // «policíaco»…) que ensucian la búsqueda. Nos quedamos con sustantivos y
-  // verbos, que son los que suelen cambiar al traducir un título.
   if (primaryCategory !== 'noun' && primaryCategory !== 'verb') return []
 
   const matching = senses.filter((sense) => sense.category === primaryCategory)
@@ -149,8 +136,6 @@ function extractSynonyms(data: ApiResponse, sourceWord: string): string[] {
   const seen = new Set<string>()
   const result: string[] = []
 
-  // Los sinónimos marcados como coloquiales, regionales o vulgares no suelen
-  // aparecer en los títulos traducidos y ensucian la consulta.
   const blocked = new Set<string>()
   for (const sense of candidates) {
     for (const entry of sense.synonyms_v2 ?? []) {
@@ -219,8 +204,8 @@ async function requestSynonyms(word: string): Promise<SynonymCacheEntry | null> 
 
     const data = (await response.json()) as ApiResponse
     return { at: Date.now(), synonyms: extractSynonyms(data, word) }
-  } catch {
-    // La API es un extra: si no responde, la búsqueda sigue con el título.
+  } catch (error) {
+    console.warn('[cdramalist]', error)
     return null
   } finally {
     clearTimeout(timer)
@@ -281,10 +266,6 @@ export async function fetchSynonyms(words: string[]): Promise<Map<string, string
   return result
 }
 
-/**
- * Relaciona cada sinónimo con la palabra original. Se usa para que, al
- * comparar títulos, «catástrofe» y «apocalipsis» cuenten como la misma palabra.
- */
 export function buildSynonymAliases(synonyms: Map<string, string[]>): Map<string, string> {
   const aliases = new Map<string, string>()
 
@@ -302,10 +283,6 @@ export function buildSynonymAliases(synonyms: Map<string, string[]>): Map<string
   return aliases
 }
 
-/**
- * Añade variantes con sinónimos a la consulta de YouTube usando el operador
- * OR. Siempre conserva la consulta original como primera opción.
- */
 export function expandQueryWithSynonyms(
   query: string,
   synonyms: Map<string, string[]>
@@ -325,9 +302,6 @@ export function expandQueryWithSynonyms(
   const variants: string[] = []
   const seen = new Set([query.toLowerCase()])
 
-  // Solo variantes que cambian una palabra. Añadir demasiados OR hace que
-  // YouTube pierda resultados, así que nos quedamos con las dos mejores
-  // variantes (la original y una más).
   for (let round = 0; variants.length < SYNONYM_MAX_QUERY_VARIANTS - 1; round += 1) {
     let added = false
 

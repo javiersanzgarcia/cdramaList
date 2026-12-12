@@ -48,8 +48,6 @@ export function useAddSeriesDraft({
   const existing = draft?.existingSeriesId
     ? series.find((item) => item.id === draft.existingSeriesId)
     : undefined
-  // La serie destino manda cuando se llega desde su ficha. Si no, solo se
-  // adjunta cuando el usuario lo elige en la tarjeta de sugerencia.
   const attachedSeries = targetSeries ?? existing
   const isAddMode = Boolean(attachedSeries)
   const existingVideoIds = useMemo(
@@ -67,8 +65,8 @@ export function useAddSeriesDraft({
     try {
       const text = await navigator.clipboard.readText()
       if (text.trim()) setUrl(text.trim())
-    } catch {
-      // El navegador puede bloquear la lectura del portapapeles.
+    } catch (error) {
+      console.warn('[cdramalist]', error)
     }
   }
 
@@ -108,8 +106,6 @@ export function useAddSeriesDraft({
         throw new YouTubeError('No se ha reconocido el enlace de YouTube.')
       }
 
-      // Desde una serie concreta siempre se añade a ella. Desde la portada no
-      // se adjunta nada en silencio: como mucho se ofrece la coincidencia.
       const match = targetSeries
       const suggestion = targetSeries ? undefined : findExistingSeries(series, result)
       const finalDraft = match ? { ...result, existingSeriesId: match.id } : result
@@ -157,7 +153,6 @@ export function useAddSeriesDraft({
     setSelected(allSelected ? new Set() : new Set(newParts.map((part) => part.videoId)))
   }
 
-  // Adjunta el borrador a la serie sugerida solo cuando el usuario lo pide.
   function attachSuggested() {
     if (!draft || !suggestedSeries) return
 
@@ -178,8 +173,6 @@ export function useAddSeriesDraft({
     setCandidateFinal(candidateState.finals)
   }
 
-  // Vuelve al flujo de creación. Solo se ofrece cuando la coincidencia la
-  // propuso la app, nunca cuando se llegó desde la ficha de una serie.
   function createNewFromSuggestion() {
     if (!draft || targetSeries) return
 
@@ -187,8 +180,6 @@ export function useAddSeriesDraft({
     setDraft({ ...draft, existingSeriesId: undefined })
     setTitle(draft.title)
     setSuggestedSeries(null)
-    // Al desadjuntar, las partes que se habían excluido por estar en la serie
-    // sugerida vuelven a estar seleccionables (y marcadas por defecto).
     if (suggestedSeries) {
       const suggestionIds = new Set(suggestedSeries.parts.map((part) => part.videoId))
       setSelected((current) => {
@@ -264,8 +255,6 @@ export function useAddSeriesDraft({
     )
     if (parts.length === 0) return
 
-    // En modo añadir el título siempre es el de la serie destino: no se puede
-    // renombrar una serie existente desde este flujo.
     const finalTitle = attachedSeries ? attachedSeries.title : title.trim() || draft.title
     onSave(draft, finalTitle, parts)
   }

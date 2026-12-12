@@ -64,8 +64,6 @@ export const PlayerSheet: React.FC<PlayerSheetProps> = ({
 
   useSheet(handleClose)
 
-  // Completa las duraciones que falten para mostrarlas también en la lista de
-  // partes de la serie al abrir el reproductor.
   useEffect(() => {
     void fillDurationsRef.current(seriesRef.current)
   }, [series.id])
@@ -123,9 +121,7 @@ export const PlayerSheet: React.FC<PlayerSheetProps> = ({
           updatePartMetaRef.current(series.id, current.videoId, patch)
         }
       })
-      .catch(() => {
-        // Sin metadatos disponibles: el reproductor sigue funcionando.
-      })
+      .catch(() => {})
       .finally(() => {
         if (!cancelled) setDescriptionLoading(false)
       })
@@ -166,7 +162,6 @@ export const PlayerSheet: React.FC<PlayerSheetProps> = ({
   }
 
   function handleEnded() {
-    // Marcar como vista ya borra su posición: no la guardamos de nuevo.
     onSetWatched(series.id, part.videoId, true)
     if (hasNext) {
       setPlayerError(false)

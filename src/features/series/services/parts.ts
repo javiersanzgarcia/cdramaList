@@ -34,7 +34,6 @@ const PART_WORD = new RegExp(PART_WORD_PATTERN, 'i')
 const PART_WORD_GLOBAL = new RegExp(PART_WORD_PATTERN, 'gi')
 const CHINESE_PART = /第([0-9零〇一二两三四五六七八九十百千]+)集/u
 const CHINESE_PART_GLOBAL = new RegExp(CHINESE_PART.source, 'gu')
-/** Los dramas cortos chinos numeran cada capítulo como «第5季首发» (temporada 5). */
 const CHINESE_SEASON = /第([0-9零〇一二两三四五六七八九十百千]+)季/u
 const CHINESE_SEASON_GLOBAL = new RegExp(CHINESE_SEASON.source, 'gu')
 const KOREAN_PART = /(?:^|[^\p{L}\p{N}])(\d{1,3})화(?![\p{L}\p{N}])/u
@@ -149,12 +148,6 @@ export function detectPart(title: string): PartInfo {
   return { isFinal }
 }
 
-/**
- * Detecta el capítulo probando los títulos en orden. YouTube traduce los
- * títulos y a menudo elimina el número («第5季首发» → «5 soldados viajan al
- * pasado»), así que se pasa primero el original y se usa el localizado solo si
- * el original no trae marca. La marca de final se conserva de cualquier título.
- */
 export function detectPartFromTitles(...titles: Array<string | undefined>): PartInfo {
   const isFinal = titles.some((title) => Boolean(title) && FINAL_WORD.test(title ?? ''))
 
@@ -261,16 +254,6 @@ function nextDescriptionTitleLine(lines: string[], start: number): string | unde
   return undefined
 }
 
-/**
- * Extrae el título real del drama de la descripción del vídeo. Muchos canales
- * usan el título del vídeo como resumen y escriben el nombre de la historia en
- * la descripción, por ejemplo:
- *
- *   【Títulos】
- *   Apocalipsis de la Lluvia Negra
- *
- * También admite formatos como «Título: …» o «Nombre del drama: …».
- */
 export function extractDescriptionTitle(description?: string): string | undefined {
   if (!description) return undefined
 
@@ -330,12 +313,6 @@ export function normalizeText(value: string): string {
     .toLowerCase()
 }
 
-/**
- * Solo la última parte de la lista puede conservar la marca de final. Los
- * títulos de algunos canales repiten «Final» en varios capítulos (por ejemplo,
- * cuando parten el desenlace en dos vídeos) y la marca se detecta por título,
- * así que se limpia en cualquier parte que no sea la última.
- */
 export function keepOnlyLastFinal(parts: Part[]): Part[] {
   const lastIndex = parts.length - 1
   let changed = false
@@ -392,9 +369,6 @@ export function reorderParts(parts: Part[], fromIndex: number, toIndex: number):
   const [moved] = reordered.splice(fromIndex, 1)
   reordered.splice(toIndex, 0, moved)
 
-  // Al reordenar a mano, la posición pasa a ser el número de parte: las
-  // etiquetas «Parte N» siguen el nuevo orden en vez de quedarse con el número
-  // detectado en el título del vídeo (que puede repetirse o no existir).
   return keepOnlyLastFinal(
     reordered.map((part, index) => ({
       ...part,

@@ -57,18 +57,13 @@ export function useDriveSync({
   const [message, setMessage] = useState<SyncMessage | null>(null)
   const [busy, setBusy] = useState(false)
   const [lastSyncedSignature, setLastSyncedSignature] = useState<string | null>(null)
-  // Evita reintentos automáticos en bucle cuando no hay firma base y el último
-  // intento falló para el mismo estado local.
   const lastAutoSyncAttemptRef = useRef<string | null>(null)
 
   const seriesRef = useRef(series)
   const tagsRef = useRef(tags)
-  // Base de la última sync para combinar cambios sin pisar campos.
   const lastSyncedSeriesRef = useRef<Series[] | null>(null)
   const lastSyncedTagsRef = useRef<Tag[] | null>(null)
   const tokenRef = useRef<AccessToken | null>(null)
-  // Varios efectos pueden pedir token a la vez (auto-sync, volver a la app…):
-  // una sola renovación silenciosa sirve para todos.
   const tokenPromiseRef = useRef<Promise<AccessToken> | null>(null)
   const fileIdRef = useRef<string | null>(state.fileId ?? null)
   const connectedRef = useRef(false)
@@ -114,9 +109,6 @@ export function useDriveSync({
         return pending.token
       }
 
-      // `prompt: 'none'` renueva en silencio si hay sesión de Google, pero solo
-      // se intenta después de una acción del usuario: al arrancar, el popup que
-      // abre Google cuando no hay sesión sería bloqueado por el navegador.
       const request = resolveAccessToken(clientId, prompt, tokenRef.current)
       tokenPromiseRef.current = request
 
@@ -190,8 +182,8 @@ export function useDriveSync({
             removedUnavailable = result.removedIds.length
             markedUnavailableParts = result.markedParts
             saveState({ lastCleanupAt: Date.now() })
-          } catch {
-            // Limpieza oportunista: no bloquea la sync.
+          } catch (error) {
+            console.warn('[cdramalist]', error)
           }
         }
 
@@ -208,8 +200,6 @@ export function useDriveSync({
         lastSyncedSeriesRef.current = merged
         lastSyncedTagsRef.current = mergedTags
         setLastSyncedSignature(syncSignature(merged, mergedTags))
-        // Si el usuario ha cambiado algo mientras se descargaba Drive, esos
-        // cambios se combinan en lugar de quedar pisados por la copia remota.
         setSeries((current) =>
           pruneSeriesTags(mergeSeriesCollections(current, merged, local), mergedTags)
         )
@@ -285,8 +275,6 @@ export function useDriveSync({
       runningRef.current = false
       setBusy(false)
 
-      // La conexión solo se considera correcta si la primera sincronización
-      // termina bien; si falla, el llamador debe recibir `false`.
       return await syncWithToken(token)
     } catch (cause) {
       runningRef.current = false
@@ -305,9 +293,6 @@ export function useDriveSync({
       }
 
       try {
-        // `syncNow` se llama a veces después de esperas largas (búsquedas de
-        // capítulos). `none` solo renueva si todavía hay interacción reciente y
-        // sesión de Google; si no, avisa en lugar de abrir un popup bloqueado.
         const token = await getToken('none')
         return await syncWithToken(token, false, seriesOverride, tagsOverride)
       } catch (cause) {
@@ -326,8 +311,6 @@ export function useDriveSync({
 
     if (runningRef.current) return
 
-    // Las series borradas (lápida) no se cuentan: se conservan solo para
-    // propagar el borrado, no forman parte de la biblioteca visible.
     const count = seriesRef.current.filter((item) => !item.deletedAt).length
     const confirmed = window.confirm(
       `Se reemplazará el archivo de Google Drive con tus ${count} series locales. ¿Continuar?`
@@ -429,9 +412,6 @@ export function useDriveSync({
 
     try {
       const token = await getToken('none')
-      // A diferencia de una subida directa, esto lee Drive y combina los
-      // cambios remotos antes de escribir, para no pisar lo que haya subido
-      // otro dispositivo mientras este estaba desconectado.
       await syncWithToken(token, true)
     } catch (cause) {
       handleDriveError(cause)
@@ -471,8 +451,6 @@ export function useDriveSync({
 
   const setAuto = useCallback((auto: boolean) => saveState({ auto }), [saveState])
 
-  // Intenta recuperar la sesión de Google al recargar la página usando el
-  // token guardado en la sesión del navegador. No abre ningún popup.
   useEffect(() => {
     if (restoredRef.current || !clientId || !state.enabled) return
     if (connectedRef.current) return
@@ -488,19 +466,12 @@ export function useDriveSync({
         setConnected(true)
         await syncWithToken(token, true)
       } catch (cause) {
-        // Al recargar se intenta renovar en silencio; si Google ya no tiene
-        // sesión, hay que avisar para que pueda volver a conectar Drive.
         handleDriveError(cause)
       }
     })()
   }, [clientId, state.enabled, getToken, syncWithToken, handleDriveError])
 
   // Subida automática con debounce cuando cambian los datos y hay sesión activa.
-  // Antes de subir se hace pull/merge para no perder cambios de otros equipos.
-  // Si aún no hay una sincronización correcta (p. ej. falló la primera), se
-  // intenta igualmente para no dejar los cambios solo en local. Sin firma base
-  // no se reintenta en bucle tras un error para el mismo estado: se vuelve a
-  // intentar si el usuario cambia algo o si la sincronización se recupera.
   useEffect(() => {
     if (!connected || !state.auto || busy) return
     if (lastSyncedSignature !== null && signature === lastSyncedSignature) return
@@ -521,8 +492,6 @@ export function useDriveSync({
     return () => window.clearTimeout(timer)
   }, [connected, state.auto, busy, status, lastSyncedSignature, signature, pullAndPush])
 
-  // Al volver a la app, comprueba la conexión con Drive para que el indicador
-  // del perfil refleje el estado real sin tener que entrar en Ajustes.
   useEffect(() => {
     if (!clientId || !state.enabled) return
 

@@ -52,13 +52,9 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>
     const callbacks = useRef({ onEnded, onError, onProgress })
     const [mode, setMode] = useState<'loading' | 'api' | 'fallback'>('loading')
 
-    // Valores iniciales para crear el reproductor una sola vez al montar.
     const initialVideoRef = useRef(videoId)
     const initialStartRef = useRef(Math.floor(startSeconds))
 
-    // `startSeconds` cambia cada vez que guardamos la posición. El reproductor
-    // debe leer el valor solo al cargar un vídeo, nunca volver a bobinar uno que
-    // ya está sonando.
     const startRef = useRef(Math.floor(startSeconds))
     startRef.current = Math.floor(startSeconds)
     const fallbackVideoRef = useRef(videoId)
@@ -75,7 +71,8 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>
           try {
             const seconds = playerRef.current?.getCurrentTime() ?? -1
             return Number.isFinite(seconds) && seconds > 0 ? Math.floor(seconds) : null
-          } catch {
+          } catch (error) {
+            console.warn('[cdramalist]', error)
             return null
           }
         }
@@ -87,8 +84,6 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>
       callbacks.current = { onEnded, onError, onProgress }
     }, [onEnded, onError, onProgress])
 
-    // Un único manejador para la API oficial y para el puente del iframe: en
-    // ambos modos terminar avanza de parte y pausar guarda la posición.
     const handleStateChange = useCallback((state: number) => {
       if (state === ENDED) {
         callbacks.current.onEnded?.()
@@ -100,8 +95,8 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>
           if (Number.isFinite(seconds) && seconds > 0) {
             callbacks.current.onProgress?.(Math.floor(seconds))
           }
-        } catch {
-          // El reproductor pudo haberse eliminado al cambiar de parte.
+        } catch (error) {
+          console.warn('[cdramalist]', error)
         }
       }
     }, [])
@@ -120,7 +115,6 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>
             videoId: initialVideo,
             playerVars: {
               // Sin autoplay: el vídeo (y su publicidad) espera a que el usuario
-              // pulse reproducir. `start` solo sitúa la cabeza de lectura.
               autoplay: 0,
               start: initialStart,
               playsinline: 1,
@@ -160,12 +154,10 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>
         currentVideoRef.current = null
         try {
           player?.destroy()
-        } catch {
-          // El reproductor puede haberse eliminado ya.
+        } catch (error) {
+          console.warn('[cdramalist]', error)
         }
       }
-      // El reproductor se crea una sola vez al montar; los cambios de vídeo se
-      // gestionan en efectos aparte. `handleStateChange` es estable.
     }, [handleStateChange])
 
     useEffect(() => {
@@ -174,10 +166,9 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>
 
       currentVideoRef.current = videoId
       try {
-        // Carga el vídeo en pausa y en el punto guardado; nunca inicia la
-        // reproducción ni la publicidad.
         playerRef.current?.cueVideoById?.({ videoId, startSeconds: startRef.current })
-      } catch {
+      } catch (error) {
+        console.warn('[cdramalist]', error)
         setMode('fallback')
       }
     }, [videoId, mode])
@@ -193,8 +184,8 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>
           if (Number.isFinite(seconds) && seconds > 0) {
             callbacks.current.onProgress?.(Math.floor(seconds))
           }
-        } catch {
-          // Un fallo puntual del reproductor no debe interrumpir la reproducción.
+        } catch (error) {
+          console.warn('[cdramalist]', error)
         }
       }, PLAYBACK_SAVE_INTERVAL_MS)
 
@@ -206,13 +197,11 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>
       const iframe = iframeRef.current
       if (!iframe) return
 
-      // Cada vídeo monta su propio iframe: retira el puente anterior y, si la
-      // API llegó a crear un reproductor, lo descarta para no tener dos activos.
       bridgeRef.current?.destroy()
       try {
         apiPlayerRef.current?.destroy()
-      } catch {
-        // Ya se había eliminado al cambiar de parte.
+      } catch (error) {
+        console.warn('[cdramalist]', error)
       }
       apiPlayerRef.current = null
 

@@ -23,10 +23,6 @@ export function normalizePlaybackPosition(value: unknown): PlaybackPosition | un
   }
 }
 
-/**
- * Se queda con la posición guardada más reciente. Si dos copias la guardaron en
- * el mismo instante gana la que más avanzó, para no retroceder al sincronizar.
- */
 export function pickPlaybackPosition(
   current: PlaybackPosition | undefined,
   incoming: PlaybackPosition | undefined
@@ -76,11 +72,6 @@ export function clearPlaybackPositions(series: Series, videoIds?: Iterable<strin
   return changed ? { ...series, parts } : series
 }
 
-/**
- * Siguiente parte a reproducir. Si alguna parte sin ver tiene una posición
- * guardada, se vuelve a ella (la más reciente) en lugar de empezar por la
- * primera pendiente.
- */
 export function nextPartIndex(series: Series): number {
   const watchedIds = new Set(series.watched)
   let resumeIndex = -1

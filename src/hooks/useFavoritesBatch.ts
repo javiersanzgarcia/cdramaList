@@ -19,8 +19,6 @@ export function useFavoritesBatch({
   setReviewCandidates,
   openReviewSeries
 }: UseFavoritesBatchOptions) {
-  // Bloqueo síncrono para que dos pulsaciones rápidas no lancen dos lotes
-  // antes de que React aplique el estado de `refreshing`.
   const favoritesRefreshRef = useRef(false)
 
   async function refreshFavorites() {
@@ -36,9 +34,6 @@ export function useFavoritesBatch({
     }
 
     favoritesRefreshRef.current = true
-    // Igual que al actualizar una serie, se bloquea toda la interfaz mientras
-    // dura el lote: así no se pueden hacer cambios que luego se perderían al
-    // guardar el resultado ni borrar series que el snapshot resucitaría.
     setBusyOperation('favorites')
     setRefreshing(true)
 

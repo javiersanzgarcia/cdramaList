@@ -109,8 +109,6 @@ export async function fetchPlaylist(
   for (let index = 0; index < items.length; index += 1) {
     const item = items[index]
     const videoId = item.contentDetails?.videoId ?? item.snippet.resourceId?.videoId
-    // `playlistItems` no trae títulos localizados: se aprovecha la consulta a
-    // `videos.list` que ya se hace para las duraciones.
     const meta = videoId ? durations.get(videoId) : undefined
     const title = meta?.title ?? item.snippet.title
     const originalTitle = meta?.originalTitle
@@ -122,11 +120,7 @@ export async function fetchPlaylist(
     )
       continue
 
-    // El título localizado puede haber perdido el número de capítulo: se mira
-    // primero el original y se conserva el título traducido para la interfaz.
     const info = detectPartFromTitles(originalTitle, title)
-    // Una lista puede mezclar vídeos de varios canales: se guarda el de cada
-    // parte para poder abrirlos desde la ficha de la serie.
     const channelId =
       meta?.channelId ?? item.snippet.videoOwnerChannelId ?? item.snippet.channelId
     const channelTitle =

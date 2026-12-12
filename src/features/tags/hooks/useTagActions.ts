@@ -15,10 +15,6 @@ interface UseTagActionsOptions {
   setSeries: Dispatch<SetStateAction<Series[]>>
 }
 
-/**
- * Acciones sobre las etiquetas globales. Las series guardan solo el id, así que
- * renombrar una etiqueta no necesita reescribir ninguna serie.
- */
 export function useTagActions({ tags, setTags, setSeries }: UseTagActionsOptions) {
   function findByName(name: string, exceptId?: string): Tag | undefined {
     const key = name.toLocaleLowerCase()

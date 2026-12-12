@@ -54,8 +54,6 @@ export {
   watchedCount
 } from '@/features/series/services/seriesProgress'
 
-// Progreso, estado y ordenación: ver ./seriesProgress.ts
-
 export function findExistingSeries(series: Series[], draft: SeriesDraft): Series | undefined {
   if (draft.existingSeriesId) {
     return series.find((item) => item.id === draft.existingSeriesId)
@@ -170,14 +168,6 @@ export function mergeParts(existing: Part[], incoming: Part[]): Part[] {
   return sortParts([...byId.values()])
 }
 
-/**
- * Lápida de parte. Quita de la lista los vídeos quitados a mano (por ejemplo,
- * al eliminar una parte de la serie). Sin este filtro, cualquier merge —el de la
- * sincronización con Drive o el de una búsqueda de capítulos— volvería a añadir
- * la parte desde la copia que todavía la tiene, igual que una serie borrada sin
- * `deletedAt` reaparecería. Una parte reañadida después del borrado (con un
- * `addedAt` más reciente) se conserva: la re-adición levanta su propia lápida.
- */
 export function filterRemovedParts(
   parts: Part[],
   removed: Record<string, number> | undefined
@@ -191,11 +181,6 @@ export function filterRemovedParts(
   return kept.length === parts.length ? parts : kept
 }
 
-/**
- * Une las lápidas de partes de dos copias quedándose con el borrado más
- * reciente de cada vídeo: si una copia borró y otra volvió a añadir después, la
- * re-adición (más nueva) gana al filtrar las partes.
- */
 function combineRemovedParts(
   current: Record<string, number> | undefined,
   incoming: Record<string, number> | undefined
@@ -224,10 +209,6 @@ export function clearRemovedParts(
   return Object.keys(result).length > 0 ? result : undefined
 }
 
-/**
- * Deja solo las lápidas vigentes: una parte presente con un `addedAt` posterior
- * a su lápida se considera reañadida y descarta la suya.
- */
 function keepPendingRemovals(
   removed: Record<string, number> | undefined,
   parts: Part[]
@@ -305,10 +286,6 @@ export function applyPartDurations(series: Series, metas: Map<string, PartMetaPa
   return changed ? { ...series, parts, updatedAt: Date.now() } : series
 }
 
-/**
- * Agrupa los canales de los que proceden los capítulos de una serie. Se usa en
- * la ficha para poder abrir cada canal aunque la serie mezcle varios.
- */
 export function collectSeriesChannels(series: Series): SeriesChannel[] {
   const byKey = new Map<string, SeriesChannel>()
 
@@ -333,8 +310,6 @@ export function collectSeriesChannels(series: Series): SeriesChannel[] {
     })
   }
 
-  // Las series antiguas no guardaban el canal de cada parte: se mantiene el
-  // canal principal como respaldo para no dejar la ficha sin enlace.
   if (byKey.size === 0) {
     const channelUrl =
       series.channelUrl ?? (series.channelId ? channelUrlFor(series.channelId) : undefined)
@@ -360,8 +335,6 @@ export function mergeSeries(
   title: string,
   parts: Part[]
 ): Series {
-  // Las partes elegidas a mano se consideran una re-adición: levantan su lápida
-  // y dejan de estar descartadas, para que el merge de Drive no las borre.
   const selectedIds = new Set(parts.map((part) => part.videoId))
   const removedParts = clearRemovedParts(existing.removedParts, selectedIds)
   const discardedCandidates = (existing.discardedCandidates ?? []).filter(
@@ -394,8 +367,6 @@ export function mergeSeries(
         })
       : existing.originCountry,
     channelId: existing.channelId ?? draft.channelId,
-    // «YouTube» es el valor por defecto cuando no se conoce el canal; si ahora
-    // llega el canal real, se actualiza (igual que hace handleRefreshSeries).
     channelTitle,
     channelUrl: existing.channelUrl ?? draft.channelUrl,
     thumbnail: existing.thumbnail ?? draft.thumbnail ?? mergedParts[0]?.thumbnail,
@@ -413,11 +384,6 @@ export function mergeSeries(
   }
 }
 
-/**
- * Descarta un «completada» que ya no cubre todas las partes (por ejemplo, tras
- * añadir capítulos). Devuelve `undefined` para que el estado se recalcule solo a
- * partir del progreso, en lugar de anclarlo a un valor manual.
- */
 export function reconcileCompletedStatus(
   status: SeriesStatus | undefined,
   watched: string[],
@@ -465,8 +431,6 @@ export function normalizeSeries(value: Series): Series {
   const title = value.title.trim() || 'Serie sin título'
   const aliases = normalizeAliases(value.aliases)
   const favorite = Boolean(value.favorite)
-  // Una superfavorita que ya no es favorita se degrada: el flag solo tiene
-  // sentido dentro de favoritas.
   const superFavorite = favorite && value.superFavorite === true
   const channelTitle = value.channelTitle || YOUTUBE_CHANNEL_FALLBACK
   const parts = keepOnlyLastFinal(
@@ -515,8 +479,6 @@ export function normalizeSeries(value: Series): Series {
 
   const storedOriginCountry = normalizeOriginCountry(value.originCountry)
   const originCountryManual = value.originCountryManual === true
-  // «Desconocido» no es definitivo: las series guardadas antes de existir la
-  // detección (o sin metadatos suficientes) se vuelven a intentar al cargar.
   const originCountry = shouldRedetectOriginCountry(storedOriginCountry, originCountryManual)
     ? detectSeriesOriginCountry({ title, aliases, channelTitle, parts })
     : storedOriginCountry
@@ -566,7 +528,6 @@ export function selectFavoritesForRefresh(
   limit = FAVORITES_REFRESH_MAX_SERIES,
   cooldownMs = FAVORITES_REFRESH_COOLDOWN_MS
 ): { selected: Series[]; skipped: number; remaining: number } {
-  // Las superfavoritas se revisan siempre, aunque se acaben de buscar: su
   // cooldown no aplica. Las favoritas normales mantienen el límite por lote
   // para no agotar la cuota diaria de YouTube en una sola pulsación.
   const superFavorites = favorites
@@ -600,11 +561,6 @@ function sameStringSet(
   return true
 }
 
-/**
- * Combina un campo usando la última copia sincronizada como base. Si solo una
- * de las copias lo cambió, gana esa; si ambas lo cambiaron, gana la más
- * reciente. Sin base (primera sincronización o importación) se usa LWW.
- */
 function mergeField<T>(
   base: Series | undefined,
   current: Series,
@@ -624,11 +580,6 @@ function mergeField<T>(
   return pick(newer)
 }
 
-/**
- * Combina el estado manual. Sin base, una copia sin estado no debe borrar el
- * estado definido por la otra (por ejemplo, al recibir por primera vez una
- * serie marcada manualmente en otro dispositivo).
- */
 function mergeStatus(
   base: Series | undefined,
   current: Series,
@@ -646,11 +597,6 @@ function mergeStatus(
   return newer.status
 }
 
-/**
- * Combina las etiquetas asignadas a una serie. Sin base se usa la unión: una
- * primera sincronización no debe perder las etiquetas de ninguno de los dos
- * dispositivos.
- */
 function mergeTagIds(
   base: Series | undefined,
   current: Series,
@@ -666,14 +612,6 @@ function mergeTagIds(
   )
 }
 
-/**
- * Combina las partes quedándose con los campos de la copia preferida (la de
- * `updatedAt` más reciente) y conservando las partes que solo existan en la
- * otra. `mergeParts` hace que la segunda lista pise a la primera, así que se
- * pasa como preferida la copia más nueva; de lo contrario, una descarga de
- * Drive podría revertir un cambio local reciente en el título, la descripción
- * o el orden de una parte.
- */
 function mergePartsForSync(
   current: Part[],
   incoming: Part[],
@@ -683,9 +621,6 @@ function mergePartsForSync(
   const fallback = preferIncoming ? current : incoming
   const merged = mergeParts(fallback, preferred)
 
-  // `addedAt` se conserva con el valor más reciente de las dos copias: una
-  // parte reañadida después de borrarse debe mantener la marca que levanta su
-  // lápida, venga de la copia que venga.
   const addedById = new Map<string, number>()
   for (const part of [...current, ...incoming]) {
     const previous = addedById.get(part.videoId)
@@ -704,28 +639,18 @@ function mergePartsForSync(
 }
 
 export function combineSeries(current: Series, incoming: Series, base?: Series): Series {
-  // En caso de empate gana la copia local: así un cambio hecho en este
-  // dispositivo (por ejemplo el estado) no lo borra la copia de Drive, que
-  // puede tener el mismo `updatedAt` sin reflejar ese cambio.
   const newer = incoming.updatedAt > current.updatedAt ? incoming : current
   const older = newer === incoming ? current : incoming
   const lastOpenedAt = Math.max(current.lastOpenedAt ?? 0, incoming.lastOpenedAt ?? 0)
-  // La marca del lote de favoritas se conserva aunque la copia ganadora no la
-  // traiga (por ejemplo, un archivo de Drive creado antes de que existiera).
   const lastFavoritesRefreshAt = Math.max(
     current.lastFavoritesRefreshAt ?? 0,
     incoming.lastFavoritesRefreshAt ?? 0
   )
   const removedParts = combineRemovedParts(current.removedParts, incoming.removedParts)
   const parts = filterRemovedParts(
-    // Un vídeo quitado a mano no vuelve desde la copia que aún lo tiene: la
-    // lápida de la parte solo la levanta una re-adición posterior.
     mergePartsForSync(current.parts, incoming.parts, newer === incoming),
     removedParts
   )
-  // Con la base se evita que un cambio en un campo (por ejemplo, marcar una
-  // favorita) haga ganar toda la copia y pierda los capítulos vistos que el
-  // otro dispositivo había subido.
   const watched = [
     ...new Set(
       mergeField(base, current, incoming, newer, (item) => item.watched, sameStringSet)
@@ -748,9 +673,6 @@ export function combineSeries(current: Series, incoming: Series, base?: Series):
   const channelTitle = mergeField(base, current, incoming, newer, (item) => item.channelTitle)
   const channelUrl =
     mergeField(base, current, incoming, newer, (item) => item.channelUrl) ?? older.channelUrl
-  // Una elección manual gana a la detección automática. Si ambas copias la
-  // marcan, gana la más reciente, y el flag se conserva al restaurar un
-  // snapshot de Drive creado antes de que existiera.
   const originSource =
     current.originCountryManual === true && incoming.originCountryManual !== true
       ? current
@@ -784,16 +706,12 @@ export function combineSeries(current: Series, incoming: Series, base?: Series):
       incoming.keywordConfidence
     ),
     semanticFingerprint: newer.semanticFingerprint ?? older.semanticFingerprint,
-    // Los campos opcionales no deben perderse si la copia más nueva no los
-    // trae (por ejemplo, un archivo de Drive creado antes de que existieran).
     channelId,
     channelUrl,
     channelTitle,
     thumbnail,
     parts,
     watched,
-    // Se descarta un «completada» que ya no cubra todas las partes, para no
-    // propagar una copia antigua con estado «completada» y progreso parcial.
     status: reconcileCompletedStatus(mergedStatus, watched, parts),
     discardedCandidates: [
       ...new Set([
@@ -801,14 +719,10 @@ export function combineSeries(current: Series, incoming: Series, base?: Series):
         ...(incoming.discardedCandidates ?? [])
       ])
     ],
-    // Las lápidas de partes que ya levantó una re-adición posterior no se
-    // propagan: así una parte vuelta a añadir no se borra en el siguiente sync.
     removedParts: keepPendingRemovals(removedParts, parts),
     updatedAt: Math.max(current.updatedAt, incoming.updatedAt),
     lastOpenedAt: lastOpenedAt > 0 ? lastOpenedAt : undefined,
     lastFavoritesRefreshAt: lastFavoritesRefreshAt > 0 ? lastFavoritesRefreshAt : undefined,
-    // El borrado es pegajoso: si una de las dos copias tiene lápida, la serie
-    // queda borrada en ambas (no existe función para «desborrar»).
     deletedAt: earliest(current.deletedAt, incoming.deletedAt)
   }
 }
@@ -822,11 +736,6 @@ function earliest(
   return Math.min(current, incoming)
 }
 
-/**
- * Elimina definitivamente las lápidas con más de `maxAgeMs`. Pasado ese plazo
- * se asume que el borrado ya se ha propagado a los demás dispositivos, así que
- * la serie (y sus duplicados huérfanos al volver a añadirla) se puede purgar.
- */
 export function pruneDeletedSeries(
   series: Series[],
   maxAgeMs: number = DELETED_SERIES_TTL,
@@ -838,7 +747,6 @@ export function pruneDeletedSeries(
   return kept.length === series.length ? series : kept
 }
 
-/** Solo actúa ante señal explícita: todos los vídeos caídos = lápida de serie; caída parcial = marca la parte. */
 export async function cleanupUnavailableVideos(
   series: Series[]
 ): Promise<{ series: Series[]; removedIds: string[]; markedParts: number }> {
@@ -909,6 +817,5 @@ export function mergeSeriesCollections(
   }
 
   // Se descartan las lápidas antiguas para que no crezcan sin límite en
-  // localStorage ni en el archivo de Drive.
   return pruneDeletedSeries([...byId.values()].sort((a, b) => b.updatedAt - a.updatedAt))
 }

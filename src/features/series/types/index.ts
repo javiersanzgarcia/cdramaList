@@ -13,10 +13,6 @@ export type SeriesSort = 'recent' | 'created' | 'title' | 'progress' | 'favorite
 export type SeriesOriginCountry =
   'CN' | 'KR' | 'JP' | 'TH' | 'TR' | 'PH' | 'TW' | 'other' | 'unknown'
 
-/**
- * Última posición reproducida de una parte. La marca de tiempo permite quedarse
- * con el avance más reciente cuando dos dispositivos sincronizan la misma parte.
- */
 export interface PlaybackPosition {
   seconds: number
   updatedAt: number
@@ -92,38 +88,13 @@ export interface Series {
    */
   superFavorite?: boolean
   tagIds?: string[]
-  /**
-   * Estado elegido manualmente. Manda sobre el automático mientras no
-   * contradiga al progreso: una serie con todas las partes vistas se muestra
-   * siempre como «completed». Si no existe, el estado se deduce del progreso
-   * (o «planned» si la serie no tiene actividad).
-   */
   status?: SeriesStatus
-  /**
-   * Vídeos descartados a mano: no se vuelven a sugerir en las búsquedas.
-   */
   discardedCandidates?: string[]
-  /**
-   * Lápidas de partes: id del vídeo quitado a mano y momento del borrado. Hace
-   * falta el instante (y no solo el id) para distinguir una parte borrada de
-   * otra reañadida después: si `addedAt` de la parte es posterior, la lápida ya
-   * no aplica. Al reañadir una parte se borra su entrada.
-   */
   removedParts?: Record<string, number>
   createdAt: number
   updatedAt: number
   lastOpenedAt?: number
-  /**
-   * Última vez que se buscó esta serie desde «Actualizar todas las favoritas».
-   * La actualización individual la ignora: sirve solo para no repetir favoritas
-   * ya revisadas en el lote masivo.
-   */
   lastFavoritesRefreshAt?: number
-  /**
-   * Marca de borrado. La serie se oculta en la app pero se conserva para
-   * propagar el borrado al sincronizar: sin esta lápida, otro dispositivo
-   * volvería a subirla a Google Drive.
-   */
   deletedAt?: number
 }
 

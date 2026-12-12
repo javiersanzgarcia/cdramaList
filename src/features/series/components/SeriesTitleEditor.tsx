@@ -21,8 +21,6 @@ export const SeriesTitleEditor: React.FC<SeriesTitleEditorProps> = ({
   const [previousTitle, setPreviousTitle] = useState(series.title)
   const [message, setMessage] = useState<string | null>(null)
 
-  // Si el título cambia desde fuera (por ejemplo, al sincronizar con Drive),
-  // actualiza el campo sin pisar lo que el usuario está escribiendo.
   if (series.title !== previousTitle) {
     setPreviousTitle(series.title)
     if (normalizeTitle(titleDraft) !== series.title) {

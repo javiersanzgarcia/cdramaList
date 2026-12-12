@@ -13,9 +13,6 @@ export const PlayerDescription: React.FC<PlayerDescriptionProps> = ({
   const [expanded, setExpanded] = useState(false)
   const [canExpand, setCanExpand] = useState(false)
 
-  // Se mide al montar el párrafo (y al cambiar la parte, porque el componente
-  // se vuelve a montar con una clave distinta) para saber si hace falta
-  // ofrecer «Ver más».
   const measure = useCallback(
     (node: HTMLParagraphElement | null) => {
       if (!node || loading || expanded) return

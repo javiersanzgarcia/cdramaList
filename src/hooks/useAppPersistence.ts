@@ -33,10 +33,6 @@ interface UseAppPersistenceOptions {
   setAddTargetId: Dispatch<SetStateAction<string | null>>
 }
 
-/**
- * Acciones de persistencia local de la app: reinicio, exportación e importación
- * de datos (incluidas lápidas para que los borrados se propaguen).
- */
 export function useAppPersistence({
   allSeries,
   allTags,
@@ -88,8 +84,6 @@ export function useAppPersistence({
   ])
 
   const exportData = useCallback(() => {
-    // Se exporta también lo borrado (con lápida) para que al importar en otro
-    // dispositivo no reaparezca. Las etiquetas viajan con las series.
     const payload = buildSnapshot(allSeries, allTags)
 
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
@@ -141,7 +135,8 @@ export function useAppPersistence({
         window.alert(
           `Se ${importedCount === 1 ? 'ha importado 1 serie' : `han importado ${importedCount} series`}.`
         )
-      } catch {
+      } catch (error) {
+        console.warn('[cdramalist]', error)
         window.alert(
           'No se pudo importar el archivo. Asegúrate de que es una copia exportada por CdramaList.'
         )

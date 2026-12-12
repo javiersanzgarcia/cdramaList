@@ -6,7 +6,6 @@ export const DRIVE_SNAPSHOT_VERSION = 3
 export const DRIVE_FILE_PAGE_SIZE = 100
 
 export const GOOGLE_SCRIPT_SRC = 'https://accounts.google.com/gsi/client'
-/** `drive.appdata` da acceso únicamente a la carpeta privada de la app en Drive. */
 export const GOOGLE_DRIVE_SCOPES =
   'openid email profile https://www.googleapis.com/auth/drive.appdata'
 /** Espera máxima a que cargue el script de Google Identity. */

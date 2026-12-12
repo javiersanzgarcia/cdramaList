@@ -1,11 +1,5 @@
 import { DAY_MS } from '@/utils/constants'
 
-/**
- * Ajustes afinables de la búsqueda de capítulos, los sinónimos y el análisis
- * semántico. Se centralizan aquí para no tener que bucear en la lógica.
- */
-
-// --- API de YouTube ---
 export const YOUTUBE_API_BASE = 'https://www.googleapis.com/youtube/v3'
 export const YOUTUBE_WEB_BASE = 'https://www.youtube.com'
 export const YOUTUBE_CHANNEL_BASE = `${YOUTUBE_WEB_BASE}/channel`
@@ -36,7 +30,6 @@ export const YOUTUBE_REQUEST_TIMEOUT_MS = 20_000
 /** Petición a través de un proxy CORS (más frágil, caduca antes). */
 export const YOUTUBE_PROXY_TIMEOUT_MS = 8_000
 
-// --- Búsqueda de capítulos (discoverSeriesUpdates) ---
 export const MAX_CANDIDATES = 12
 export const MAX_SEMANTIC_CANDIDATES = 12
 /**
@@ -45,11 +38,6 @@ export const MAX_SEMANTIC_CANDIDATES = 12
  * y una re-subida puede quedar decenas de posiciones por debajo de la última.
  */
 export const MAX_RECENT_CHANNEL_CANDIDATES = 30
-/**
- * Candidatos enviados al Worker para calcular huellas. Cada entrada consume
- * neurons, así que se limita a los más prometedores (la serie + 20 candidatos
- * caben en tres lotes de 10 entradas).
- */
 export const MAX_FINGERPRINT_CANDIDATES = 20
 /**
  * Consultas globales independientes por actualización: título, alias, título
@@ -77,21 +65,17 @@ export const SERIES_UPDATE_SEMANTIC_SCORE_WEIGHT = 35
 /** Longitud máxima del detalle de error que se muestra en un aviso. */
 export const SERIES_UPDATE_MAX_ERROR_LENGTH = 240
 
-// --- Ranking de términos de búsqueda ---
 export const MAX_SEARCH_TERMS = 14
 export const MAX_SEARCH_QUERY_LENGTH = 500
 
-// --- Puntuación de candidatos ---
 export const CANDIDATE_SCORE_OVERLAP_WEIGHT = 55
 export const CANDIDATE_SCORE_SHARED_WEIGHT = 20
 export const CANDIDATE_SCORE_PART_NUMBER = 12
 export const CANDIDATE_SCORE_FINAL = 5
 export const CANDIDATE_SCORE_SAME_CHANNEL = 8
 
-// --- Listas de reproducción ---
 export const MAX_PLAYLIST_ITEMS = 200
 
-// --- Sinónimos ---
 export const RAE_API_BASE = 'https://rae-api.com/api/words'
 export const SYNONYM_CACHE_TTL = 60 * DAY_MS
 export const SYNONYM_NOT_FOUND_TTL = 7 * DAY_MS
@@ -104,7 +88,6 @@ export const SYNONYM_MAX_PER_SENSE = 3
 export const SYNONYM_MAX_QUERY_VARIANTS = 2
 export const SYNONYM_MAX_QUERY_LENGTH = 300
 
-// --- Análisis semántico (Worker de IA) ---
 export const SEMANTIC_REQUEST_TIMEOUT_MS = 60_000
 /** Texto máximo por entrada: menos neurons por petición sin perder las pistas clave. */
 export const SEMANTIC_MAX_TEXT_LENGTH = 900

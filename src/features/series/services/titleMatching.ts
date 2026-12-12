@@ -28,10 +28,6 @@ export function buildSearchQuery(title: string): string {
     .slice(0, MAX_TITLE_QUERY_LENGTH)
 }
 
-/**
- * Consulta global que conserva el título completo si al quitar palabras vacías
- * solo queda un término.
- */
 export function buildGlobalSearchQuery(title: string): string {
   const meaningful = buildSearchQuery(title)
   if (meaningful.split(/\s+/).filter(Boolean).length >= 2) return meaningful

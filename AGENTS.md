@@ -22,5 +22,10 @@ Al subir la versión, actualiza `package.json` (y `package-lock.json`) y añade 
 
 ## Comentarios
 
-- Evita comentarios innecesarios o narrativos; el código y los nombres deben explicar la intención.
-- Conserva solo comentarios concretos que aporten información no obvia: límites, cuotas, tiempos/frecuencias, condiciones de seguridad o reglas de negocio difíciles de ver en el código.
+- No añadas comentarios salvo que sean imprescindibles.
+- Solo se permiten comentarios para límites, cuotas, tiempos/frecuencias, workarounds o restricciones de seguridad que no se puedan expresar con claridad en el código.
+- No uses comentarios narrativos, JSDoc descriptivo ni comentarios que repitan lo que ya dice el código.
+
+## Errores
+
+- No dejes `catch` vacíos: si el error no se muestra al usuario, regístralo con `console.warn`.

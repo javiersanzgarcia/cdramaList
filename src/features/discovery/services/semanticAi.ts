@@ -119,15 +119,6 @@ async function requestFingerprints(
   }
 }
 
-/**
- * Pide al Worker de Cloudflare los fingerprints semánticos de una lista de
- * textos. El Worker enlaza Workers AI, así que la PWA nunca incluye una clave
- * de proveedor: solo conoce la URL pública del endpoint.
- *
- * Si hay más entradas de las que admite una petición, se envían en varios
- * lotes. Un lote que falle no invalida los fingerprints ya obtenidos: la
- * búsqueda léxica y los candidatos del resto de lotes siguen funcionando.
- */
 export async function analyzeSemanticEntries(
   endpoint: string,
   entries: FingerprintInput[]
@@ -222,7 +213,6 @@ async function requestFingerprintChunk(
 
     const fingerprint = normalizeSemanticFingerprint(record.fingerprint)
     const originCountry = normalizeOriginCountry(record.originCountry)
-    // En modo `originOnly` el Worker no devuelve etiquetas: basta el país.
     const valid = originOnlyIds.has(record.id)
       ? originCountry !== undefined
       : Boolean(fingerprint)

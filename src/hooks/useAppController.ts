@@ -20,8 +20,6 @@ const ENV_SEMANTIC_API_URL = (import.meta.env.VITE_SEMANTIC_API_URL ?? '').trim(
 export function useAppController() {
   const allSeries = useAppStore((state) => state.series)
   const setSeries = useAppStore((state) => state.setSeries)
-  // Las series borradas se conservan marcadas con una lápida para que el
-  // borrado se propague al sincronizar, pero no se muestran ni cuentan.
   const series = useMemo(() => allSeries.filter((item) => !item.deletedAt), [allSeries])
   const apiKeyOverride = useAppStore((state) => state.apiKeyOverride)
   const setApiKeyOverride = useAppStore((state) => state.setApiKeyOverride)
@@ -31,8 +29,6 @@ export function useAppController() {
   const apiKey = ENV_YOUTUBE_API_KEY || apiKeyOverride
   const googleUser = useAppStore((state) => state.googleUser)
   const setGoogleUser = useAppStore((state) => state.setGoogleUser)
-  // La sincronización trabaja con la lista completa para no perder las lápidas
-  // de las series borradas.
   const drive = useDriveSync({
     clientId: ENV_CLIENT_ID,
     series: allSeries,
@@ -83,8 +79,6 @@ export function useAppController() {
     handleAddCandidate,
     discardCandidate
   } = useSeriesActions({
-    // Las acciones ven la lista completa (incluidas las lápidas) para no
-    // reintroducir series borradas al construir la lista que se sincroniza.
     series: allSeries,
     setSeries,
     tags,
@@ -137,20 +131,16 @@ export function useAppController() {
     window.scrollTo({ top: 0 })
   }, [tab])
 
-  // Limpia claves antiguas: el token de GitHub y el Client ID editable, que
-  // ahora se configura solo con VITE_GOOGLE_CLIENT_ID.
   useEffect(() => {
     try {
       for (const key of LEGACY_CLEANUP_KEYS) window.localStorage.removeItem(key)
-    } catch {
-      // Sin acceso a localStorage: no hay nada que limpiar.
+    } catch (error) {
+      console.warn('[cdramalist]', error)
     }
   }, [])
 
   const filtered = useMemo(() => filterSeries(series, query, filter), [series, query, filter])
 
-  // Si se borra la etiqueta activa, el filtro vuelve a «Todas» sin guardar un
-  // estado transitorio: se deriva en cada render.
   const activeTagFilter =
     tagFilter !== 'all' && tags.some((tag) => tag.id === tagFilter) ? tagFilter : 'all'
 
@@ -188,8 +178,6 @@ export function useAppController() {
     setAddTargetId(null)
   }
 
-  // Cerrar la ficha no descarta la cola de revisión: se conserva para poder
-  // reabrirla con el botón flotante «Revisar novedades» sin recalcular todo.
   function closeSeries() {
     setSelectedSeriesId(null)
   }

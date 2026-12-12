@@ -78,7 +78,8 @@ function readLegacyValue(key: string): unknown {
   try {
     const raw = window.localStorage.getItem(key)
     return raw ? (JSON.parse(raw) as unknown) : undefined
-  } catch {
+  } catch (error) {
+    console.warn('[cdramalist]', error)
     return undefined
   }
 }
@@ -87,7 +88,8 @@ function migrateLegacyStorage(): PersistedAppState | undefined {
   const hasLegacyData = LEGACY_STORAGE_KEYS.some((key) => {
     try {
       return window.localStorage.getItem(key) !== null
-    } catch {
+    } catch (error) {
+      console.warn('[cdramalist]', error)
       return false
     }
   })
@@ -120,22 +122,23 @@ const storage: StateStorage = {
       window.localStorage.setItem(name, migrated)
       for (const key of LEGACY_STORAGE_KEYS) window.localStorage.removeItem(key)
       return migrated
-    } catch {
+    } catch (error) {
+      console.warn('[cdramalist]', error)
       return null
     }
   },
   setItem(name, value) {
     try {
       window.localStorage.setItem(name, value)
-    } catch {
-      // Si el almacenamiento no está disponible, Zustand mantiene el estado en memoria.
+    } catch (error) {
+      console.warn('[cdramalist]', error)
     }
   },
   removeItem(name) {
     try {
       window.localStorage.removeItem(name)
-    } catch {
-      // No hay nada que borrar si localStorage está bloqueado.
+    } catch (error) {
+      console.warn('[cdramalist]', error)
     }
   }
 }

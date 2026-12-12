@@ -9,7 +9,6 @@ import * as Icon from '@/components/Icons'
 
 interface TagManagerSheetProps {
   tags: Tag[]
-  /** Número de series visibles que usan cada etiqueta. */
   counts: Record<string, number>
   onClose: () => void
   onCreate: (name: string) => string | null

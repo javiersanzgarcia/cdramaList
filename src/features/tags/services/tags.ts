@@ -23,7 +23,6 @@ function normalizeForMatch(value: string): string {
     .trim()
 }
 
-/** Solo al crear series. */
 export function autoTagIdsForTitle(title: string, tags: Tag[]): string[] {
   const haystack = normalizeForMatch(title)
   if (!haystack) return []
@@ -79,10 +78,6 @@ export function resolveSeriesTags(series: Series, tags: Tag[]): Tag[] {
     .sort((left, right) => left.name.localeCompare(right.name))
 }
 
-/**
- * Quita de las series las referencias a etiquetas que ya no existen o están
- * borradas. No cambia `updatedAt`: es una limpieza derivada, no una edición.
- */
 export function pruneSeriesTags(series: Series[], tags: Tag[]): Series[] {
   const valid = new Set(tags.filter((tag) => !tag.deletedAt).map((tag) => tag.id))
   let changed = false
@@ -115,11 +110,6 @@ function mergeName(base: Tag | undefined, current: Tag, incoming: Tag, newer: Ta
   return newer.name
 }
 
-/**
- * Combina las etiquetas de dos dispositivos. El nombre se resuelve con la
- * última copia sincronizada como base (LWW si ambos lo cambiaron) y el borrado
- * es pegajoso: si una copia tiene lápida, la etiqueta queda borrada en ambas.
- */
 export function mergeTagCollections(local: Tag[], remote: Tag[], base?: Tag[]): Tag[] {
   const byId = new Map(local.map((tag) => [tag.id, tag]))
   const baseById = new Map((base ?? []).map((tag) => [tag.id, tag]))

@@ -28,8 +28,6 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
   const pendingPart = pendingIndex >= 0 ? series.parts[pendingIndex] : undefined
   const unavailableCount = series.parts.filter((part) => part.unavailable).length
 
-  // Quitar una parte es irreversible: la primera pulsación arma el botón y la
-  // segunda la elimina de la serie.
   function handleRemove(videoId: string) {
     if (pendingVideoId !== videoId) {
       setPendingVideoId(videoId)

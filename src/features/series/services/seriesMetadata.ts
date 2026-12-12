@@ -85,20 +85,12 @@ export function normalizeAliases(value: unknown): string[] {
   return result
 }
 
-/**
- * IDs de vídeos descartados a mano en las sugerencias de capítulos. Se guardan
- * para no volver a proponerlos en futuras actualizaciones de la serie.
- */
 export function normalizeDiscardedCandidates(value: unknown): string[] {
   if (!Array.isArray(value)) return []
 
   return [...new Set(value.filter((id): id is string => typeof id === 'string'))]
 }
 
-/**
- * Lápidas de partes: id del vídeo y momento en que se quitó de la serie. Se
- * descartan las entradas sin marca de tiempo válida.
- */
 export function normalizeRemovedParts(value: unknown): Record<string, number> | undefined {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined
 
@@ -109,11 +101,6 @@ export function normalizeRemovedParts(value: unknown): Record<string, number> | 
   return entries.length > 0 ? Object.fromEntries(entries) : undefined
 }
 
-/**
- * Títulos base de los vídeos de YouTube, sin marcadores de parte ni emojis.
- * Sirven como alias para que una re-subida publicada con otro título siga
- * apareciendo en las búsquedas de la serie.
- */
 export function youtubeTitleAliases(parts: Part[]): string[] {
   const result: string[] = []
   const seen = new Set<string>()
@@ -135,10 +122,6 @@ export function youtubeTitleAliases(parts: Part[]): string[] {
   return result
 }
 
-/**
- * Combina los alias actuales con los títulos reales de YouTube de los vídeos,
- * descartando los que coinciden con el título principal de la serie.
- */
 export function mergeAliasesWithParts(
   current: string[] | undefined,
   parts: Part[],
@@ -148,8 +131,6 @@ export function mergeAliasesWithParts(
   const aliases = (current ?? []).filter((alias) => alias.trim().toLowerCase() !== titleKey)
 
   return normalizeAliases([
-    // Los títulos de YouTube van primero: la búsqueda global solo lanza unas
-    // pocas consultas, así que deben tener prioridad sobre alias antiguos.
     ...youtubeTitleAliases(parts).filter((alias) => alias.toLowerCase() !== titleKey),
     ...aliases
   ])

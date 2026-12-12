@@ -35,8 +35,8 @@ async function driveError(response: Response): Promise<DriveError> {
       error?: { message?: string }
     }
     if (body.error?.message) message = body.error.message
-  } catch {
-    // La respuesta no era JSON; usamos el mensaje genérico.
+  } catch (error) {
+    console.warn('[cdramalist]', error)
   }
 
   if (response.status === 401) {
@@ -75,7 +75,8 @@ async function driveFetch(url: string, token: string, init?: RequestInit): Promi
         ...(init?.headers ?? {})
       }
     })
-  } catch {
+  } catch (error) {
+    console.warn('[cdramalist]', error)
     throw new DriveError(
       'No se pudo conectar con Google Drive. Revisa tu conexión.',
       'network'
@@ -97,7 +98,6 @@ async function findDriveFile(token: string): Promise<DriveFile | null> {
   const response = await driveFetch(`${DRIVE_API_BASE}/files?${params.toString()}`, token)
   const data = (await response.json()) as { files?: DriveFile[] }
 
-  // Si quedan archivos duplicados, se usa el más reciente por `modifiedTime`.
   const files = (data.files ?? []).filter((file) => file.name === DRIVE_SNAPSHOT_FILE)
   files.sort((left, right) =>
     (right.modifiedTime ?? '').localeCompare(left.modifiedTime ?? '')
@@ -119,8 +119,6 @@ export function buildSnapshot(series: Series[], tags: Tag[] = []): SnapshotPaylo
 export function parseSnapshot(
   value: unknown
 ): { series: Series[]; tags: Tag[]; exportedAt?: string } | null {
-  // Se exige el identificador de la app para no aceptar cualquier JSON que
-  // contenga una lista «series» (archivos ajenos o corruptos).
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null
 
   const record = value as Record<string, unknown>
@@ -128,7 +126,6 @@ export function parseSnapshot(
 
   return {
     series: record.series.filter(isSeries).map(normalizeSeries),
-    // Los JSON anteriores a las etiquetas no las incluyen: se leen como vacías.
     tags: pruneDeletedTags(normalizeTags(record.tags)),
     exportedAt: typeof record.exportedAt === 'string' ? record.exportedAt : undefined
   }
@@ -151,7 +148,8 @@ export async function pullFromDrive(token: string): Promise<DriveSnapshot | null
 
   try {
     raw = await response.json()
-  } catch {
+  } catch (error) {
+    console.warn('[cdramalist]', error)
     throw new DriveError('El archivo de Google Drive no contiene JSON válido.', 'format')
   }
 
@@ -212,7 +210,6 @@ export async function pushToDrive(
       body: JSON.stringify(buildSnapshot(series, tags))
     })
   } catch (error) {
-    // El archivo pudo borrarse entre la lectura y la escritura: se recrea.
     if (error instanceof DriveError && error.code === 'notfound' && !retried) {
       return pushToDrive(token, series, tags, null, true)
     }
@@ -293,12 +290,6 @@ function canonicalTag(tag: Tag) {
   }
 }
 
-/**
- * Firma estable del contenido sincronizable: incluye todos los campos que se
- * guardan en Drive (alias, confianza de palabras, huella semántica, orden y
- * descripción de las partes, última apertura…). Así cualquier edición cambia la
- * firma y el archivo de Drive se actualiza, aunque no cambie `updatedAt`.
- */
 export function syncSignature(series: Series[], tags: Tag[] = []): string {
   return JSON.stringify({
     series: series.map(canonicalSeries).sort((left, right) => left.id.localeCompare(right.id)),
