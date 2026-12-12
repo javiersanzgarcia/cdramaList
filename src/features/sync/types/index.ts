@@ -9,6 +9,11 @@ export interface GoogleUser {
   picture?: string
 }
 
+export interface DriveCleanupResult {
+  removedSeries: number
+  unavailableParts: number
+}
+
 export interface DrivePersistenceState {
   enabled: boolean
   auto: boolean
@@ -16,6 +21,7 @@ export interface DrivePersistenceState {
   fileId?: string
   lastSyncedAt?: number
   lastCleanupAt?: number
+  lastCleanupResult?: DriveCleanupResult
 }
 
 export interface SyncMessage {
@@ -56,6 +62,8 @@ export interface DriveSync {
   status: DriveSyncStatus
   email: string | null
   lastSyncedAt: number | null
+  lastCleanupAt: number | null
+  lastCleanupResult: DriveCleanupResult | null
   message: SyncMessage | null
   connect: () => Promise<boolean>
   disconnect: () => void

@@ -181,7 +181,13 @@ export function useDriveSync({
             merged = result.series
             removedUnavailable = result.removedIds.length
             markedUnavailableParts = result.markedParts
-            saveState({ lastCleanupAt: Date.now() })
+            saveState({
+              lastCleanupAt: Date.now(),
+              lastCleanupResult: {
+                removedSeries: removedUnavailable,
+                unavailableParts: markedUnavailableParts
+              }
+            })
           } catch (error) {
             console.warn('[cdramalist]', error)
           }
@@ -530,6 +536,8 @@ export function useDriveSync({
     status,
     email: state.email ?? null,
     lastSyncedAt: state.lastSyncedAt ?? null,
+    lastCleanupAt: state.lastCleanupAt ?? null,
+    lastCleanupResult: state.lastCleanupResult ?? null,
     message,
     connect,
     disconnect,

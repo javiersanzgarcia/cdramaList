@@ -18,6 +18,15 @@ export const AccountSyncSection: React.FC<AccountSyncSectionProps> = ({
   const busy = drive.busy
   const accountEmail = user?.email ?? drive.email ?? ''
   const lastSync = formatDateTime(drive.lastSyncedAt ?? undefined)
+  const lastCleanup = formatDateTime(drive.lastCleanupAt ?? undefined)
+  const cleanupResult = drive.lastCleanupResult
+  const cleanupText = cleanupResult
+    ? `${cleanupResult.removedSeries} ${cleanupResult.removedSeries === 1 ? 'serie eliminada' : 'series eliminadas'}${
+        cleanupResult.unavailableParts > 0
+          ? `, ${cleanupResult.unavailableParts} ${cleanupResult.unavailableParts === 1 ? 'parte marcada como no disponible' : 'partes marcadas como no disponibles'}`
+          : ''
+      }`
+    : null
 
   const statusLabel = busy
     ? 'Sincronizando…'
@@ -88,6 +97,11 @@ export const AccountSyncSection: React.FC<AccountSyncSectionProps> = ({
               {lastSync
                 ? `Última sincronización: ${lastSync}`
                 : 'Todavía no se ha sincronizado.'}
+            </p>
+            <p className="mt-1 text-[11px] text-ink-faint">
+              {lastCleanup
+                ? `Última comprobación de vídeos: ${lastCleanup}${cleanupText ? ` (${cleanupText})` : ''}`
+                : 'Comprobación de vídeos: todavía no se ha realizado.'}
             </p>
           </div>
 
