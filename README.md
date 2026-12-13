@@ -6,6 +6,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Fire TV:** se puede usar con el navegador TV Bro; consulta [Instalar en Fire TV](#instalar-en-fire-tv-tv-bro).
 
+## Novedades de la 1.16.2
+
+- **Autoetiquetado de pendientes al sincronizar.** Durante la sincronización con Google Drive, las series pendientes sin etiquetas se autoetiquetan según su título.
+
 ## Novedades de la 1.16.1
 
 - **Autoetiquetado más robusto.** La coincidencia de etiquetas en el título usa límites de palabra para nombres alfanuméricos (evita falsos positivos como “AI” dentro de otra palabra) y una longitud mínima para nombres con símbolos.

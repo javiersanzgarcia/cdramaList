@@ -15,9 +15,14 @@ import {
 } from '@/features/sync/services/drive'
 import {
   cleanupUnavailableVideos,
-  mergeSeriesCollections
+  mergeSeriesCollections,
+  seriesStatus
 } from '@/features/series/services/series'
-import { mergeTagCollections, pruneSeriesTags } from '@/features/tags/services/tags'
+import {
+  autoTagIdsForTitle,
+  mergeTagCollections,
+  pruneSeriesTags
+} from '@/features/tags/services/tags'
 import {
   AUTO_SYNC_DEBOUNCE_MS,
   DRIVE_CLEANUP_INTERVAL_MS
@@ -170,6 +175,17 @@ export function useDriveSync({
           mergedTags
         )
 
+        let autoTaggedCount = 0
+        merged = merged.map((item) => {
+          if (item.deletedAt) return item
+          if ((item.tagIds ?? []).length > 0) return item
+          if (seriesStatus(item) !== 'planned') return item
+          const tagIds = autoTagIdsForTitle(item.title, mergedTags)
+          if (tagIds.length === 0) return item
+          autoTaggedCount += 1
+          return { ...item, tagIds, updatedAt: Date.now() }
+        })
+
         let removedUnavailable = 0
         let markedUnavailableParts = 0
         const lastCleanupAt = useAppStore.getState().drive.lastCleanupAt
@@ -221,6 +237,11 @@ export function useDriveSync({
 
         if (!silent) {
           const notes: string[] = []
+          if (autoTaggedCount > 0) {
+            notes.push(
+              `Se autoetiquetaron ${autoTaggedCount} ${autoTaggedCount === 1 ? 'serie pendiente' : 'series pendientes'}.`
+            )
+          }
           if (removedUnavailable > 0) {
             notes.push(
               `Se eliminaron ${removedUnavailable} ${removedUnavailable === 1 ? 'serie cuyos vídeos ya no están disponibles' : 'series cuyos vídeos ya no están disponibles'}.`
