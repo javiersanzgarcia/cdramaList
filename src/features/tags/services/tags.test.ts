@@ -38,4 +38,24 @@ describe('autoTagIdsForTitle', () => {
 
     expect(autoTagIdsForTitle('Mi Cdrama favorito', tags)).toEqual([])
   })
+
+  it('no coincide etiquetas cortas dentro de otra palabra', () => {
+    const tags = [makeTag({ id: 't1', name: 'AI' })]
+
+    expect(autoTagIdsForTitle('PAID LOVE', tags)).toEqual([])
+  })
+
+  it('coincide etiquetas alfanuméricas cortas solo como palabra completa', () => {
+    const tags = [makeTag({ id: 't1', name: 'AI' })]
+
+    expect(autoTagIdsForTitle('PAID LOVE', tags)).toEqual([])
+    expect(autoTagIdsForTitle('Drama AI 2026', tags)).toEqual(['t1'])
+  })
+
+  it('respeta límites de palabra para etiquetas alfanuméricas', () => {
+    const tags = [makeTag({ id: 't1', name: 'drama' })]
+
+    expect(autoTagIdsForTitle('Cdrama favorito', tags)).toEqual([])
+    expect(autoTagIdsForTitle('Mi drama favorito', tags)).toEqual(['t1'])
+  })
 })

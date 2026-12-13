@@ -1,6 +1,10 @@
 import type { Series } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
-import { DELETED_TAG_TTL, MAX_TAG_NAME_LENGTH } from '@/features/tags/services/constants'
+import {
+  AUTO_TAG_MIN_NAME_LENGTH,
+  DELETED_TAG_TTL,
+  MAX_TAG_NAME_LENGTH
+} from '@/features/tags/services/constants'
 
 export function normalizeTagName(value: unknown): string {
   if (typeof value !== 'string') return ''
@@ -23,6 +27,22 @@ function normalizeForMatch(value: string): string {
     .trim()
 }
 
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+function hasTagMatch(haystack: string, needle: string): boolean {
+  if (/^[\p{L}\p{N}]+$/u.test(needle)) {
+    return new RegExp(
+      `(?<![\\p{L}\\p{N}])${escapeRegExp(needle)}(?![\\p{L}\\p{N}])`,
+      'u'
+    ).test(haystack)
+  }
+
+  if (needle.length < AUTO_TAG_MIN_NAME_LENGTH) return false
+  return haystack.includes(needle)
+}
+
 export function autoTagIdsForTitle(title: string, tags: Tag[]): string[] {
   const haystack = normalizeForMatch(title)
   if (!haystack) return []
@@ -31,7 +51,7 @@ export function autoTagIdsForTitle(title: string, tags: Tag[]): string[] {
     if (tag.deletedAt) return []
     const needle = normalizeForMatch(tag.name)
     if (!needle) return []
-    return haystack.includes(needle) ? [tag.id] : []
+    return hasTagMatch(haystack, needle) ? [tag.id] : []
   })
 }
 

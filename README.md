@@ -6,6 +6,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Fire TV:** se puede usar con el navegador TV Bro; consulta [Instalar en Fire TV](#instalar-en-fire-tv-tv-bro).
 
+## Novedades de la 1.16.1
+
+- **Autoetiquetado más robusto.** La coincidencia de etiquetas en el título usa límites de palabra para nombres alfanuméricos (evita falsos positivos como “AI” dentro de otra palabra) y una longitud mínima para nombres con símbolos.
+
 ## Novedades de la 1.16.0
 
 - **Sugerencias en «Mi lista».** Basándose en las etiquetas de las series completadas, Mi lista sugiere qué series pendientes ver primero y muestra el motivo (etiquetas afines).
