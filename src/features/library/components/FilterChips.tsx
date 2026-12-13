@@ -7,7 +7,8 @@ const FILTERS: { value: Filter; label: string }[] = [
   { value: 'planned', label: 'Pendientes' },
   { value: 'watching', label: 'En curso' },
   { value: 'completed', label: 'Completadas' },
-  { value: 'favorites', label: 'Favoritas' }
+  { value: 'favorites', label: 'Favoritas' },
+  { value: 'untagged', label: 'Sin etiquetar' }
 ]
 
 const SUPER_FAVORITES_FILTER: { value: Filter; label: string } = {

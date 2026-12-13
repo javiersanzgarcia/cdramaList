@@ -59,7 +59,9 @@ export function filterSeries(series: Series[], query: string, filter: Filter): S
           ? item.favorite
           : filter === 'superfavorites'
             ? item.favorite && item.superFavorite === true
-            : seriesStatus(item) === filter
+            : filter === 'untagged'
+              ? (item.tagIds ?? []).length === 0
+              : seriesStatus(item) === filter
 
     return matchesQuery && matchesFilter
   })

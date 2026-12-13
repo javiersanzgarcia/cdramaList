@@ -6,6 +6,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Fire TV:** se puede usar con el navegador TV Bro; consulta [Instalar en Fire TV](#instalar-en-fire-tv-tv-bro).
 
+## Novedades de la 1.16.3
+
+- **Filtro “Sin etiquetar” en Mi lista.** Permite ver rápidamente las series que todavía no tienen ninguna etiqueta.
+
 ## Novedades de la 1.16.2
 
 - **Autoetiquetado de pendientes al sincronizar.** Durante la sincronización con Google Drive, las series pendientes sin etiquetas se autoetiquetan según su título.

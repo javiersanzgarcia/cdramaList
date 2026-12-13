@@ -6,7 +6,7 @@ import type { Tag } from '@/features/tags/types'
 
 export type SeriesStatus = 'watching' | 'planned' | 'completed'
 
-export type Filter = 'all' | SeriesStatus | 'favorites' | 'superfavorites'
+export type Filter = 'all' | SeriesStatus | 'favorites' | 'superfavorites' | 'untagged'
 
 export type SeriesSort = 'recent' | 'created' | 'title' | 'progress' | 'favorites'
 
