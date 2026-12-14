@@ -1,5 +1,5 @@
 import type React from 'react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { youtubeThumbnail } from '@/features/discovery/services/youtube'
 import { partLabel } from '@/features/series/services/parts'
 import type { Series } from '@/features/series/types'
@@ -23,11 +23,48 @@ export const SeriesCover: React.FC<SeriesCoverProps> = ({
   onSetThumbnail
 }) => {
   const [coverPickerOpen, setCoverPickerOpen] = useState(false)
+  const [coverOpen, setCoverOpen] = useState(false)
   const coverOptions = series.parts.map((part, index) => ({
     videoId: part.videoId,
     label: partLabel(part, index),
     thumbnail: part.thumbnail ?? youtubeThumbnail(part.videoId)
   }))
+
+  const closeCover = () => {
+    setCoverOpen(false)
+    try {
+      screen.orientation.unlock()
+    } catch (error) {
+      console.warn('[cdramalist]', error)
+    }
+  }
+
+  const openCover = () => {
+    setCoverOpen(true)
+    const orientation = screen.orientation as ScreenOrientation & {
+      lock?: (orientation: string) => Promise<void>
+    }
+    void orientation.lock?.('landscape').catch((error: unknown) => {
+      console.warn('[cdramalist]', error)
+    })
+  }
+
+  useEffect(() => {
+    if (!coverOpen) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.stopImmediatePropagation()
+        setCoverOpen(false)
+        try {
+          screen.orientation.unlock()
+        } catch (error) {
+          console.warn('[cdramalist]', error)
+        }
+      }
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [coverOpen])
 
   return (
     <>
@@ -93,17 +130,29 @@ export const SeriesCover: React.FC<SeriesCoverProps> = ({
         </p>
       )}
 
-      {coverOptions.length > 0 && (
-        <div className="mt-2 flex justify-end">
-          <button
-            type="button"
-            onClick={() => setCoverPickerOpen((open) => !open)}
-            aria-expanded={coverPickerOpen}
-            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas/60 px-3 py-1.5 text-[11px] font-semibold text-ink-muted transition hover:border-line-strong hover:text-ink-bright active:scale-95"
-          >
-            <Icon.Photo className="size-3.5" />
-            {coverPickerOpen ? 'Ocultar portadas' : 'Cambiar portada'}
-          </button>
+      {(coverOptions.length > 0 || series.thumbnail) && (
+        <div className="mt-2 flex justify-end gap-2">
+          {series.thumbnail && (
+            <button
+              type="button"
+              onClick={openCover}
+              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas/60 px-3 py-1.5 text-[11px] font-semibold text-ink-muted transition hover:border-line-strong hover:text-ink-bright active:scale-95"
+            >
+              <Icon.Expand className="size-3.5" />
+              Ver portada
+            </button>
+          )}
+          {coverOptions.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setCoverPickerOpen((open) => !open)}
+              aria-expanded={coverPickerOpen}
+              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas/60 px-3 py-1.5 text-[11px] font-semibold text-ink-muted transition hover:border-line-strong hover:text-ink-bright active:scale-95"
+            >
+              <Icon.Photo className="size-3.5" />
+              {coverPickerOpen ? 'Ocultar portadas' : 'Cambiar portada'}
+            </button>
+          )}
         </div>
       )}
 
@@ -154,6 +203,35 @@ export const SeriesCover: React.FC<SeriesCoverProps> = ({
               )
             })}
           </ul>
+        </div>
+      )}
+
+      {coverOpen && series.thumbnail && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-overlay/90 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Portada de ${series.title}`}
+        >
+          <button
+            type="button"
+            onClick={closeCover}
+            aria-label="Cerrar portada"
+            className="absolute inset-0"
+          />
+          <button
+            type="button"
+            onClick={closeCover}
+            aria-label="Cerrar"
+            className="absolute right-4 top-4 z-10 grid size-10 place-items-center rounded-full bg-surface/80 text-ink-bright backdrop-blur transition hover:bg-surface"
+          >
+            <Icon.X className="size-5" />
+          </button>
+          <img
+            src={series.thumbnail}
+            alt={`Portada de ${series.title}`}
+            className="cover-lightbox-media relative z-10 max-h-full max-w-full rounded-xl object-contain shadow-2xl"
+          />
         </div>
       )}
     </>

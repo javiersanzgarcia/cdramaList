@@ -6,6 +6,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Fire TV:** se puede usar con el navegador TV Bro; consulta [Instalar en Fire TV](#instalar-en-fire-tv-tv-bro).
 
+## Novedades de la 1.17.0
+
+- **Ver portada en grande.** En la ficha de una serie, junto a “Cambiar portada”, se puede abrir la portada en grande. En móvil se muestra en horizontal para verla con más claridad.
+
 ## Novedades de la 1.16.3
 
 - **Filtro “Sin etiquetar” en Mi lista.** Permite ver rápidamente las series que todavía no tienen ninguna etiqueta.
