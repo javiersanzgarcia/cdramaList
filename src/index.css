@@ -43,8 +43,10 @@
 @media (orientation: portrait) and (max-width: 768px) {
   img.cover-lightbox-media {
     transform: rotate(90deg);
-    max-width: calc(100dvh - 2rem);
-    max-height: calc(100dvw - 2rem);
+    max-width: 100dvh;
+    max-height: 100dvw;
+    width: auto;
+    height: auto;
   }
 }
 

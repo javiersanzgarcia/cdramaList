@@ -208,7 +208,7 @@ export const SeriesCover: React.FC<SeriesCoverProps> = ({
 
       {coverOpen && series.thumbnail && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-overlay/90 p-4"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-overlay/90 p-0 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-label={`Portada de ${series.title}`}
@@ -223,14 +223,14 @@ export const SeriesCover: React.FC<SeriesCoverProps> = ({
             type="button"
             onClick={closeCover}
             aria-label="Cerrar"
-            className="absolute right-4 top-4 z-10 grid size-10 place-items-center rounded-full bg-surface/80 text-ink-bright backdrop-blur transition hover:bg-surface"
+            className="absolute right-3 top-3 z-10 grid size-10 place-items-center rounded-full bg-surface/80 text-ink-bright backdrop-blur transition hover:bg-surface sm:right-4 sm:top-4"
           >
             <Icon.X className="size-5" />
           </button>
           <img
             src={series.thumbnail}
             alt={`Portada de ${series.title}`}
-            className="cover-lightbox-media relative z-10 max-h-full max-w-full rounded-xl object-contain shadow-2xl"
+            className="cover-lightbox-media relative z-10 max-h-full w-full max-w-full rounded-none object-contain shadow-2xl sm:w-auto sm:rounded-xl"
           />
         </div>
       )}
