@@ -8,7 +8,7 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 ## Novedades de la 1.17.0
 
-- **Ver portada en grande.** En la ficha de una serie, junto a “Cambiar portada”, se puede abrir la portada en grande. En móvil se muestra en horizontal para verla con más claridad.
+- **Ver portada en grande.** En la ficha de una serie, junto a “Cambiar portada”, se puede abrir la portada en grande a ancho completo en móvil.
 
 ## Novedades de la 1.16.3
 

@@ -30,36 +30,12 @@ export const SeriesCover: React.FC<SeriesCoverProps> = ({
     thumbnail: part.thumbnail ?? youtubeThumbnail(part.videoId)
   }))
 
-  const closeCover = () => {
-    setCoverOpen(false)
-    try {
-      screen.orientation.unlock()
-    } catch (error) {
-      console.warn('[cdramalist]', error)
-    }
-  }
-
-  const openCover = () => {
-    setCoverOpen(true)
-    const orientation = screen.orientation as ScreenOrientation & {
-      lock?: (orientation: string) => Promise<void>
-    }
-    void orientation.lock?.('landscape').catch((error: unknown) => {
-      console.warn('[cdramalist]', error)
-    })
-  }
-
   useEffect(() => {
     if (!coverOpen) return
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.stopImmediatePropagation()
         setCoverOpen(false)
-        try {
-          screen.orientation.unlock()
-        } catch (error) {
-          console.warn('[cdramalist]', error)
-        }
       }
     }
     window.addEventListener('keydown', onKey, true)
@@ -135,7 +111,7 @@ export const SeriesCover: React.FC<SeriesCoverProps> = ({
           {series.thumbnail && (
             <button
               type="button"
-              onClick={openCover}
+              onClick={() => setCoverOpen(true)}
               className="inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas/60 px-3 py-1.5 text-[11px] font-semibold text-ink-muted transition hover:border-line-strong hover:text-ink-bright active:scale-95"
             >
               <Icon.Expand className="size-3.5" />
@@ -215,13 +191,13 @@ export const SeriesCover: React.FC<SeriesCoverProps> = ({
         >
           <button
             type="button"
-            onClick={closeCover}
+            onClick={() => setCoverOpen(false)}
             aria-label="Cerrar portada"
             className="absolute inset-0"
           />
           <button
             type="button"
-            onClick={closeCover}
+            onClick={() => setCoverOpen(false)}
             aria-label="Cerrar"
             className="absolute right-3 top-3 z-10 grid size-10 place-items-center rounded-full bg-surface/80 text-ink-bright backdrop-blur transition hover:bg-surface sm:right-4 sm:top-4"
           >

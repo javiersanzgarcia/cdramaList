@@ -40,15 +40,7 @@
   }
 }
 
-@media (orientation: portrait) and (max-width: 768px) {
-  img.cover-lightbox-media {
-    transform: rotate(90deg);
-    max-width: 100dvh;
-    max-height: 100dvw;
-    width: auto;
-    height: auto;
-  }
-}
+
 
 @layer base {
   html {
