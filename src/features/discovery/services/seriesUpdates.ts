@@ -290,7 +290,7 @@ export async function discoverSeriesUpdates(
     )
     warnings.push(
       quotaExceeded
-        ? 'Cuota diaria de búsquedas de YouTube agotada; se reinicia a medianoche (hora del Pacífico).'
+        ? 'Cuota diaria de búsquedas de YouTube agotada; se reinicia sobre las 09:00 (hora peninsular española).'
         : 'No se ha podido completar alguna búsqueda en todo YouTube.'
     )
   }

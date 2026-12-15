@@ -157,7 +157,7 @@ export async function fetchJson<T>(
       (reason === 'rateLimitExceeded' && /per day|daily/i.test(detail))
     if (dailyQuotaExceeded) {
       throw new YouTubeError(
-        'Se ha agotado la cuota diaria de búsquedas de YouTube. Se reinicia a medianoche (hora del Pacífico).',
+        'Se ha agotado la cuota diaria de búsquedas de YouTube. Se reinicia sobre las 09:00 (hora peninsular española).',
         'quotaExceeded'
       )
     }

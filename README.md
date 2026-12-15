@@ -6,9 +6,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Fire TV:** se puede usar con el navegador TV Bro; consulta [Instalar en Fire TV](#instalar-en-fire-tv-tv-bro).
 
-## Novedades de la 1.17.0
+## Novedades de la 1.17.1
 
 - **Ver portada en grande.** En la ficha de una serie, junto a “Cambiar portada”, se puede abrir la portada en grande a ancho completo en móvil.
+- **Mensajes de cuota de YouTube más claros.** El aviso de cuota agotada indica la hora de reinicio en hora peninsular española (09:00).
 
 ## Novedades de la 1.16.3
 

@@ -546,7 +546,7 @@ export function useSeriesActions({
           if (caught instanceof YouTubeError && caught.reason === 'quotaExceeded') {
             quotaReached = true
             warnings.add(
-              'Cuota diaria de búsquedas de YouTube agotada; se reinicia a medianoche (hora del Pacífico).'
+              'Cuota diaria de búsquedas de YouTube agotada; se reinicia sobre las 09:00 (hora peninsular española).'
             )
           }
         }
