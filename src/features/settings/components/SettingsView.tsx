@@ -9,8 +9,6 @@ import { SettingsPartsCard } from '@/features/settings/components/SettingsPartsC
 import { TopBar } from '@/components/TopBar'
 
 interface SettingsViewProps {
-  apiKey: string
-  apiKeyLocked: boolean
   seriesCount: number
   watchedPartsCount: number
   favoriteCount: number
@@ -19,7 +17,6 @@ interface SettingsViewProps {
   syncEnabled: boolean
   syncDirty: boolean
   syncStatus: DriveSyncStatus
-  onApiKeyChange: (key: string) => void
   onInstall: () => void
   onReset: () => void
   onExport: () => void | Promise<void>
@@ -30,8 +27,6 @@ interface SettingsViewProps {
 }
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
-  apiKey,
-  apiKeyLocked,
   seriesCount,
   watchedPartsCount,
   favoriteCount,
@@ -40,7 +35,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   syncEnabled,
   syncDirty,
   syncStatus,
-  onApiKeyChange,
   onInstall,
   onReset,
   onExport,
@@ -72,11 +66,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
         <SettingsAboutCard />
 
-        <SettingsApiKeyCard
-          apiKey={apiKey}
-          apiKeyLocked={apiKeyLocked}
-          onApiKeyChange={onApiKeyChange}
-        />
+        <SettingsApiKeyCard />
 
         <SettingsDataCard
           seriesCount={seriesCount}

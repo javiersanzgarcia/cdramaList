@@ -4,6 +4,7 @@ import { candidateToPart } from '@/features/discovery/services/youtubeDrafts'
 import { discoverSeriesUpdates } from '@/features/discovery/services/seriesUpdates'
 import { fetchVideosByIds, YouTubeError } from '@/features/discovery/services/youtubeApi'
 import { useYouTubeConfiguration } from '@/features/discovery/hooks/useYouTubeConfiguration'
+import { useAppConfiguration } from '@/hooks/useAppConfiguration'
 import {
   FAVORITES_MAX_GLOBAL_SEARCHES,
   YOUTUBE_CHANNEL_FALLBACK
@@ -41,7 +42,6 @@ export function useSeriesActions({
   series,
   setSeries,
   tags,
-  semanticEndpoint,
   drive,
   setSelectedSeriesId,
   setPlayer,
@@ -49,6 +49,7 @@ export function useSeriesActions({
   setAddOpen
 }: UseSeriesActionsOptions) {
   const { apiKey, youtubeConfigured } = useYouTubeConfiguration()
+  const { semanticEndpoint } = useAppConfiguration()
   const favoritesRunningRef = useRef(false)
   const durationAttemptsRef = useRef(new Set<string>())
 

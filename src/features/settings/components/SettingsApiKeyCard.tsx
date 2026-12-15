@@ -1,18 +1,12 @@
 import type React from 'react'
 import { useState } from 'react'
 import * as Icon from '@/components/Icons'
+import { useAppStore } from '@/context/appStore'
+import { useYouTubeConfiguration } from '@/features/discovery/hooks/useYouTubeConfiguration'
 
-interface SettingsApiKeyCardProps {
-  apiKey: string
-  apiKeyLocked: boolean
-  onApiKeyChange: (key: string) => void
-}
-
-export const SettingsApiKeyCard: React.FC<SettingsApiKeyCardProps> = ({
-  apiKey,
-  apiKeyLocked,
-  onApiKeyChange
-}) => {
+export const SettingsApiKeyCard: React.FC = () => {
+  const { apiKey, apiKeyLocked } = useYouTubeConfiguration()
+  const setApiKeyOverride = useAppStore((state) => state.setApiKeyOverride)
   const [draftKey, setDraftKey] = useState(apiKey)
   const [showKey, setShowKey] = useState(false)
 
@@ -21,13 +15,13 @@ export const SettingsApiKeyCard: React.FC<SettingsApiKeyCardProps> = ({
   function handleSaveKey() {
     const value = draftKey.trim()
     if (!value) return
-    onApiKeyChange(value)
+    setApiKeyOverride(value)
     setShowKey(false)
   }
 
   function handleClearKey() {
     setDraftKey('')
-    onApiKeyChange('')
+    setApiKeyOverride('')
     setShowKey(false)
   }
 

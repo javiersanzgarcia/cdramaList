@@ -24,10 +24,10 @@ import { SeriesSheetHeader } from '@/features/series/components/SeriesSheetHeade
 import { SeriesStats } from '@/features/series/components/SeriesStats'
 import { SeriesTitleEditor } from '@/features/series/components/SeriesTitleEditor'
 import { UI_LABELS } from '@/utils/constants'
+import { useAppConfiguration } from '@/hooks/useAppConfiguration'
 
 interface SeriesSheetProps {
   series: Series
-  semanticConfigured: boolean
   refreshing: boolean
   onBusyChange: (busy: boolean) => void
   onClose: () => void
@@ -63,7 +63,6 @@ interface SeriesSheetProps {
 
 export const SeriesSheet: React.FC<SeriesSheetProps> = ({
   series,
-  semanticConfigured,
   refreshing,
   onBusyChange,
   onClose,
@@ -92,6 +91,7 @@ export const SeriesSheet: React.FC<SeriesSheetProps> = ({
   initialCandidates,
   onNewsHandled
 }) => {
+  const { semanticConfigured } = useAppConfiguration()
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const [pendingStatus, setPendingStatus] = useState<SeriesStatus | null>(null)
   const handleClose = () => {

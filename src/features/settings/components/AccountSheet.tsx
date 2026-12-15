@@ -5,20 +5,20 @@ import type { DriveSync, GoogleUser } from '@/features/sync/types'
 import { useSheet } from '@/hooks/useSheet'
 import * as Icon from '@/components/Icons'
 import { UI_LABELS } from '@/utils/constants'
+import { useAppConfiguration } from '@/hooks/useAppConfiguration'
 
 interface AccountSheetProps {
   user: GoogleUser | null
-  clientId: string
   drive: DriveSync
   onClose: () => void
 }
 
 export const AccountSheet: React.FC<AccountSheetProps> = ({
   user,
-  clientId,
   drive,
   onClose
 }) => {
+  const { clientId } = useAppConfiguration()
   useSheet(onClose)
 
   return (
