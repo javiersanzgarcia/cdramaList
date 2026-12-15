@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.20.1
+
+- **Store Zustand nombrado correctamente.** El módulo global pasa de `context` a `store`, reflejando su responsabilidad real.
+
 ## Novedades de la 1.20.0
 
 - **Estado y configuración separados por dominio.** El controlador se organiza en grupos de navegación, overlays, datos, acciones y persistencia; la configuración global se consume directamente desde hooks especializados.
@@ -126,7 +130,7 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 ## Novedades de la 1.12.0
 
-- **Mejoras internas sin cambios de uso.** El código se reorganiza por funcionalidad con una estructura común: `components/`, `hooks/`, `services/` y `types/` dentro de cada feature, más un `index.ts` por feature que expone su API pública. Las piezas compartidas pasan a `components/`, `hooks/`, `utils/`, `context/`, `types/` y `pages/` en la raíz de `src/`. La app sigue funcionando igual.
+- **Mejoras internas sin cambios de uso.** El código se reorganiza por funcionalidad con una estructura común: `components/`, `hooks/`, `services/` y `types/` dentro de cada feature, más un `index.ts` por feature que expone su API pública. Las piezas compartidas pasan a `components/`, `hooks/`, `utils/`, `store/`, `types/` y `pages/` en la raíz de `src/`. La app sigue funcionando igual.
 
 ## Novedades de la 1.11.10
 
@@ -501,7 +505,7 @@ npm run lint     # lint con oxlint
 ```text
 src/
 ├── components/          # UI reutilizable (iconos, barra, overlays, etc.)
-├── context/             # estado global con Zustand y migración de localStorage
+├── store/               # estado global con Zustand y migración de localStorage
 ├── features/
 │   ├── discovery/       # services/ (API, playlists, ranking, IA), types/, index.ts
 │   ├── library/         # components/, hooks/ e index.ts

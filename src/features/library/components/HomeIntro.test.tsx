@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { HomeIntro } from '@/features/library/components/HomeIntro'
-import { useAppStore } from '@/context/appStore'
+import { useAppStore } from '@/store/appStore'
 
 const props = {
   query: '',

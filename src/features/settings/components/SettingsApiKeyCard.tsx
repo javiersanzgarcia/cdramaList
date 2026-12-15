@@ -1,7 +1,7 @@
 import type React from 'react'
 import { useState } from 'react'
 import * as Icon from '@/components/Icons'
-import { useAppStore } from '@/context/appStore'
+import { useAppStore } from '@/store/appStore'
 import { useYouTubeConfiguration } from '@/features/discovery/hooks/useYouTubeConfiguration'
 
 export const SettingsApiKeyCard: React.FC = () => {

@@ -1,4 +1,4 @@
-import { useAppStore } from '@/context/appStore'
+import { useAppStore } from '@/store/appStore'
 
 const ENV_YOUTUBE_API_KEY = import.meta.env.DEV
   ? (import.meta.env.VITE_YOUTUBE_API_KEY ?? '').trim()

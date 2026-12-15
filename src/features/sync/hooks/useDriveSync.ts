@@ -35,7 +35,7 @@ import type {
 } from '@/features/sync/types'
 import type { Series } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
-import { useAppStore } from '@/context/appStore'
+import { useAppStore } from '@/store/appStore'
 
 type DriveState = DrivePersistenceState
 

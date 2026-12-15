@@ -1,6 +1,6 @@
 import { normalizeText } from '@/features/series/services/parts'
 import { isStopword } from '@/features/series/services/titleMatching'
-import { useAppStore } from '@/context/appStore'
+import { useAppStore } from '@/store/appStore'
 import type { SynonymCacheEntry } from '@/features/discovery/types'
 import {
   RAE_API_BASE,
