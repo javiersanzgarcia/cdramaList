@@ -48,7 +48,13 @@ export const SettingsApiKeyCard: React.FC<SettingsApiKeyCardProps> = ({
 
       {apiKeyLocked ? (
         <p className="mt-3 rounded-2xl border border-success-strong/20 bg-success-strong/10 px-3 py-2 text-[11px] font-medium leading-relaxed text-success-soft/80">
-          Búsqueda automática configurada por la aplicación.
+          {import.meta.env.DEV
+            ? 'Búsqueda automática configurada por la aplicación.'
+            : 'Búsqueda automática gestionada por el Worker de Cloudflare.'}
+        </p>
+      ) : !import.meta.env.DEV ? (
+        <p className="mt-3 rounded-2xl border border-line bg-canvas/70 px-3 py-2 text-[11px] leading-relaxed text-ink-subtle">
+          Este despliegue no tiene configurado el proxy de YouTube.
         </p>
       ) : (
         <div className="mt-3">

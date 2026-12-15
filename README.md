@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.19.5
+
+- **Ajustes sin campo de clave en producción.** La clave manual queda reservada al desarrollo local; la app publicada solo muestra el estado del proxy de YouTube.
+
 ## Novedades de la 1.19.4
 
 - **Error de clave más claro con el proxy.** Si YouTube rechaza la clave del Worker, el aviso habla del secreto de Cloudflare y de la API habilitada en Google Cloud, en lugar de pedir que la revises en Ajustes.
@@ -355,7 +359,7 @@ El Worker solo acepta `videos`, `search`, `playlists`, `playlistItems` y `channe
 
 ### Fallback local
 
-Si no se configura `VITE_YOUTUBE_PROXY_URL`, la app puede usar `VITE_YOUTUBE_API_KEY` en desarrollo local o una clave pegada en **Ajustes**. `VITE_YOUTUBE_API_KEY` solo se lee en `npm run dev` y no se incluye en el bundle de producción. La clave pegada en Ajustes se guarda en ese dispositivo; conviene reservarla para desarrollo local. Sin clave puedes seguir añadiendo vídeos uno a uno en modo manual.
+Si no se configura `VITE_YOUTUBE_PROXY_URL`, la app puede usar `VITE_YOUTUBE_API_KEY` en desarrollo local o una clave pegada en **Ajustes** también durante el desarrollo. `VITE_YOUTUBE_API_KEY` solo se lee en `npm run dev` y no se incluye en el bundle de producción. En la app publicada, **Ajustes** no permite pegar claves: muestra el estado del proxy. Sin búsqueda automática puedes seguir añadiendo vídeos uno a uno en modo manual.
 
 ## Fingerprint semántico con Cloudflare Workers AI (opcional)
 
