@@ -196,7 +196,10 @@ export async function discoverSeriesUpdates(
           return [] as VideoMeta[]
         })
       : Promise.resolve([] as VideoMeta[]),
-    fetchVideosByIds([...known], apiKey).catch(() => new Map<string, VideoMeta>())
+    fetchVideosByIds([...known], apiKey).catch((cause) => {
+      console.warn('[cdramalist]', cause)
+      return new Map<string, VideoMeta>()
+    })
   ])
 
   // se aprovecha para refrescarlos sin gastar cuota adicional.

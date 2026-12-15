@@ -1,5 +1,6 @@
 import type React from 'react'
 import * as Icon from '@/components/Icons'
+import { UI_LABELS } from '@/utils/constants'
 
 interface AppFloatingActionsProps {
   reviewCount: number
@@ -33,7 +34,7 @@ export const AppFloatingActions: React.FC<AppFloatingActionsProps> = ({
         <button
           type="button"
           onClick={onAdd}
-          aria-label="Añadir serie"
+          aria-label={UI_LABELS.addSeries}
           className="pointer-events-auto grid size-12 place-items-center rounded-full bg-brand text-ink-bright shadow-xl shadow-brand/30 transition hover:bg-brand-bright active:scale-95"
         >
           <Icon.Plus className="size-5" />

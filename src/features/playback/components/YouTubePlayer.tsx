@@ -114,7 +114,6 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>
           player = new YT.Player(containerRef.current, {
             videoId: initialVideo,
             playerVars: {
-              // Sin autoplay: el vídeo (y su publicidad) espera a que el usuario
               autoplay: 0,
               start: initialStart,
               playsinline: 1,
@@ -141,8 +140,11 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>
           playerRef.current = player
           currentVideoRef.current = initialVideo
         })
-        .catch(() => {
-          if (!cancelled) setMode('fallback')
+        .catch((cause) => {
+          if (!cancelled) {
+            console.warn('[cdramalist]', cause)
+            setMode('fallback')
+          }
         })
 
       return () => {

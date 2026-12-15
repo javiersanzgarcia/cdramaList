@@ -1,6 +1,7 @@
 import type React from 'react'
 import { useEffect, useRef, useState } from 'react'
 import * as Icon from '@/components/Icons'
+import { UI_LABELS } from '@/utils/constants'
 
 interface BackupPassphraseDialogProps {
   mode: 'export' | 'import'
@@ -47,7 +48,7 @@ export const BackupPassphraseDialog: React.FC<BackupPassphraseDialogProps> = ({
       <button
         type="button"
         onClick={onClose}
-        aria-label="Cerrar"
+        aria-label={UI_LABELS.close}
         className="absolute inset-0"
       />
       <form
@@ -57,7 +58,7 @@ export const BackupPassphraseDialog: React.FC<BackupPassphraseDialogProps> = ({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Cerrar"
+          aria-label={UI_LABELS.close}
           disabled={busy}
           className="absolute right-3 top-3 grid size-8 place-items-center rounded-full text-ink-muted transition hover:bg-surface-raised hover:text-ink-bright disabled:opacity-40"
         >

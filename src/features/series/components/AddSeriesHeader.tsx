@@ -1,5 +1,6 @@
 import type React from 'react'
 import * as Icon from '@/components/Icons'
+import { UI_LABELS } from '@/utils/constants'
 
 interface AddSeriesHeaderProps {
   isAddMode: boolean
@@ -20,7 +21,7 @@ export const AddSeriesHeader: React.FC<AddSeriesHeaderProps> = ({ isAddMode, onC
       <button
         type="button"
         onClick={onClose}
-        aria-label="Cerrar"
+        aria-label={UI_LABELS.close}
         className="grid size-9 shrink-0 place-items-center rounded-full bg-surface-raised/80 text-ink-soft transition hover:text-ink-bright active:scale-90"
       >
         <Icon.X className="size-5" />

@@ -6,6 +6,7 @@ import { MAX_TAG_NAME_LENGTH } from '@/features/tags/services/constants'
 import type { Tag } from '@/features/tags/types'
 import type { Series } from '@/features/series/types'
 import * as Icon from '@/components/Icons'
+import { UI_LABELS } from '@/utils/constants'
 
 interface TagPickerProps {
   series: Series
@@ -88,8 +89,8 @@ export const TagPicker: React.FC<TagPickerProps> = ({ series, tags, onToggle, on
             setDraft(event.target.value)
             setMessage(null)
           }}
-          placeholder="Nueva etiqueta…"
-          aria-label="Nueva etiqueta"
+          placeholder={`${UI_LABELS.newTag}…`}
+          aria-label={UI_LABELS.newTag}
           className="min-w-0 flex-1 rounded-full border border-line bg-canvas/60 px-3 py-2 text-xs text-ink outline-none transition placeholder:text-ink-subtle focus:border-brand/60 focus:ring-2 focus:ring-brand/25"
         />
         <button

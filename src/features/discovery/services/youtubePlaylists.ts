@@ -1,5 +1,3 @@
-import type { Part } from '@/features/series/types'
-import type { PlaylistData } from '@/features/discovery/types'
 import { detectPartFromTitles } from '@/features/series/services/parts'
 import {
   YouTubeError,
@@ -10,13 +8,15 @@ import {
   pickThumbnail,
   youtubeThumbnail
 } from '@/features/discovery/services/youtubeApi'
-import type { Thumbnails, VideoMeta } from '@/features/discovery/services/youtubeApi'
 import {
   MAX_PLAYLIST_ITEMS,
   YOUTUBE_DELETED_VIDEO_TITLE,
   YOUTUBE_PLAYLIST_PAGE_SIZE,
   YOUTUBE_PRIVATE_VIDEO_TITLE
 } from '@/features/discovery/services/constants'
+import type { Part } from '@/features/series/types'
+import type { PlaylistData } from '@/features/discovery/types'
+import type { Thumbnails, VideoMeta } from '@/features/discovery/services/youtubeApi'
 
 interface PlaylistItem {
   id: string
@@ -101,9 +101,10 @@ export async function fetchPlaylist(
   const videoIds = items
     .map((item) => item.contentDetails?.videoId ?? item.snippet.resourceId?.videoId)
     .filter((id): id is string => Boolean(id))
-  const durations = await fetchVideosByIds(videoIds, apiKey).catch(
-    () => new Map<string, VideoMeta>()
-  )
+  const durations = await fetchVideosByIds(videoIds, apiKey).catch((cause) => {
+    console.warn('[cdramalist]', cause)
+    return new Map<string, VideoMeta>()
+  })
   const parts: Part[] = []
 
   for (let index = 0; index < items.length; index += 1) {
@@ -196,9 +197,10 @@ export async function fetchChannelUploads(
   const videoIds = items
     .map((item) => item.contentDetails?.videoId ?? item.snippet.resourceId?.videoId)
     .filter((id): id is string => Boolean(id))
-  const durations = await fetchVideosByIds(videoIds, apiKey).catch(
-    () => new Map<string, VideoMeta>()
-  )
+  const durations = await fetchVideosByIds(videoIds, apiKey).catch((cause) => {
+    console.warn('[cdramalist]', cause)
+    return new Map<string, VideoMeta>()
+  })
   const videos: VideoMeta[] = []
 
   for (const item of items) {

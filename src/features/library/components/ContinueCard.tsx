@@ -43,6 +43,7 @@ export const ContinueCard = memo(function ContinueCard({
         <button
           type="button"
           onClick={() => onPlay(series, nextIndex)}
+          aria-label={`Reproducir ${series.title}`}
           className="absolute inset-0 text-left outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
           {series.thumbnail && (

@@ -4,6 +4,7 @@ import { AccountSyncSection } from '@/features/settings/components/AccountSyncSe
 import type { DriveSync, GoogleUser } from '@/features/sync/types'
 import { useSheet } from '@/hooks/useSheet'
 import * as Icon from '@/components/Icons'
+import { UI_LABELS } from '@/utils/constants'
 
 interface AccountSheetProps {
   user: GoogleUser | null
@@ -30,7 +31,7 @@ export const AccountSheet: React.FC<AccountSheetProps> = ({
       <button
         type="button"
         onClick={onClose}
-        aria-label="Cerrar"
+        aria-label={UI_LABELS.close}
         className="absolute inset-0 animate-fade-in bg-overlay/70 backdrop-blur-sm"
       />
 
@@ -47,7 +48,7 @@ export const AccountSheet: React.FC<AccountSheetProps> = ({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Cerrar"
+            aria-label={UI_LABELS.close}
             className="grid size-9 shrink-0 place-items-center rounded-full bg-surface-raised/80 text-ink-soft transition hover:text-ink-bright active:scale-90"
           >
             <Icon.X className="size-5" />

@@ -212,10 +212,6 @@ async function requestSynonyms(word: string): Promise<SynonymCacheEntry | null> 
   }
 }
 
-/**
- * Busca sinónimos en la RAE con caché persistida en Zustand. Las palabras repetidas
- * no vuelven a consultarse durante 60 días y los fallos no se cachean.
- */
 export async function fetchSynonyms(words: string[]): Promise<Map<string, string[]>> {
   const cache = readCache()
   const wasBlocked = Date.now() < blockedUntil

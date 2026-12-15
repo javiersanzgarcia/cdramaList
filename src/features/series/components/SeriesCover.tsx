@@ -4,6 +4,7 @@ import { youtubeThumbnail } from '@/features/discovery/services/youtube'
 import { partLabel } from '@/features/series/services/parts'
 import type { Series } from '@/features/series/types'
 import * as Icon from '@/components/Icons'
+import { UI_LABELS } from '@/utils/constants'
 
 interface SeriesCoverProps {
   series: Series
@@ -200,7 +201,7 @@ export const SeriesCover: React.FC<SeriesCoverProps> = ({
           <button
             type="button"
             onClick={() => setCoverOpen(false)}
-            aria-label="Cerrar"
+            aria-label={UI_LABELS.close}
             className="absolute right-3 top-3 z-10 grid size-10 place-items-center rounded-full bg-surface/80 text-ink-bright backdrop-blur transition hover:bg-surface sm:right-4 sm:top-4"
           >
             <Icon.X className="size-5" />

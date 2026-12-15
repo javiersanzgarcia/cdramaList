@@ -8,6 +8,7 @@ import { AddSeriesPreview } from '@/features/series/components/AddSeriesPreview'
 import { YouTubeLinkForm } from '@/features/series/components/YouTubeLinkForm'
 import { useAddSeriesDraft } from '@/features/series/hooks/useAddSeriesDraft'
 import type { Part, Series, SeriesDraft } from '@/features/series/types'
+import { UI_LABELS } from '@/utils/constants'
 
 interface AddSeriesSheetProps {
   apiKey: string
@@ -72,7 +73,7 @@ export const AddSeriesSheet: React.FC<AddSeriesSheetProps> = ({
       <button
         type="button"
         onClick={onClose}
-        aria-label="Cerrar"
+        aria-label={UI_LABELS.close}
         className="absolute inset-0 animate-fade-in bg-overlay/70 backdrop-blur-sm"
       />
 

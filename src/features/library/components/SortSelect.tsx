@@ -1,13 +1,14 @@
 import type React from 'react'
 import type { SeriesSort } from '@/features/series/types'
 import * as Icon from '@/components/Icons'
+import { UI_LABELS } from '@/utils/constants'
 
 const options: { value: SeriesSort; label: string }[] = [
   { value: 'recent', label: 'Recientes' },
   { value: 'created', label: 'Creadas' },
   { value: 'title', label: 'Título A–Z' },
   { value: 'progress', label: 'Progreso' },
-  { value: 'favorites', label: 'Favoritas' }
+  { value: 'favorites', label: UI_LABELS.favorites }
 ]
 
 interface SortSelectProps {

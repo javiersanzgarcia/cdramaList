@@ -540,7 +540,6 @@ export function useDriveSync({
     })()
   }, [clientId, state.enabled, authenticate, syncWithToken, handleDriveError])
 
-  // Subida automática con debounce cuando cambian los datos y hay sesión activa.
   useEffect(() => {
     if (!connected || !state.auto || busy) return
     if (lastSyncedSignature !== null && signature === lastSyncedSignature) return

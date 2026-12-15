@@ -8,10 +8,6 @@ interface ErrorBoundaryState {
   hasError: boolean
 }
 
-/**
- * Límite de errores de la interfaz: captura fallos de renderizado en el árbol
- * hijo y muestra un estado de recuperación en lugar de dejar la app en blanco.
- */
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   public constructor(props: ErrorBoundaryProps) {
     super(props)

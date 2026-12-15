@@ -23,6 +23,7 @@ import { SeriesReviewNotice } from '@/features/series/components/SeriesReviewNot
 import { SeriesSheetHeader } from '@/features/series/components/SeriesSheetHeader'
 import { SeriesStats } from '@/features/series/components/SeriesStats'
 import { SeriesTitleEditor } from '@/features/series/components/SeriesTitleEditor'
+import { UI_LABELS } from '@/utils/constants'
 
 interface SeriesSheetProps {
   series: Series
@@ -106,8 +107,6 @@ export const SeriesSheet: React.FC<SeriesSheetProps> = ({
     fillDurationsRef.current = onFillDurations
   }, [series, onFillDurations])
 
-  // Rellena las duraciones que falten (series antiguas o creadas sin cuota)
-  // al abrir la ficha para poder mostrar la duración de cada parte y el total.
   useEffect(() => {
     void fillDurationsRef.current(seriesRef.current)
   }, [series.id])
@@ -174,7 +173,7 @@ export const SeriesSheet: React.FC<SeriesSheetProps> = ({
       <button
         type="button"
         onClick={handleClose}
-        aria-label="Cerrar"
+        aria-label={UI_LABELS.close}
         className="absolute inset-0 animate-fade-in bg-overlay/70 backdrop-blur-sm"
       />
 

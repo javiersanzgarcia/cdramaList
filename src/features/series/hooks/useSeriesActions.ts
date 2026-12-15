@@ -49,7 +49,6 @@ export function useSeriesActions({
   setAddOpen
 }: UseSeriesActionsOptions) {
   const favoritesRunningRef = useRef(false)
-  // Vídeos cuya duración ya se ha intentado obtener en esta sesión. Evita
   const durationAttemptsRef = useRef(new Set<string>())
 
   function updateSeries(updater: (current: Series[]) => Series[]) {

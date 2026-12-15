@@ -1,13 +1,14 @@
 import type React from 'react'
 import type { Filter } from '@/features/series/types'
 import * as Icon from '@/components/Icons'
+import { UI_LABELS } from '@/utils/constants'
 
 const FILTERS: { value: Filter; label: string }[] = [
   { value: 'all', label: 'Todas' },
   { value: 'planned', label: 'Pendientes' },
   { value: 'watching', label: 'En curso' },
   { value: 'completed', label: 'Completadas' },
-  { value: 'favorites', label: 'Favoritas' },
+  { value: 'favorites', label: UI_LABELS.favorites },
   { value: 'untagged', label: 'Sin etiquetar' }
 ]
 

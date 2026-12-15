@@ -105,7 +105,10 @@ async function requestFingerprints(
       }),
       signal: controller.signal
     })
-    const body = (await response.json().catch(() => ({}))) as SemanticResponse
+    const body = (await response.json().catch((cause) => {
+      console.warn('[cdramalist]', cause)
+      return {}
+    })) as SemanticResponse
     return { response, body }
   } catch (cause) {
     if (timedOut) {

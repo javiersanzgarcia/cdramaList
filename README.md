@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.19.6
+
+- **Convenciones de código.** Errores silenciosos registrados, nombre accesible en la tarjeta de reproducción, textos repetidos centralizados y comentarios innecesarios eliminados.
+
 ## Novedades de la 1.19.5
 
 - **Ajustes sin campo de clave en producción.** La clave manual queda reservada al desarrollo local; la app publicada solo muestra el estado del proxy de YouTube.

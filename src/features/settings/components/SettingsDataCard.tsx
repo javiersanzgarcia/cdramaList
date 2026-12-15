@@ -3,6 +3,7 @@ import { useState } from 'react'
 import * as Icon from '@/components/Icons'
 import { BackupPassphraseDialog } from '@/features/settings/components/BackupPassphraseDialog'
 import { isEncryptedBackup } from '@/features/sync/services/backupCrypto'
+import { UI_LABELS } from '@/utils/constants'
 
 interface SettingsDataCardProps {
   seriesCount: number
@@ -85,7 +86,7 @@ export const SettingsDataCard: React.FC<SettingsDataCardProps> = ({
         </div>
         <div className="rounded-2xl bg-canvas/60 p-3 ring-1 ring-line">
           <p className="text-2xl font-bold text-ink">{favoriteCount}</p>
-          <p className="mt-0.5 text-[11px] text-ink-subtle">Favoritas</p>
+          <p className="mt-0.5 text-[11px] text-ink-subtle">{UI_LABELS.favorites}</p>
         </div>
       </div>
 

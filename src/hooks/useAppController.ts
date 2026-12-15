@@ -8,11 +8,11 @@ import { filterSeries, watchedCount } from '@/features/series/services/series'
 import { useSeriesActions } from '@/features/series/hooks/useSeriesActions'
 import { useTagActions } from '@/features/tags/hooks/useTagActions'
 import { useDriveSync } from '@/features/sync/hooks/useDriveSync'
-import type { Filter, SeriesSort } from '@/features/series/types'
-import type { PlayerState, Tab } from '@/types/app'
 import { useAppStore } from '@/context/appStore'
 import { LEGACY_CLEANUP_KEYS } from '@/context/constants'
 import { setYouTubeProxyUrl } from '@/features/discovery/services/constants'
+import type { Filter, SeriesSort } from '@/features/series/types'
+import type { PlayerState, Tab } from '@/types/app'
 
 const ENV_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID ?? '').trim()
 const ENV_YOUTUBE_API_KEY = import.meta.env.DEV

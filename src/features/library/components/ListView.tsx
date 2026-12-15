@@ -15,6 +15,7 @@ import { SortSelect } from '@/features/library/components/SortSelect'
 import { TagFilterBar } from '@/features/tags/components/TagFilterBar'
 import * as Icon from '@/components/Icons'
 import { SeriesCard } from '@/features/library/components/SeriesCard'
+import { UI_LABELS } from '@/utils/constants'
 
 interface ListViewProps {
   header: ReactNode
@@ -94,9 +95,9 @@ export const ListView: React.FC<ListViewProps> = ({
         <div className="px-4 pt-5">
           <EmptyState
             icon={<Icon.Bookmark className="size-6" />}
-            title="Tu lista está vacía"
+            title={UI_LABELS.emptyList}
             description="Añade las series que estás viendo, las que quieres empezar o las que ya terminaste. Todo se guarda en tu dispositivo."
-            actionLabel="Añadir serie"
+            actionLabel={UI_LABELS.addSeries}
             onAction={onAdd}
           />
         </div>

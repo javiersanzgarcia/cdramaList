@@ -11,6 +11,7 @@ import { SeriesCard } from '@/features/library/components/SeriesCard'
 import { useFavoritesRefresh } from '@/features/library/hooks/useFavoritesRefresh'
 import type { FavoritesRefreshResult } from '@/features/library/types'
 import * as Icon from '@/components/Icons'
+import { UI_LABELS } from '@/utils/constants'
 
 interface HomeViewProps {
   header: ReactNode
@@ -112,9 +113,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
         ) : allSeries.length === 0 ? (
           <EmptyState
             icon={<Icon.Youtube className="size-6" />}
-            title="Tu lista está vacía"
+            title={UI_LABELS.emptyList}
             description="Añade una serie pegando un enlace de YouTube. La app buscará las partes y guardará tu progreso."
-            actionLabel="Añadir serie"
+            actionLabel={UI_LABELS.addSeries}
             onAction={onAdd}
           />
         ) : (

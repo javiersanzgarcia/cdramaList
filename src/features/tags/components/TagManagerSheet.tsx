@@ -6,6 +6,7 @@ import { MAX_TAG_NAME_LENGTH } from '@/features/tags/services/constants'
 import { useSheet } from '@/hooks/useSheet'
 import type { Tag } from '@/features/tags/types'
 import * as Icon from '@/components/Icons'
+import { UI_LABELS } from '@/utils/constants'
 
 interface TagManagerSheetProps {
   tags: Tag[]
@@ -94,7 +95,7 @@ export const TagManagerSheet: React.FC<TagManagerSheetProps> = ({
       <button
         type="button"
         onClick={onClose}
-        aria-label="Cerrar"
+        aria-label={UI_LABELS.close}
         className="absolute inset-0 animate-fade-in bg-overlay/70 backdrop-blur-sm"
       />
 
@@ -111,7 +112,7 @@ export const TagManagerSheet: React.FC<TagManagerSheetProps> = ({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Cerrar"
+            aria-label={UI_LABELS.close}
             className="grid size-9 shrink-0 place-items-center rounded-full bg-surface-raised/80 text-ink-soft transition hover:text-ink-bright active:scale-90"
           >
             <Icon.X className="size-5" />
@@ -128,8 +129,8 @@ export const TagManagerSheet: React.FC<TagManagerSheetProps> = ({
                 setDraft(event.target.value)
                 setMessage(null)
               }}
-              placeholder="Nueva etiqueta…"
-              aria-label="Nueva etiqueta"
+              placeholder={`${UI_LABELS.newTag}…`}
+              aria-label={UI_LABELS.newTag}
               className="min-w-0 flex-1 rounded-2xl border border-line bg-canvas/60 px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-ink-subtle focus:border-brand/60 focus:ring-2 focus:ring-brand/25"
             />
             <button

@@ -1,10 +1,4 @@
 import { parseIsoDuration } from '@/utils/format'
-import type {
-  ParsedYouTubeUrl,
-  Thumbnails,
-  VideoAvailability,
-  VideoMeta
-} from '@/features/discovery/types'
 import {
   YOUTUBE_API_BASE,
   YOUTUBE_CHANNEL_BASE,
@@ -22,6 +16,12 @@ import {
   YOUTUBE_VIDEO_FALLBACK_TITLE,
   YOUTUBE_WATCH_URL
 } from '@/features/discovery/services/constants'
+import type {
+  ParsedYouTubeUrl,
+  Thumbnails,
+  VideoAvailability,
+  VideoMeta
+} from '@/features/discovery/types'
 
 export type { ParsedYouTubeUrl, Thumbnails, VideoMeta } from '@/features/discovery/types'
 
@@ -371,7 +371,10 @@ export async function searchYouTubeVideos(
   const details = await fetchVideosByIds(
     videos.map((video) => video.videoId),
     apiKey
-  ).catch(() => new Map<string, VideoMeta>())
+  ).catch((cause) => {
+    console.warn('[cdramalist]', cause)
+    return new Map<string, VideoMeta>()
+  })
 
   return videos.map((video) => {
     const detail = details.get(video.videoId)

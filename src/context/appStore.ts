@@ -7,12 +7,12 @@ import {
   pruneDeletedSeries
 } from '@/features/series/services/series'
 import { normalizeTags, pruneDeletedTags } from '@/features/tags/services/tags'
+import { STORE_KEY } from '@/utils/constants'
+import { LEGACY_STORAGE, LEGACY_STORAGE_KEYS, STORE_VERSION } from '@/context/constants'
 import type { SynonymCacheEntry } from '@/features/discovery/types'
 import type { Series } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
 import type { DrivePersistenceState } from '@/features/sync/types'
-import { STORE_KEY } from '@/utils/constants'
-import { LEGACY_STORAGE, LEGACY_STORAGE_KEYS, STORE_VERSION } from '@/context/constants'
 import type { AppStore, PersistedAppState } from '@/types/store'
 
 const DEFAULT_DRIVE_STATE: DrivePersistenceState = {

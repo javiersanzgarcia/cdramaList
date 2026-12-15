@@ -8,7 +8,6 @@ import {
   watchedCount
 } from '@/features/series/services/series'
 import { fetchVideoMeta } from '@/features/discovery/services/youtubeApi'
-import type { PartMetaPatch, Series } from '@/features/series/types'
 import { useSheet } from '@/hooks/useSheet'
 import * as Icon from '@/components/Icons'
 import { YOUTUBE_WATCH_URL } from '@/features/playback/services/constants'
@@ -20,6 +19,7 @@ import {
   YouTubePlayer,
   type YouTubePlayerHandle
 } from '@/features/playback/components/YouTubePlayer'
+import type { PartMetaPatch, Series } from '@/features/series/types'
 
 interface PlayerSheetProps {
   series: Series
@@ -121,7 +121,9 @@ export const PlayerSheet: React.FC<PlayerSheetProps> = ({
           updatePartMetaRef.current(series.id, current.videoId, patch)
         }
       })
-      .catch(() => {})
+      .catch((cause) => {
+        console.warn('[cdramalist]', cause)
+      })
       .finally(() => {
         if (!cancelled) setDescriptionLoading(false)
       })

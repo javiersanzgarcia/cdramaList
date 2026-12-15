@@ -9,7 +9,7 @@ describe('EmptyState', () => {
 
     render(
       <EmptyState
-        icon={<span data-testid="icon">i</span>}
+        icon={<span>i</span>}
         title="Sin series"
         description="Añade una serie para empezar."
         actionLabel="Añadir"
@@ -17,7 +17,7 @@ describe('EmptyState', () => {
       />
     )
 
-    expect(screen.getByTestId('icon')).toBeInTheDocument()
+    expect(screen.getByText('i')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Sin series' })).toBeInTheDocument()
     expect(screen.getByText('Añade una serie para empezar.')).toBeInTheDocument()
 
