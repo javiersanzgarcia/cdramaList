@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  clearStoredDriveToken,
   fetchGoogleUserInfo,
   resolveAccessToken,
   revokeGoogleToken,
-  storeDriveToken,
   tokenIsValid
 } from '@/features/sync/services/google'
 import {
@@ -120,7 +118,6 @@ export function useDriveSync({
       try {
         const token = await request
         tokenRef.current = token
-        storeDriveToken(token)
         return token.token
       } finally {
         tokenPromiseRef.current = null
@@ -134,7 +131,6 @@ export function useDriveSync({
       if (cause instanceof DriveError && cause.code === 'auth') {
         tokenRef.current = null
         tokenPromiseRef.current = null
-        clearStoredDriveToken()
         connectedRef.current = false
         setConnected(false)
         onUserRef.current(null)
@@ -504,7 +500,6 @@ export function useDriveSync({
     if (token) revokeGoogleToken(token)
 
     tokenRef.current = null
-    clearStoredDriveToken()
     fileIdRef.current = null
     lastSyncedSeriesRef.current = null
     lastSyncedTagsRef.current = null

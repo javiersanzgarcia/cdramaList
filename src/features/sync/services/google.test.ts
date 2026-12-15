@@ -3,7 +3,6 @@ import { DriveError } from '@/features/sync/services/drive'
 import {
   canOpenGooglePopup,
   resolveAccessToken,
-  storeDriveToken,
   tokenIsValid
 } from '@/features/sync/services/google'
 
@@ -69,14 +68,35 @@ describe('canOpenGooglePopup', () => {
 })
 
 describe('resolveAccessToken', () => {
-  it('reutiliza el token guardado en la sesión sin llamar a Google', async () => {
-    storeDriveToken({ token: 'guardado', expiresAt: Date.now() + 60_000 })
+  it('reutiliza el token en memoria sin llamar a Google', async () => {
+    window.localStorage.setItem(
+      'cdramalist:driveToken',
+      JSON.stringify({ token: 'guardado', expiresAt: Date.now() + 60_000 })
+    )
     const { requestAccessToken } = stubGoogleIdentity(() => undefined)
+
+    const token = await resolveAccessToken('cliente', 'none', {
+      token: 'memoria',
+      expiresAt: Date.now() + 60_000
+    })
+
+    expect(token.token).toBe('memoria')
+    expect(requestAccessToken).not.toHaveBeenCalled()
+  })
+
+  it('no reutiliza un token persistido en localStorage', async () => {
+    window.localStorage.setItem(
+      'cdramalist:driveToken',
+      JSON.stringify({ token: 'guardado', expiresAt: Date.now() + 60_000 })
+    )
+    const { requestAccessToken } = stubGoogleIdentity((callback) => {
+      callback({ access_token: 'fresco', expires_in: 3600 })
+    })
 
     const token = await resolveAccessToken('cliente', 'none')
 
-    expect(token.token).toBe('guardado')
-    expect(requestAccessToken).not.toHaveBeenCalled()
+    expect(requestAccessToken).toHaveBeenCalledWith({ prompt: 'none' })
+    expect(token.token).toBe('fresco')
   })
 
   it('renueva en silencio con prompt none cuando no hay token', async () => {
@@ -91,7 +111,7 @@ describe('resolveAccessToken', () => {
     expect(token.expiresAt).toBeGreaterThan(Date.now())
   })
 
-  it('no abre popup al arrancar sin interacción del usuario', async () => {
+  it('intenta la renovación silenciosa aunque no haya gesto del usuario', async () => {
     Object.defineProperty(navigator, 'userActivation', {
       configurable: true,
       value: { isActive: false }
@@ -100,15 +120,10 @@ describe('resolveAccessToken', () => {
       callback({ access_token: 'fresco', expires_in: 3600 })
     })
 
-    try {
-      await resolveAccessToken('cliente', 'none')
-      throw new Error('Debería haber fallado')
-    } catch (cause) {
-      expect(cause).toBeInstanceOf(DriveError)
-      expect((cause as DriveError).code).toBe('auth')
-      expect((cause as Error).message).toContain('Pulsa «Reconectar Google Drive»')
-    }
-    expect(requestAccessToken).not.toHaveBeenCalled()
+    const token = await resolveAccessToken('cliente', 'none')
+
+    expect(requestAccessToken).toHaveBeenCalledWith({ prompt: 'none' })
+    expect(token.token).toBe('fresco')
   })
 
   it('avisa de reconexión si la renovación silenciosa falla', async () => {
@@ -123,16 +138,5 @@ describe('resolveAccessToken', () => {
       expect(cause).toBeInstanceOf(DriveError)
       expect((cause as DriveError).code).toBe('auth')
     }
-  })
-
-  it('usa el prompt indicado en una conexión explícita', async () => {
-    const { requestAccessToken } = stubGoogleIdentity((callback) => {
-      callback({ access_token: 'manual', expires_in: 60 })
-    })
-
-    const token = await resolveAccessToken('cliente', '')
-
-    expect(requestAccessToken).toHaveBeenCalledWith({ prompt: '' })
-    expect(token.token).toBe('manual')
   })
 })
