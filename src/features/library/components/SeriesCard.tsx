@@ -57,6 +57,7 @@ export const SeriesCard = memo(function SeriesCard({
         >
           {series.thumbnail && (
             <img
+              referrerPolicy="no-referrer"
               src={series.thumbnail}
               alt=""
               loading="lazy"

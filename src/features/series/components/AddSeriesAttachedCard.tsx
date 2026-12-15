@@ -11,6 +11,7 @@ export const AddSeriesAttachedCard: React.FC<AddSeriesAttachedCardProps> = ({ se
       <span className="relative aspect-video w-16 shrink-0 overflow-hidden rounded-lg bg-surface-raised">
         {series.thumbnail && (
           <img
+            referrerPolicy="no-referrer"
             src={series.thumbnail}
             alt=""
             loading="lazy"

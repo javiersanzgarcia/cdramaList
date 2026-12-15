@@ -37,6 +37,7 @@ export const PlayerPartsList: React.FC<PlayerPartsListProps> = ({
               <span className="relative aspect-video w-20 shrink-0 overflow-hidden rounded-lg bg-surface">
                 {item.thumbnail && (
                   <img
+                    referrerPolicy="no-referrer"
                     src={item.thumbnail}
                     alt=""
                     loading="lazy"

@@ -91,6 +91,7 @@ export const SeriesDraftPartsReview: React.FC<SeriesDraftPartsReviewProps> = ({
                   <span className="relative aspect-video w-16 shrink-0 overflow-hidden rounded-lg bg-surface-raised">
                     {part.thumbnail && (
                       <img
+                        referrerPolicy="no-referrer"
                         src={part.thumbnail}
                         alt=""
                         loading="lazy"

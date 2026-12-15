@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.19.1
+
+- **Sin Referer en las miniaturas.** Las imágenes de portadas y capítulos se cargan con `referrerPolicy="no-referrer"`, para no enviar la URL de la app a los hosts que sirven las miniaturas.
+
 ## Novedades de la 1.19.0
 
 - **Clave de YouTube como secreto de Cloudflare.** Un Worker proxy guarda la clave con `wrangler secret put YOUTUBE_API_KEY` y atiende las consultas de la PWA; la clave deja de aparecer en el bundle. Se configura con `VITE_YOUTUBE_PROXY_URL`. La clave local sigue disponible como fallback de desarrollo.

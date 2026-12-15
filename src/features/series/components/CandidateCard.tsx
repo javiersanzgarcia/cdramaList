@@ -40,6 +40,7 @@ export const CandidateCard: React.FC<CandidateCardProps> = ({
         >
           {candidate.thumbnail && (
             <img
+              referrerPolicy="no-referrer"
               src={candidate.thumbnail}
               alt=""
               loading="lazy"

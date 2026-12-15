@@ -83,6 +83,7 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
                     <span className="relative aspect-video w-20 shrink-0 overflow-hidden rounded-lg bg-canvas">
                       {part.thumbnail && (
                         <img
+                          referrerPolicy="no-referrer"
                           src={part.thumbnail}
                           alt=""
                           loading="lazy"

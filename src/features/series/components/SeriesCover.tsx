@@ -47,6 +47,7 @@ export const SeriesCover: React.FC<SeriesCoverProps> = ({
       <div className="relative aspect-video overflow-hidden rounded-2xl bg-canvas shadow-lg shadow-overlay/40">
         {series.thumbnail && (
           <img
+            referrerPolicy="no-referrer"
             src={series.thumbnail}
             alt=""
             onError={(event) => {
@@ -157,6 +158,7 @@ export const SeriesCover: React.FC<SeriesCoverProps> = ({
                   >
                     <span className="relative block aspect-video bg-surface">
                       <img
+                        referrerPolicy="no-referrer"
                         src={option.thumbnail}
                         alt=""
                         loading="lazy"
@@ -204,6 +206,7 @@ export const SeriesCover: React.FC<SeriesCoverProps> = ({
             <Icon.X className="size-5" />
           </button>
           <img
+            referrerPolicy="no-referrer"
             src={series.thumbnail}
             alt={`Portada de ${series.title}`}
             className="cover-lightbox-media relative z-10 max-h-full w-full max-w-full rounded-none object-contain shadow-2xl sm:w-auto sm:rounded-xl"

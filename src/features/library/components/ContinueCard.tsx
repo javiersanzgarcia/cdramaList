@@ -47,6 +47,7 @@ export const ContinueCard = memo(function ContinueCard({
         >
           {series.thumbnail && (
             <img
+              referrerPolicy="no-referrer"
               src={series.thumbnail}
               alt=""
               loading="lazy"
