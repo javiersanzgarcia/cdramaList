@@ -1,16 +1,14 @@
 import type { RankedCandidate, SeriesUpdate, VideoMeta } from '@/features/discovery/types'
-import type { Part, Series, SeriesOriginCountry } from '@/features/series/types'
+import type { Part, Series } from '@/features/series/types'
 import {
   detectPartFromTitles,
   extractDescriptionTitle,
   sortParts
 } from '@/features/series/services/parts'
 import {
-  detectOriginCountryFromMetadata,
-  shouldRedetectOriginCountry
+  detectOriginCountryFromMetadata
 } from '@/features/series/services/origin'
 import {
-  buildGlobalSearchQuery,
   keywordConfidenceBonus,
   normalizedBaseTitle,
   sharedTokenCount,
@@ -18,16 +16,7 @@ import {
   tokenCount
 } from '@/features/series/services/titleMatching'
 import {
-  analyzeSemanticEntries,
-  semanticSimilarity
-} from '@/features/discovery/services/semanticAi'
-import {
-  readCachedAiOrigin,
-  writeCachedAiOrigin
-} from '@/features/discovery/services/originAiCache'
-import {
   buildSynonymAliases,
-  expandQueryWithSynonyms,
   fetchSynonyms,
   pickSynonymWordsFromTexts
 } from '@/features/discovery/services/synonyms'
@@ -40,38 +29,29 @@ import {
 import { fetchChannelUploads } from '@/features/discovery/services/youtubePlaylists'
 import {
   candidateScore,
-  combineSearchTerms,
   pickDescriptionReference,
   toCandidate,
   toPart,
   uniqueTitles
 } from '@/features/discovery/services/seriesCandidateRanking'
+import { buildSeriesUpdateQueries } from '@/features/discovery/services/seriesUpdateQueries'
+import { analyzeSeriesUpdateSemantic } from '@/features/discovery/services/seriesUpdateSemantic'
+
+export {
+  buildSeriesUpdateQueries,
+  pickSearchQueries
+} from '@/features/discovery/services/seriesUpdateQueries'
 import {
   MAX_CANDIDATES,
-  MAX_FINGERPRINT_CANDIDATES,
-  MAX_GLOBAL_SEARCHES,
   MAX_RECENT_CHANNEL_CANDIDATES,
-  MAX_SEMANTIC_CANDIDATES,
   SERIES_UPDATE_DESCRIPTION_MATCH_BONUS,
   SERIES_UPDATE_DESCRIPTION_OVERLAP,
   SERIES_UPDATE_DESCRIPTION_RELEVANT_BONUS,
-  SERIES_UPDATE_FINGERPRINT_TITLE_PARTS,
   SERIES_UPDATE_LEARNING_BONUS_MIN,
-  SERIES_UPDATE_MAX_ERROR_LENGTH,
-  SERIES_UPDATE_SEMANTIC_MIN_SCORE,
-  SERIES_UPDATE_SEMANTIC_MIN_SIMILARITY,
-  SERIES_UPDATE_SEMANTIC_SCORE_WEIGHT,
   SERIES_UPDATE_TITLE_OVERLAP,
   SERIES_UPDATE_TITLE_OVERLAP_SAME_CHANNEL,
-  SERIES_UPDATE_TITLE_SHARED_SAME_CHANNEL,
-  SEMANTIC_MAX_TEXT_LENGTH
+  SERIES_UPDATE_TITLE_SHARED_SAME_CHANNEL
 } from '@/features/discovery/services/constants'
-
-function compactText(value: string | undefined, maxLength: number): string | undefined {
-  if (!value) return undefined
-  const clean = value.replace(/\s+/g, ' ').trim()
-  return clean ? clean.slice(0, maxLength) : undefined
-}
 
 function videoTitles(video: VideoMeta): string[] {
   return video.originalTitle ? [video.title, video.originalTitle] : [video.title]
@@ -79,77 +59,6 @@ function videoTitles(video: VideoMeta): string[] {
 
 interface DiscoverSeriesUpdatesOptions {
   maxGlobalSearches?: number
-}
-
-/**
- * Dedupe y recorta las consultas globales. En el botón masivo se pasa un límite
- * más bajo para no agotar la cuota diaria de YouTube en una sola pulsación.
- */
-export function pickSearchQueries(
-  values: Iterable<string | undefined>,
-  maxSearches: number = MAX_GLOBAL_SEARCHES
-): string[] {
-  const limit =
-    Number.isFinite(maxSearches) && maxSearches > 0
-      ? Math.max(1, Math.floor(maxSearches))
-      : MAX_GLOBAL_SEARCHES
-  const queries: string[] = []
-  const seen = new Set<string>()
-  for (const value of values) {
-    const query = value?.trim()
-    if (!query) continue
-    const key = query.toLowerCase()
-    if (seen.has(key)) continue
-    seen.add(key)
-    queries.push(query)
-    if (queries.length >= limit) break
-  }
-  return queries
-}
-
-interface SeriesSearchQueryInput {
-  title: string
-  manualAliases?: string[]
-  descriptionTitles?: string[]
-  descriptionReference?: string
-  /** Títulos originales que ya trajo `videos.list`; no cuestan cuota extra. */
-  originalTitles?: Array<string | undefined>
-  partTitles?: string[]
-  synonyms?: Map<string, string[]>
-  maxSearches?: number
-}
-
-/**
- * Decide qué búsquedas globales se hacen. El título original va justo después
- * del de la serie: si YouTube tradujo el título, buena parte de los capítulos
- * puede estar subida solo con el original, y ya lo tenemos sin pedir nada más.
- * Se mantiene el límite de consultas para no cambiar el coste de cuota.
- */
-export function buildSeriesUpdateQueries(input: SeriesSearchQueryInput): string[] {
-  const synonyms = input.synonyms ?? new Map<string, string[]>()
-  const baseQuery = buildGlobalSearchQuery(input.title)
-  const identityQuery = combineSearchTerms([
-    baseQuery,
-    ...expandQueryWithSynonyms(baseQuery, synonyms).split('|')
-  ])
-  const originalQueries = uniqueTitles(input.originalTitles ?? []).map((title) =>
-    buildGlobalSearchQuery(title)
-  )
-  const descriptionQueries = (input.descriptionTitles ?? []).map((title) =>
-    buildGlobalSearchQuery(title)
-  )
-  const referenceQueries = [
-    ...originalQueries.slice(0, 1),
-    ...(input.manualAliases ?? []).map((alias) => buildGlobalSearchQuery(alias)),
-    ...descriptionQueries,
-    input.descriptionReference
-      ? buildGlobalSearchQuery(input.descriptionReference)
-      : undefined,
-    ...originalQueries.slice(1),
-    ...(input.partTitles ?? []).map((title) => buildGlobalSearchQuery(title))
-  ]
-
-  return pickSearchQueries([identityQuery, ...referenceQueries], input.maxSearches)
 }
 
 export async function discoverSeriesUpdates(
@@ -202,7 +111,6 @@ export async function discoverSeriesUpdates(
     })
   ])
 
-  // se aprovecha para refrescarlos sin gastar cuota adicional.
   const parts = series.parts.map((part) => {
     const reference = referenceVideos.get(part.videoId)
     if (!reference) return part
@@ -250,7 +158,6 @@ export async function discoverSeriesUpdates(
     ])
   )
   const aliases = buildSynonymAliases(synonyms)
-  // una de las consultas del límite existente, sin gastar cuota adicional.
   const originalTitles = [...referenceVideos.values(), ...uploads].map(
     (video) => video.originalTitle
   )
@@ -300,7 +207,6 @@ export async function discoverSeriesUpdates(
 
   if (uploads.length === 0 && globalResults.length === 0 && failed) {
     if (failure instanceof YouTubeError) {
-      // favoritas pueda parar en cuanto se agota la cuota diaria.
       throw new YouTubeError(failure.message, failure.reason)
     }
     if (failure instanceof Error && failure.message) {
@@ -346,7 +252,7 @@ export async function discoverSeriesUpdates(
   }
 
   const added: Part[] = []
-  const ranked: RankedCandidate[] = []
+  let ranked: RankedCandidate[] = []
   const semanticPool: RankedCandidate[] = []
   const recentPool: RankedCandidate[] = []
   const recentChannelIds = new Set(
@@ -451,133 +357,19 @@ export async function discoverSeriesUpdates(
     ranked.push(candidate)
   }
 
-  let semanticFingerprint = series.semanticFingerprint
-  let aiOriginCountry: SeriesOriginCountry | undefined
-  const needsOrigin = shouldRedetectOriginCountry(
-    series.originCountry,
-    series.originCountryManual
-  )
-  if (semanticEndpoint) {
-    const lexicalCandidates = [...ranked]
-      .sort((a, b) => b.score - a.score)
-      .slice(0, MAX_SEMANTIC_CANDIDATES)
-    const prioritizedCandidates = [
-      ...semanticPool.sort((a, b) => b.score - a.score).slice(0, MAX_SEMANTIC_CANDIDATES),
-      ...recentPool,
-      ...lexicalCandidates
-    ]
-    const maxFingerprintCandidates = MAX_FINGERPRINT_CANDIDATES - (semanticFingerprint ? 0 : 1)
-    const candidatesForFingerprint = prioritizedCandidates
-      .filter(
-        (candidate, index, candidates) =>
-          candidates.findIndex((other) => other.video.videoId === candidate.video.videoId) ===
-          index
-      )
-      .slice(0, maxFingerprintCandidates)
-    // pistas culturales (harem, emperatriz, xianxia…) que recorta el límite de
-    const referenceSample = [...referenceVideos.values()].slice(0, 3)
-    const seriesAiText = [
-      compactText(series.title, 160),
-      channelTitle ? `Canal: ${compactText(channelTitle, 80)}` : undefined,
-      ...manualAliases.slice(0, 3).map((alias) => compactText(alias, 80)),
-      ...referenceSample.flatMap((video) =>
-        (video.tags ?? []).slice(0, 15).map((tag) => compactText(tag, 40))
-      ),
-      ...referenceSample.flatMap((video) =>
-        video.originalTitle ? [compactText(video.originalTitle, 80)] : []
-      ),
-      ...parts
-        .slice(0, SERIES_UPDATE_FINGERPRINT_TITLE_PARTS)
-        .map((part) => compactText(part.title, 100)),
-      ...referenceSample.map((video) => compactText(video.description, 160))
-    ]
-      .filter(Boolean)
-      .join('\n')
-      .slice(0, SEMANTIC_MAX_TEXT_LENGTH)
-
-    const needsFingerprint = !semanticFingerprint
-    if (needsOrigin && !series.originCountryManual) {
-      aiOriginCountry = readCachedAiOrigin(seriesAiText)
-    }
-    const wantsAiOrigin =
-      needsOrigin && !series.originCountryManual && aiOriginCountry === undefined
-    const entries = [
-      ...(needsFingerprint || wantsAiOrigin
-        ? [
-            {
-              id: 'series',
-              text: seriesAiText,
-              ...(needsFingerprint ? {} : { originOnly: true })
-            }
-          ]
-        : []),
-      ...(needsFingerprint
-        ? candidatesForFingerprint.map((candidate) => ({
-            id: candidate.video.videoId,
-            text: [
-              candidate.video.title,
-              candidate.video.originalTitle,
-              candidate.descriptionTitle
-            ]
-              .filter(Boolean)
-              .join('\n')
-          }))
-        : [])
-    ]
-
-    if (entries.length > 0) {
-      try {
-        const analyses = await analyzeSemanticEntries(semanticEndpoint, entries)
-        const seriesAnalysis = analyses.get('series')
-        if (!semanticFingerprint) semanticFingerprint = seriesAnalysis?.fingerprint
-        if (wantsAiOrigin && seriesAnalysis?.originCountry !== undefined) {
-          aiOriginCountry = seriesAnalysis.originCountry
-          writeCachedAiOrigin(seriesAiText, aiOriginCountry)
-        }
-
-        if (semanticFingerprint) {
-          const rankedById = new Map(
-            ranked.map((candidate, index) => [candidate.video.videoId, index])
-          )
-          for (const candidate of candidatesForFingerprint) {
-            const similarity = semanticSimilarity(
-              semanticFingerprint,
-              analyses.get(candidate.video.videoId)?.fingerprint
-            )
-            if (similarity < SERIES_UPDATE_SEMANTIC_MIN_SIMILARITY) continue
-
-            const existingIndex = rankedById.get(candidate.video.videoId)
-            const baseScore =
-              existingIndex == null
-                ? Math.max(candidate.score, SERIES_UPDATE_SEMANTIC_MIN_SCORE)
-                : candidate.score
-            const enhanced = {
-              ...candidate,
-              score: Math.min(
-                100,
-                baseScore + Math.round(similarity * SERIES_UPDATE_SEMANTIC_SCORE_WEIGHT)
-              )
-            }
-            if (existingIndex == null) {
-              rankedById.set(candidate.video.videoId, ranked.length)
-              ranked.push(enhanced)
-            } else {
-              ranked[existingIndex] = enhanced
-            }
-          }
-        }
-      } catch (cause) {
-        const detail =
-          cause instanceof Error
-            ? cause.message
-            : 'Error desconocido al consultar el servicio semántico.'
-        const safeDetail = detail.slice(0, SERIES_UPDATE_MAX_ERROR_LENGTH)
-        warnings.push(
-          `No se pudo analizar la similitud semántica (${safeDetail}); se usarán las coincidencias habituales.`
-        )
-      }
-    }
-  }
+  const semanticResult = await analyzeSeriesUpdateSemantic({
+    series,
+    semanticEndpoint,
+    ranked,
+    semanticPool,
+    recentPool,
+    referenceVideos,
+    manualAliases,
+    channelTitle,
+    parts
+  })
+  ranked = semanticResult.ranked
+  warnings.push(...semanticResult.warnings)
 
   const detectedOriginCountry = detectOriginCountryFromMetadata({
     title: series.title,
@@ -593,7 +385,7 @@ export async function discoverSeriesUpdates(
   const originCountry =
     detectedOriginCountry !== 'unknown'
       ? detectedOriginCountry
-      : (aiOriginCountry ?? 'unknown')
+      : (semanticResult.aiOriginCountry ?? 'unknown')
 
   ranked.sort((a, b) => b.score - a.score)
   const candidates = ranked
@@ -623,7 +415,7 @@ export async function discoverSeriesUpdates(
     channelId,
     channelTitle: channelTitle || undefined,
     channelUrl,
-    semanticFingerprint,
+    semanticFingerprint: semanticResult.semanticFingerprint,
     originCountry,
     warnings,
     quotaExceeded

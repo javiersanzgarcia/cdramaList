@@ -58,10 +58,6 @@ export function combineKeywordConfidence(
   return normalizeKeywordConfidence(confidence)
 }
 
-/**
- * Limpia la lista de alias: cadenas recortadas, sin duplicados (sin distinguir
- * mayúsculas) y con un límite para no disparar la consulta de búsqueda.
- */
 export function normalizeAliases(value: unknown): string[] {
   if (!Array.isArray(value)) return []
 

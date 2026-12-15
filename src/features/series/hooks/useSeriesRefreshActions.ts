@@ -1,0 +1,297 @@
+import { useRef } from 'react'
+import type { Dispatch, SetStateAction } from 'react'
+import type { ChapterCandidate, SeriesRefreshResult } from '@/features/discovery/types'
+import { discoverSeriesUpdates } from '@/features/discovery/services/seriesUpdates'
+import { YouTubeError } from '@/features/discovery/services/youtubeApi'
+import { useYouTubeConfiguration } from '@/features/discovery/hooks/useYouTubeConfiguration'
+import { APP_CONFIGURATION } from '@/config/appConfiguration'
+import {
+  FAVORITES_MAX_GLOBAL_SEARCHES,
+  YOUTUBE_CHANNEL_FALLBACK
+} from '@/features/discovery/services/constants'
+import {
+  filterRemovedParts,
+  mergeParts,
+  reconcileCompletedStatus,
+  selectFavoritesForRefresh
+} from '@/features/series/services/series'
+import { shouldRedetectOriginCountry } from '@/features/series/services/origin'
+import type {
+  RefreshFavoritesResult,
+  Series
+} from '@/features/series/types'
+import type { DriveSync } from '@/features/sync/types'
+
+interface UseSeriesRefreshActionsOptions {
+  series: Series[]
+  setSeries: Dispatch<SetStateAction<Series[]>>
+  drive: Pick<DriveSync, 'connected' | 'syncNow'>
+}
+
+export function useSeriesRefreshActions({
+  series,
+  setSeries,
+  drive
+}: UseSeriesRefreshActionsOptions) {
+  const { apiKey, youtubeConfigured } = useYouTubeConfiguration()
+  const { semanticEndpoint } = APP_CONFIGURATION
+  const favoritesRunningRef = useRef(false)
+
+  function updateSeries(updater: (current: Series[]) => Series[]) {
+    setSeries((current) => updater(current))
+  }
+
+  async function handleRefreshSeries(item: Series): Promise<SeriesRefreshResult> {
+    if (!youtubeConfigured) {
+      throw new Error('Configura la clave de YouTube en Ajustes para buscar capítulos nuevos.')
+    }
+
+    const update = await discoverSeriesUpdates(item, apiKey, semanticEndpoint)
+    const learnedFingerprint = !item.semanticFingerprint && Boolean(update.semanticFingerprint)
+    const learnedOrigin =
+      shouldRedetectOriginCountry(item.originCountry, item.originCountryManual) &&
+      Boolean(update.originCountry && update.originCountry !== 'unknown')
+
+    if (
+      update.added.length === 0 &&
+      !learnedFingerprint &&
+      !learnedOrigin &&
+      !update.titlesUpdated
+    ) {
+      return {
+        added: 0,
+        candidates: update.candidates,
+        parts: update.parts,
+        warnings: update.warnings,
+        synced: false
+      }
+    }
+
+    let nextSeries: Series[] = series
+    updateSeries((current) => {
+      nextSeries = current.map((existing) => {
+        if (existing.id !== item.id || existing.deletedAt) return existing
+
+        const parts = filterRemovedParts(
+          mergeParts(existing.parts, update.parts),
+          existing.removedParts
+        )
+
+        return {
+          ...existing,
+          channelId: existing.channelId ?? update.channelId,
+          channelTitle:
+            existing.channelTitle === YOUTUBE_CHANNEL_FALLBACK && update.channelTitle
+              ? update.channelTitle
+              : existing.channelTitle,
+          channelUrl: existing.channelUrl ?? update.channelUrl,
+          parts,
+          originCountry: shouldRedetectOriginCountry(
+            existing.originCountry,
+            existing.originCountryManual
+          )
+            ? (update.originCountry ?? existing.originCountry)
+            : existing.originCountry,
+          status:
+            update.added.length > 0
+              ? reconcileCompletedStatus(existing.status, existing.watched, parts)
+              : existing.status,
+          semanticFingerprint: update.semanticFingerprint ?? existing.semanticFingerprint,
+          updatedAt: Date.now()
+        }
+      })
+      return nextSeries
+    })
+
+    const synced = drive.connected ? await drive.syncNow(nextSeries) : false
+
+    return {
+      added: update.added.length,
+      candidates: update.candidates,
+      parts: nextSeries.find((existing) => existing.id === item.id)?.parts ?? update.parts,
+      warnings: update.warnings,
+      synced
+    }
+  }
+
+  function discardCandidate(item: Series, videoId: string) {
+    updateSeries((current) =>
+      current.map((existing) =>
+        existing.id === item.id
+          ? {
+              ...existing,
+              discardedCandidates: [
+                ...new Set([...(existing.discardedCandidates ?? []), videoId])
+              ],
+              updatedAt: Date.now()
+            }
+          : existing
+      )
+    )
+  }
+
+  async function handleRefreshFavorites(): Promise<RefreshFavoritesResult> {
+    if (favoritesRunningRef.current) {
+      return {
+        updatedIds: [],
+        candidatesById: {},
+        failed: 0,
+        warnings: [],
+        syncFailed: false,
+        skipped: 0,
+        remaining: 0
+      }
+    }
+
+    favoritesRunningRef.current = true
+
+    try {
+      if (!youtubeConfigured) {
+        throw new Error(
+          'Configura la clave de YouTube en Ajustes para buscar capítulos nuevos.'
+        )
+      }
+
+      const favorites = series.filter((item) => item.favorite && !item.deletedAt)
+      if (favorites.length === 0) {
+        return {
+          updatedIds: [],
+          candidatesById: {},
+          failed: 0,
+          warnings: [],
+          syncFailed: false,
+          skipped: 0,
+          remaining: 0
+        }
+      }
+
+      const { selected, skipped, remaining } = selectFavoritesForRefresh(favorites)
+      if (selected.length === 0) {
+        return {
+          updatedIds: [],
+          candidatesById: {},
+          failed: 0,
+          warnings: [],
+          syncFailed: false,
+          skipped,
+          remaining: 0
+        }
+      }
+
+      let next = series
+      const markedById = new Map<string, Series>()
+      const updatedIds: string[] = []
+      const candidatesById: Record<string, ChapterCandidate[]> = {}
+      const warnings = new Set<string>()
+      let failed = 0
+      let markedCount = 0
+      let quotaReached = false
+
+      for (const favorite of selected) {
+        const current = next.find((item) => item.id === favorite.id) ?? favorite
+        const refreshedAt = Date.now()
+
+        try {
+          const update = await discoverSeriesUpdates(current, apiKey, semanticEndpoint, {
+            maxGlobalSearches: FAVORITES_MAX_GLOBAL_SEARCHES
+          })
+
+          for (const warning of update.warnings) warnings.add(warning)
+
+          const hasNews = update.added.length > 0 || update.candidates.length > 0
+          const learnedFingerprint =
+            !current.semanticFingerprint && Boolean(update.semanticFingerprint)
+          const learnedOrigin =
+            shouldRedetectOriginCountry(current.originCountry, current.originCountryManual) &&
+            Boolean(update.originCountry && update.originCountry !== 'unknown')
+          const hasChanges =
+            hasNews || learnedFingerprint || learnedOrigin || update.titlesUpdated
+          const parts = hasChanges
+            ? filterRemovedParts(mergeParts(current.parts, update.parts), current.removedParts)
+            : current.parts
+          const shouldMark = !update.quotaExceeded
+          const merged: Series = {
+            ...current,
+            ...(hasChanges
+              ? {
+                  channelId: current.channelId ?? update.channelId,
+                  channelTitle:
+                    current.channelTitle === YOUTUBE_CHANNEL_FALLBACK && update.channelTitle
+                      ? update.channelTitle
+                      : current.channelTitle,
+                  channelUrl: current.channelUrl ?? update.channelUrl,
+                  parts,
+                  originCountry: shouldRedetectOriginCountry(
+                    current.originCountry,
+                    current.originCountryManual
+                  )
+                    ? (update.originCountry ?? current.originCountry)
+                    : current.originCountry,
+                  status:
+                    update.added.length > 0
+                      ? reconcileCompletedStatus(current.status, current.watched, parts)
+                      : current.status,
+                  semanticFingerprint:
+                    update.semanticFingerprint ?? current.semanticFingerprint,
+                  updatedAt: Date.now()
+                }
+              : {}),
+            ...(shouldMark ? { lastFavoritesRefreshAt: refreshedAt } : {})
+          }
+
+          if (hasChanges || shouldMark) {
+            next = next.map((item) => (item.id === current.id ? merged : item))
+            markedById.set(current.id, merged)
+          }
+          if (shouldMark) markedCount += 1
+
+          if (hasNews) {
+            updatedIds.push(current.id)
+            candidatesById[current.id] = update.candidates
+          }
+          if (update.quotaExceeded) quotaReached = true
+        } catch (caught) {
+          failed += 1
+          if (caught instanceof YouTubeError && caught.reason === 'quotaExceeded') {
+            quotaReached = true
+            warnings.add(
+              'Cuota diaria de búsquedas de YouTube agotada; se reinicia sobre las 09:00 (hora peninsular española).'
+            )
+          }
+        }
+
+        if (quotaReached) break
+      }
+
+      let syncFailed = false
+      if (markedById.size > 0) {
+        let nextSeries: Series[] = series
+        updateSeries((current) => {
+          nextSeries = current.map((item) => markedById.get(item.id) ?? item)
+          return nextSeries
+        })
+        if (drive.connected) {
+          syncFailed = !(await drive.syncNow(nextSeries))
+        }
+      }
+
+      return {
+        updatedIds,
+        candidatesById,
+        failed,
+        warnings: [...warnings],
+        syncFailed,
+        skipped,
+        remaining: remaining + (selected.length - markedCount)
+      }
+    } finally {
+      favoritesRunningRef.current = false
+    }
+  }
+
+  return {
+    handleRefreshSeries,
+    handleRefreshFavorites,
+    discardCandidate
+  }
+}

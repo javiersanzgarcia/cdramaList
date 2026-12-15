@@ -16,7 +16,7 @@ import { UI_LABELS } from '@/utils/constants'
 interface HomeViewProps {
   header: ReactNode
   series: Series[]
-  allSeries: Series[]
+  availableSeries: Series[]
   tags: Tag[]
   query: string
   filter: Filter
@@ -33,7 +33,7 @@ interface HomeViewProps {
 export const HomeView: React.FC<HomeViewProps> = ({
   header,
   series,
-  allSeries,
+  availableSeries,
   tags,
   query,
   filter,
@@ -46,9 +46,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onRefreshFavorites,
   onOpenSettings
 }) => {
-  const continueList = continueWatching(allSeries).slice(0, 8)
+  const continueList = continueWatching(availableSeries).slice(0, 8)
   const showContinue = query.trim().length === 0 && filter === 'all' && continueList.length > 0
-  const favoriteList = allSeries.filter((item) => item.favorite)
+  const favoriteList = availableSeries.filter((item) => item.favorite)
   const { favoritesBusy, favoritesMessage, handleRefreshFavorites } = useFavoritesRefresh({
     onRefreshFavorites
   })
@@ -90,7 +90,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
           <FavoritesRefreshPanel
             busy={favoritesBusy}
             message={favoritesMessage}
-            hasSuperFavorites={allSeries.some((item) => item.favorite && item.superFavorite)}
+            hasSuperFavorites={availableSeries.some(
+              (item) => item.favorite && item.superFavorite
+            )}
             onRefresh={() => void handleRefreshFavorites()}
           />
         )}
@@ -107,7 +109,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               />
             ))}
           </div>
-        ) : allSeries.length === 0 ? (
+        ) : availableSeries.length === 0 ? (
           <EmptyState
             icon={<Icon.Youtube className="size-6" />}
             title={UI_LABELS.emptyList}

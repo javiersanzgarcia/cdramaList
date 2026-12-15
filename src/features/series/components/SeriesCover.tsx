@@ -187,7 +187,7 @@ export const SeriesCover: React.FC<SeriesCoverProps> = ({
 
       {coverOpen && series.thumbnail && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-overlay/90 p-0 sm:p-4"
+          className="fixed inset-0 z-60 flex items-center justify-center bg-overlay/90 p-0 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-label={`Portada de ${series.title}`}

@@ -37,7 +37,7 @@ export function useReviewQueue({
     if (candidates && candidates.length === 0) handleNewsHandled(id)
   }
 
-  function openSeriesFromUi(item: Series) {
+  function openSeriesFromLibrary(item: Series) {
     openSeries(item)
     if (reviewQueue.includes(item.id) && (reviewCandidates[item.id] ?? []).length === 0) {
       handleNewsHandled(item.id)
@@ -51,7 +51,7 @@ export function useReviewQueue({
     if (rest.length > 0) openReviewSeries(rest[0], reviewCandidates[rest[0]] ?? [])
   }
 
-  function handleDeleteSeries(id: string) {
+  function deleteSeriesFromReview(id: string) {
     const wasReviewActive = reviewActiveId === id || reviewQueue[0] === id
     const rest = reviewQueue.filter((item) => item !== id)
 
@@ -83,10 +83,10 @@ export function useReviewQueue({
     setReviewCandidates,
     setReviewActiveId,
     openReviewSeries,
-    openSeriesFromUi,
+    openSeriesFromLibrary,
     reviewNext,
     handleNewsHandled,
-    handleDeleteSeries,
+    deleteSeriesFromReview,
     reviewRemaining
   }
 }

@@ -24,13 +24,15 @@ import { SeriesSheetHeader } from '@/features/series/components/SeriesSheetHeade
 import { SeriesStats } from '@/features/series/components/SeriesStats'
 import { SeriesTitleEditor } from '@/features/series/components/SeriesTitleEditor'
 import { UI_LABELS } from '@/utils/constants'
-import { useAppConfiguration } from '@/hooks/useAppConfiguration'
+import { APP_CONFIGURATION } from '@/config/appConfiguration'
 
-interface SeriesSheetProps {
-  series: Series
+interface SeriesSheetUiProps {
   refreshing: boolean
   onBusyChange: (busy: boolean) => void
   onClose: () => void
+}
+
+interface SeriesSheetActionsProps {
   onPlay: (series: Series, index: number) => void
   onToggleFavorite: (id: string) => void
   onToggleSuperFavorite: (id: string) => void
@@ -50,48 +52,57 @@ interface SeriesSheetProps {
   onUpdateAliases: (seriesId: string, aliases: string[]) => void
   onUpdateOriginCountry: (seriesId: string, originCountry: SeriesOriginCountry) => void
   onUpdateTitle: (seriesId: string, title: string) => void
-  tags: Tag[]
   onToggleTag: (seriesId: string, tagId: string) => void
   onCreateTag: (name: string) => string | null
   onFillDurations: (series: Series) => Promise<void>
   onDelete: (id: string) => void
+}
+
+interface SeriesSheetReviewProps {
   reviewRemaining: number
   onReviewNext: () => void
   initialCandidates: ChapterCandidate[]
   onNewsHandled: (seriesId: string) => void
 }
 
+interface SeriesSheetProps {
+  series: Series
+  tags: Tag[]
+  ui: SeriesSheetUiProps
+  actions: SeriesSheetActionsProps
+  review: SeriesSheetReviewProps
+}
+
 export const SeriesSheet: React.FC<SeriesSheetProps> = ({
   series,
-  refreshing,
-  onBusyChange,
-  onClose,
-  onPlay,
-  onToggleFavorite,
-  onToggleSuperFavorite,
-  onSetThumbnail,
-  onSetStatus,
-  onSetWatched,
-  onMovePart,
-  onRemovePart,
-  onAddParts,
-  onRefresh,
-  onAddCandidate,
-  onDiscardCandidate,
-  onUpdateAliases,
-  onUpdateOriginCountry,
-  onUpdateTitle,
   tags,
-  onToggleTag,
-  onCreateTag,
-  onFillDurations,
-  onDelete,
-  reviewRemaining,
-  onReviewNext,
-  initialCandidates,
-  onNewsHandled
+  ui,
+  actions,
+  review
 }) => {
-  const { semanticConfigured } = useAppConfiguration()
+  const { refreshing, onBusyChange, onClose } = ui
+  const {
+    onPlay,
+    onToggleFavorite,
+    onToggleSuperFavorite,
+    onSetThumbnail,
+    onSetStatus,
+    onSetWatched,
+    onMovePart,
+    onRemovePart,
+    onAddParts,
+    onRefresh,
+    onAddCandidate,
+    onDiscardCandidate,
+    onUpdateAliases,
+    onUpdateOriginCountry,
+    onUpdateTitle,
+    onToggleTag,
+    onCreateTag,
+    onFillDurations,
+    onDelete
+  } = actions
+  const { reviewRemaining, onReviewNext, initialCandidates, onNewsHandled } = review
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const [pendingStatus, setPendingStatus] = useState<SeriesStatus | null>(null)
   const handleClose = () => {
@@ -246,7 +257,7 @@ export const SeriesSheet: React.FC<SeriesSheetProps> = ({
           <SeriesRefreshPanel
             key={`refresh-${series.id}`}
             series={series}
-            semanticConfigured={semanticConfigured}
+            semanticConfigured={APP_CONFIGURATION.semanticConfigured}
             initialCandidates={initialCandidates}
             onRefresh={onRefresh}
             onAddCandidate={onAddCandidate}

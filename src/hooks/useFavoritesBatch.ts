@@ -40,7 +40,6 @@ export function useFavoritesBatch({
     try {
       const result = await handleRefreshFavorites()
       if (result.updatedIds.length > 0) {
-        // Se autoabre la primera serie con novedades y el resto espera en la cola.
         setReviewCandidates(result.candidatesById)
         setReviewQueue(result.updatedIds)
         openReviewSeries(result.updatedIds[0], result.candidatesById[result.updatedIds[0]])

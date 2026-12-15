@@ -1,0 +1,299 @@
+import type { Dispatch, SetStateAction } from 'react'
+import type {
+  Part,
+  PartMetaPatch,
+  Series,
+  SeriesDraft,
+  SeriesOriginCountry,
+  SeriesStatus
+} from '@/features/series/types'
+import type { Tag } from '@/features/tags/types'
+import type { PlayerState } from '@/types/app'
+import {
+  applyPartMeta,
+  clearPlaybackPositions,
+  createSeries,
+  mergeAliasesWithParts,
+  mergeSeries,
+  reconcileCompletedStatus,
+  setPlaybackPosition
+} from '@/features/series/services/series'
+import { reorderParts } from '@/features/series/services/parts'
+import { autoTagIdsForTitle } from '@/features/tags/services/tags'
+
+interface UseSeriesEditorActionsOptions {
+  series: Series[]
+  setSeries: Dispatch<SetStateAction<Series[]>>
+  tags: Tag[]
+  setSelectedSeriesId: Dispatch<SetStateAction<string | null>>
+  setPlayer: Dispatch<SetStateAction<PlayerState | null>>
+  setAddTargetId: Dispatch<SetStateAction<string | null>>
+  setAddOpen: Dispatch<SetStateAction<boolean>>
+}
+
+export function useSeriesEditorActions({
+  series,
+  setSeries,
+  tags,
+  setSelectedSeriesId,
+  setPlayer,
+  setAddTargetId,
+  setAddOpen
+}: UseSeriesEditorActionsOptions) {
+  function updateSeries(updater: (current: Series[]) => Series[]) {
+    setSeries((current) => updater(current))
+  }
+
+  function openSeries(item: Series) {
+    setSelectedSeriesId(item.id)
+  }
+
+  function playSeries(item: Series, index: number) {
+    const safeIndex = Math.min(Math.max(index, 0), Math.max(item.parts.length - 1, 0))
+    setPlayer({ seriesId: item.id, index: safeIndex })
+    updateSeries((current) =>
+      current.map((existing) =>
+        existing.id === item.id
+          ? { ...existing, lastOpenedAt: Date.now(), updatedAt: Date.now() }
+          : existing
+      )
+    )
+  }
+
+  function savePosition(seriesId: string, videoId: string, seconds: number) {
+    updateSeries((current) =>
+      current.map((item) => {
+        if (item.id !== seriesId || item.watched.includes(videoId) || item.deletedAt)
+          return item
+        return setPlaybackPosition(item, videoId, seconds)
+      })
+    )
+  }
+
+  function toggleFavorite(id: string) {
+    updateSeries((current) =>
+      current.map((item) => {
+        if (item.id !== id) return item
+        const favorite = !item.favorite
+        return {
+          ...item,
+          favorite,
+          superFavorite: favorite ? item.superFavorite : false,
+          updatedAt: Date.now()
+        }
+      })
+    )
+  }
+
+  function toggleSuperFavorite(id: string) {
+    updateSeries((current) =>
+      current.map((item) =>
+        item.id === id && item.favorite
+          ? { ...item, superFavorite: !item.superFavorite, updatedAt: Date.now() }
+          : item
+      )
+    )
+  }
+
+  function setSeriesThumbnail(id: string, thumbnail: string) {
+    updateSeries((current) =>
+      current.map((item) =>
+        item.id === id ? { ...item, thumbnail, updatedAt: Date.now() } : item
+      )
+    )
+  }
+
+  function setSeriesStatus(id: string, status: SeriesStatus) {
+    updateSeries((current) =>
+      current.map((item) => {
+        if (item.id !== id) return item
+
+        const partIds = item.parts.map((part) => part.videoId)
+        const watchedAll =
+          partIds.length > 0 && partIds.every((videoId) => item.watched.includes(videoId))
+        const watched =
+          status === 'completed'
+            ? [...new Set([...item.watched, ...partIds])]
+            : watchedAll
+              ? []
+              : item.watched
+        const sameWatched =
+          watched.length === item.watched.length &&
+          watched.every((videoId) => item.watched.includes(videoId))
+        if (status === item.status && sameWatched) return item
+
+        const changed: Series = { ...item, status, watched, updatedAt: Date.now() }
+        return sameWatched ? changed : clearPlaybackPositions(changed)
+      })
+    )
+  }
+
+  function updateAliases(id: string, aliases: string[]) {
+    updateSeries((current) =>
+      current.map((item) =>
+        item.id === id ? { ...item, aliases, updatedAt: Date.now() } : item
+      )
+    )
+  }
+
+  function updateOriginCountry(id: string, originCountry: SeriesOriginCountry) {
+    updateSeries((current) =>
+      current.map((item) =>
+        item.id === id
+          ? { ...item, originCountry, originCountryManual: true, updatedAt: Date.now() }
+          : item
+      )
+    )
+  }
+
+  function updatePartMeta(seriesId: string, videoId: string, patch: PartMetaPatch) {
+    updateSeries((current) =>
+      current.map((item) =>
+        item.id === seriesId ? applyPartMeta(item, videoId, patch) : item
+      )
+    )
+  }
+
+  function updateTitle(id: string, title: string) {
+    const nextTitle = title.trim().replace(/\s+/g, ' ')
+    if (nextTitle.length < 2) return
+
+    updateSeries((current) =>
+      current.map((item) => {
+        if (item.id !== id || nextTitle === item.title) return item
+
+        return {
+          ...item,
+          title: nextTitle,
+          aliases: mergeAliasesWithParts(item.aliases, item.parts, nextTitle),
+          updatedAt: Date.now()
+        }
+      })
+    )
+  }
+
+  function setWatched(seriesId: string, videoId: string, watched: boolean) {
+    updateSeries((current) =>
+      current.map((item) => {
+        if (item.id !== seriesId) return item
+
+        const already = item.watched.includes(videoId)
+        if (already === watched) return item
+
+        const nextWatched = watched
+          ? [...item.watched, videoId]
+          : item.watched.filter((id) => id !== videoId)
+        const coversAll =
+          item.parts.length > 0 &&
+          item.parts.every((part) => nextWatched.includes(part.videoId))
+        const changed: Series = {
+          ...item,
+          watched: nextWatched,
+          status: coversAll || item.status === 'completed' ? undefined : item.status,
+          updatedAt: Date.now()
+        }
+        return watched ? clearPlaybackPositions(changed, [videoId]) : changed
+      })
+    )
+  }
+
+  function movePart(seriesId: string, fromIndex: number, toIndex: number) {
+    updateSeries((current) =>
+      current.map((item) =>
+        item.id === seriesId
+          ? {
+              ...item,
+              parts: reorderParts(item.parts, fromIndex, toIndex),
+              updatedAt: Date.now()
+            }
+          : item
+      )
+    )
+  }
+
+  function removePart(seriesId: string, videoId: string) {
+    updateSeries((current) =>
+      current.map((item) => {
+        if (item.id !== seriesId) return item
+        if (!item.parts.some((part) => part.videoId === videoId)) return item
+
+        const parts = item.parts.filter((part) => part.videoId !== videoId)
+        const watched = item.watched.filter((id) => id !== videoId)
+        const removedAt = Date.now()
+
+        return {
+          ...item,
+          parts,
+          watched,
+          removedParts: { ...(item.removedParts ?? {}), [videoId]: removedAt },
+          discardedCandidates: [...new Set([...(item.discardedCandidates ?? []), videoId])],
+          status: reconcileCompletedStatus(item.status, watched, parts),
+          updatedAt: removedAt
+        }
+      })
+    )
+  }
+
+  function handleSave(draft: SeriesDraft, title: string, parts: Part[]) {
+    const existing = draft.existingSeriesId
+      ? series.find((item) => item.id === draft.existingSeriesId)
+      : undefined
+
+    if (existing) {
+      updateSeries((current) =>
+        current.map((item) =>
+          item.id === existing.id ? mergeSeries(item, draft, title, parts) : item
+        )
+      )
+      setSelectedSeriesId(existing.id)
+    } else {
+      const created = createSeries(draft, title, parts)
+      const tagIds = autoTagIdsForTitle(created.title, tags)
+      const seriesToAdd = tagIds.length > 0 ? { ...created, tagIds } : created
+      updateSeries((current) => [seriesToAdd, ...current])
+      setSelectedSeriesId(created.id)
+    }
+
+    setAddOpen(false)
+    setAddTargetId(null)
+  }
+
+  function deleteSeries(id: string) {
+    updateSeries((current) =>
+      current.map((item) =>
+        item.id === id ? { ...item, deletedAt: Date.now(), updatedAt: Date.now() } : item
+      )
+    )
+    setSelectedSeriesId((current) => (current === id ? null : current))
+    setPlayer((current) => (current?.seriesId === id ? null : current))
+    setAddTargetId((current) => (current === id ? null : current))
+    setAddOpen(false)
+  }
+
+  function handleAddParts(item: Series) {
+    setSelectedSeriesId(item.id)
+    setAddTargetId(item.id)
+    setAddOpen(true)
+  }
+
+  return {
+    updateSeries,
+    openSeries,
+    playSeries,
+    savePosition,
+    toggleFavorite,
+    toggleSuperFavorite,
+    setSeriesThumbnail,
+    setSeriesStatus,
+    updateAliases,
+    updateOriginCountry,
+    updateTitle,
+    updatePartMeta,
+    setWatched,
+    movePart,
+    removePart,
+    handleSave,
+    deleteSeries,
+    handleAddParts
+  }
+}

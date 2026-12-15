@@ -1,11 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
-  fetchGoogleUserInfo,
-  resolveAccessToken,
-  revokeGoogleToken,
-  tokenIsValid
-} from '@/features/sync/services/google'
-import {
   DriveError,
   pullFromDrive,
   pushToDrive,
@@ -26,7 +20,6 @@ import {
   DRIVE_CLEANUP_INTERVAL_MS
 } from '@/features/sync/services/constants'
 import type {
-  AccessToken,
   DrivePersistenceState,
   DriveSync,
   DriveSyncStatus,
@@ -36,6 +29,7 @@ import type {
 import type { Series } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
 import { useAppStore } from '@/store/appStore'
+import { useDriveAuth } from '@/features/sync/hooks/useDriveAuth'
 
 type DriveState = DrivePersistenceState
 
@@ -66,14 +60,9 @@ export function useDriveSync({
   const tagsRef = useRef(tags)
   const lastSyncedSeriesRef = useRef<Series[] | null>(null)
   const lastSyncedTagsRef = useRef<Tag[] | null>(null)
-  const tokenRef = useRef<AccessToken | null>(null)
-  const tokenPromiseRef = useRef<Promise<AccessToken> | null>(null)
   const fileIdRef = useRef<string | null>(state.fileId ?? null)
-  const connectedRef = useRef(false)
   const runningRef = useRef(false)
   const restoredRef = useRef(false)
-
-  const onUserRef = useRef(onUser)
 
   useEffect(() => {
     seriesRef.current = series
@@ -82,10 +71,6 @@ export function useDriveSync({
   useEffect(() => {
     tagsRef.current = tags
   }, [tags])
-
-  useEffect(() => {
-    onUserRef.current = onUser
-  }, [onUser])
 
   const signature = useMemo(() => syncSignature(series, tags), [series, tags])
   const dirty = connected && lastSyncedSignature !== null && signature !== lastSyncedSignature
@@ -97,71 +82,26 @@ export function useDriveSync({
     [setState]
   )
 
-  const getToken = useCallback(
-    async (prompt: '' | 'none' | 'consent') => {
-      if (!clientId) {
-        throw new Error('Falta configurar el Client ID de Google.')
-      }
-
-      if (tokenRef.current && tokenIsValid(tokenRef.current)) {
-        return tokenRef.current.token
-      }
-
-      if (tokenPromiseRef.current) {
-        const pending = await tokenPromiseRef.current
-        return pending.token
-      }
-
-      const request = resolveAccessToken(clientId, prompt, tokenRef.current)
-      tokenPromiseRef.current = request
-
-      try {
-        const token = await request
-        tokenRef.current = token
-        return token.token
-      } finally {
-        tokenPromiseRef.current = null
-      }
-    },
-    [clientId]
-  )
+  const {
+    connectedRef,
+    getToken,
+    authenticate,
+    clearAuthentication,
+    revokeCurrentToken
+  } = useDriveAuth({ clientId, onUser, saveState })
 
   const handleDriveError = useCallback(
     (cause: unknown) => {
       if (cause instanceof DriveError && cause.code === 'auth') {
-        tokenRef.current = null
-        tokenPromiseRef.current = null
-        connectedRef.current = false
+        clearAuthentication()
         setConnected(false)
-        onUserRef.current(null)
         saveState({ enabled: false, email: undefined })
       }
 
       setStatus('error')
       setMessage({ kind: 'error', text: errorMessage(cause) })
     },
-    [saveState]
-  )
-
-  const authenticate = useCallback(
-    async (prompt: '' | 'none' | 'consent') => {
-      const token = await getToken(prompt)
-      const user = await fetchGoogleUserInfo(token)
-      const expectedEmail = useAppStore.getState().drive.email
-      if (expectedEmail && user.email && expectedEmail !== user.email) {
-        throw new DriveError(
-          'La cuenta de Google no coincide con la cuenta conectada. Vuelve a iniciar sesión con la cuenta correcta.',
-          'auth'
-        )
-      }
-
-      onUserRef.current(user)
-      saveState({ enabled: true, email: user.email })
-      connectedRef.current = true
-      setConnected(true)
-      return token
-    },
-    [getToken, saveState]
+    [clearAuthentication, saveState]
   )
 
   const syncWithToken = useCallback(
@@ -291,7 +231,7 @@ export function useDriveSync({
         setBusy(false)
       }
     },
-    [handleDriveError, saveState, setSeries, setTags]
+    [handleDriveError, saveState, setSeries, setTags, connectedRef]
   )
 
   const connect = useCallback(async (): Promise<boolean> => {
@@ -324,7 +264,7 @@ export function useDriveSync({
       handleDriveError(cause)
       return false
     }
-  }, [clientId, authenticate, handleDriveError, syncWithToken])
+  }, [clientId, authenticate, handleDriveError, syncWithToken, connectedRef])
 
   const syncNow = useCallback(
     async (seriesOverride?: Series[], tagsOverride?: Tag[]) => {
@@ -340,7 +280,7 @@ export function useDriveSync({
         return false
       }
     },
-    [connect, getToken, handleDriveError, syncWithToken]
+    [connect, getToken, handleDriveError, syncWithToken, connectedRef]
   )
 
   const upload = useCallback(async () => {
@@ -400,7 +340,7 @@ export function useDriveSync({
       runningRef.current = false
       setBusy(false)
     }
-  }, [authenticate, getToken, handleDriveError, saveState])
+  }, [authenticate, getToken, handleDriveError, saveState, connectedRef])
 
   const download = useCallback(async () => {
     if (runningRef.current) return
@@ -477,7 +417,7 @@ export function useDriveSync({
       runningRef.current = false
       setBusy(false)
     }
-  }, [authenticate, getToken, handleDriveError, saveState, setSeries, setTags])
+  }, [authenticate, getToken, handleDriveError, saveState, setSeries, setTags, connectedRef])
 
   const pullAndPush = useCallback(async () => {
     if (!connectedRef.current || runningRef.current) return
@@ -488,7 +428,7 @@ export function useDriveSync({
     } catch (cause) {
       handleDriveError(cause)
     }
-  }, [getToken, handleDriveError, syncWithToken])
+  }, [getToken, handleDriveError, syncWithToken, connectedRef])
 
   const disconnect = useCallback(() => {
     const confirmed = window.confirm(
@@ -496,14 +436,10 @@ export function useDriveSync({
     )
     if (!confirmed) return
 
-    const token = tokenRef.current?.token
-    if (token) revokeGoogleToken(token)
-
-    tokenRef.current = null
+    revokeCurrentToken()
     fileIdRef.current = null
     lastSyncedSeriesRef.current = null
     lastSyncedTagsRef.current = null
-    connectedRef.current = false
     setConnected(false)
     setLastSyncedSignature(null)
     setStatus('disconnected')
@@ -517,8 +453,7 @@ export function useDriveSync({
       fileId: undefined,
       lastSyncedAt: undefined
     })
-    onUserRef.current(null)
-  }, [saveState])
+  }, [revokeCurrentToken, saveState])
 
   const setAuto = useCallback((auto: boolean) => saveState({ auto }), [saveState])
 
@@ -538,7 +473,7 @@ export function useDriveSync({
         handleDriveError(cause)
       }
     })()
-  }, [clientId, state.enabled, authenticate, syncWithToken, handleDriveError])
+  }, [clientId, state.enabled, authenticate, syncWithToken, handleDriveError, connectedRef])
 
   useEffect(() => {
     if (!connected || !state.auto || busy) return
@@ -585,7 +520,15 @@ export function useDriveSync({
 
     document.addEventListener('visibilitychange', checkConnection)
     return () => document.removeEventListener('visibilitychange', checkConnection)
-  }, [clientId, state.enabled, authenticate, syncWithToken, pullAndPush, handleDriveError])
+  }, [
+    clientId,
+    state.enabled,
+    authenticate,
+    syncWithToken,
+    pullAndPush,
+    handleDriveError,
+    connectedRef
+  ])
 
   return {
     configured: Boolean(clientId),

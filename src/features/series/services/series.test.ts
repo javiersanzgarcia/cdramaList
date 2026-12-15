@@ -51,7 +51,6 @@ describe('series model', () => {
     expect(seriesStatus(makeSeries())).toBe('planned')
     expect(seriesStatus(makeSeries({ watched: ['a'] }))).toBe('watching')
     expect(seriesStatus(makeSeries({ watched: ['a', 'b'] }))).toBe('completed')
-    // Todas vistas: manda sobre un estado manual no coherente.
     expect(seriesStatus(makeSeries({ watched: ['a', 'b'], status: 'watching' }))).toBe(
       'completed'
     )
@@ -118,7 +117,6 @@ describe('series model', () => {
 
     const result = selectFavoritesForRefresh(favorites, now, 1)
 
-    // La superfavorita entra siempre y no consume el hueco de las normales.
     expect(result.selected.map((item) => item.id)).toEqual(['super', 'normal-pendiente'])
     expect(result.skipped).toBe(1)
     expect(result.remaining).toBe(0)
@@ -129,7 +127,6 @@ describe('series model', () => {
       makeSeries({ id: 'super', favorite: true, superFavorite: true }),
       makeSeries({ id: 'favorita', favorite: true }),
       makeSeries({ id: 'normal' }),
-      // Aunque llegue una marca huérfana, sin favorita no cuenta.
       makeSeries({ id: 'huerfana', favorite: false, superFavorite: true })
     ]
 

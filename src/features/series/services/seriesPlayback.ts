@@ -90,7 +90,6 @@ export function nextPartIndex(series: Series): number {
   return index === -1 ? 0 : index
 }
 
-/** Segundos desde los que debe empezar una parte al abrir el reproductor. */
 export function resumeSeconds(series: Series, index: number): number {
   return series.parts[index]?.playback?.seconds ?? 0
 }

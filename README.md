@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.21.0
+
+- **Código más legible por dominios.** El estado de UI, las acciones de series, la sincronización, las consultas de actualización y el servicio de series se separan en módulos independientes; los contratos se agrupan por responsabilidad y se eliminan comentarios narrativos redundantes.
+
 ## Novedades de la 1.20.1
 
 - **Store Zustand nombrado correctamente.** El módulo global pasa de `context` a `store`, reflejando su responsabilidad real.

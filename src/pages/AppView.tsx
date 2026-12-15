@@ -16,17 +16,21 @@ export const AppView: React.FC<AppViewProps> = ({ controller }) => {
     navigation,
     install,
     overlays,
-    data,
+    libraryData,
     account,
-    actions,
+    seriesActions,
+    tagActions,
+    navigationActions,
     review,
+    reviewActions,
     persistence,
     showFloatingActions
   } = controller
   const { tab, setTab } = navigation
   const { canInstall, promptInstall } = install
   const { googleUser, drive } = account
-  const { series, tags, allTags, filtered, tagCounts, watchedParts, favoriteCount } = data
+  const { series, tags, storedTags, filtered, tagCounts, watchedParts, favoriteCount } =
+    libraryData
   const {
     accountOpen,
     setAccountOpen,
@@ -65,17 +69,17 @@ export const AppView: React.FC<AppViewProps> = ({ controller }) => {
               />
             }
             series={filtered}
-            allSeries={series}
+            availableSeries={series}
             tags={tags}
             query={navigation.query}
             filter={navigation.filter}
             onQueryChange={navigation.setQuery}
             onFilterChange={navigation.setFilter}
-            onOpen={actions.openSeriesFromUi}
-            onPlay={actions.playSeries}
-            onToggleFavorite={actions.toggleFavorite}
-            onAdd={actions.openAdd}
-            onRefreshFavorites={actions.refreshFavorites}
+            onOpen={seriesActions.openSeriesFromLibrary}
+            onPlay={seriesActions.playSeries}
+            onToggleFavorite={seriesActions.toggleFavorite}
+            onAdd={navigationActions.openAdd}
+            onRefreshFavorites={seriesActions.refreshFavorites}
             onOpenSettings={() => setTab('settings')}
           />
         )}
@@ -105,9 +109,9 @@ export const AppView: React.FC<AppViewProps> = ({ controller }) => {
             onTagFilterChange={navigation.setTagFilter}
             onListFilterChange={navigation.setListFilter}
             onManageTags={() => setTagManagerOpen(true)}
-            onOpen={actions.openSeriesFromUi}
-            onToggleFavorite={actions.toggleFavorite}
-            onAdd={actions.openAdd}
+            onOpen={seriesActions.openSeriesFromLibrary}
+            onToggleFavorite={seriesActions.toggleFavorite}
+            onAdd={navigationActions.openAdd}
             newChapterSeriesIds={review.queue}
           />
         )}
@@ -142,41 +146,47 @@ export const AppView: React.FC<AppViewProps> = ({ controller }) => {
         onReview={() =>
           review.openReviewSeries(review.queue[0], review.candidates[review.queue[0]] ?? [])
         }
-        onAddSeries={actions.openAdd}
+        onAddSeries={navigationActions.openAdd}
         seriesSheet={
           selectedSeries && !player
             ? {
                 series: selectedSeries,
-                refreshing,
-                onBusyChange: (busy) => {
-                  setBusyOperation('series')
-                  setRefreshing(busy)
-                },
-                onClose: closeSeries,
-                onPlay: actions.playSeries,
-                onToggleFavorite: actions.toggleFavorite,
-                onToggleSuperFavorite: actions.toggleSuperFavorite,
-                onSetThumbnail: actions.setSeriesThumbnail,
-                onSetStatus: actions.setSeriesStatus,
-                onSetWatched: actions.setWatched,
-                onMovePart: actions.movePart,
-                onRemovePart: actions.removePart,
-                onAddParts: actions.handleAddParts,
-                onRefresh: actions.handleRefreshSeries,
-                onAddCandidate: actions.handleAddCandidate,
-                onDiscardCandidate: actions.discardCandidate,
-                onUpdateAliases: actions.updateAliases,
-                onUpdateOriginCountry: actions.updateOriginCountry,
-                onUpdateTitle: actions.updateTitle,
                 tags,
-                onToggleTag: actions.toggleSeriesTag,
-                onCreateTag: actions.createTag,
-                onFillDurations: actions.fillMissingDurations,
-                onDelete: actions.handleDeleteSeries,
-                reviewRemaining: review.remaining,
-                onReviewNext: review.reviewNext,
-                initialCandidates: review.candidates[selectedSeries.id] ?? [],
-                onNewsHandled: review.handleNewsHandled
+                ui: {
+                  refreshing,
+                  onBusyChange: (busy) => {
+                    setBusyOperation('series')
+                    setRefreshing(busy)
+                  },
+                  onClose: closeSeries
+                },
+                actions: {
+                  onPlay: seriesActions.playSeries,
+                  onToggleFavorite: seriesActions.toggleFavorite,
+                  onToggleSuperFavorite: seriesActions.toggleSuperFavorite,
+                  onSetThumbnail: seriesActions.setSeriesThumbnail,
+                  onSetStatus: seriesActions.setSeriesStatus,
+                  onSetWatched: seriesActions.setWatched,
+                  onMovePart: seriesActions.movePart,
+                  onRemovePart: seriesActions.removePart,
+                  onAddParts: seriesActions.handleAddParts,
+                  onRefresh: seriesActions.handleRefreshSeries,
+                  onAddCandidate: seriesActions.handleAddCandidate,
+                  onDiscardCandidate: seriesActions.discardCandidate,
+                  onUpdateAliases: seriesActions.updateAliases,
+                  onUpdateOriginCountry: seriesActions.updateOriginCountry,
+                  onUpdateTitle: seriesActions.updateTitle,
+                  onToggleTag: tagActions.toggleSeriesTag,
+                  onCreateTag: tagActions.createTag,
+                  onFillDurations: seriesActions.fillMissingDurations,
+                  onDelete: reviewActions.deleteSeriesFromReview
+                },
+                review: {
+                  reviewRemaining: review.remaining,
+                  onReviewNext: review.reviewNext,
+                  initialCandidates: review.candidates[selectedSeries.id] ?? [],
+                  onNewsHandled: review.handleNewsHandled
+                }
               }
             : null
         }
@@ -186,10 +196,10 @@ export const AppView: React.FC<AppViewProps> = ({ controller }) => {
                 series: playerSeries,
                 startIndex: player?.index ?? 0,
                 onClose: () => setPlayer(null),
-                onSetWatched: actions.setWatched,
-                onSavePosition: actions.savePosition,
-                onUpdatePartMeta: actions.updatePartMeta,
-                onFillDurations: actions.fillMissingDurations
+                onSetWatched: seriesActions.setWatched,
+                onSavePosition: seriesActions.savePosition,
+                onUpdatePartMeta: seriesActions.updatePartMeta,
+                onFillDurations: seriesActions.fillMissingDurations
               }
             : null
         }
@@ -199,7 +209,7 @@ export const AppView: React.FC<AppViewProps> = ({ controller }) => {
                 series,
                 targetSeries: addTarget ?? undefined,
                 onClose: closeAdd,
-                onSave: actions.handleSave,
+                onSave: seriesActions.handleSave,
                 onOpenSettings: openSettingsFromAdd
               }
             : null
@@ -216,12 +226,12 @@ export const AppView: React.FC<AppViewProps> = ({ controller }) => {
         tagSheet={
           tagManagerOpen
             ? {
-                tags: allTags,
+                tags: storedTags,
                 counts: tagCounts,
                 onClose: () => setTagManagerOpen(false),
-                onCreate: actions.createTag,
-                onRename: actions.renameTag,
-                onDelete: actions.deleteTag
+                onCreate: tagActions.createTag,
+                onRename: tagActions.renameTag,
+                onDelete: tagActions.deleteTag
               }
             : null
         }

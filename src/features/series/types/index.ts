@@ -1,8 +1,4 @@
 import type { ChapterCandidate } from '@/features/discovery/types'
-import type { Dispatch, SetStateAction } from 'react'
-import type { PlayerState } from '@/types/app'
-import type { DriveSync } from '@/features/sync/types'
-import type { Tag } from '@/features/tags/types'
 
 export type SeriesStatus = 'watching' | 'planned' | 'completed'
 
@@ -81,11 +77,6 @@ export interface Series {
   parts: Part[]
   watched: string[]
   favorite: boolean
-  /**
-   * Superfavorita: se revisa siempre en «Actualizar todas las favoritas», sin
-   * esperar el periodo de 48 horas. Solo puede estar activa si `favorite` lo
-   * está; al quitar la favorita se desactiva.
-   */
   superFavorite?: boolean
   tagIds?: string[]
   status?: SeriesStatus
@@ -123,24 +114,12 @@ export interface SeriesSuggestion {
   reasonTagIds: string[]
 }
 
-export interface UseSeriesActionsOptions {
-  series: Series[]
-  setSeries: Dispatch<SetStateAction<Series[]>>
-  tags: Tag[]
-  drive: Pick<DriveSync, 'connected' | 'syncNow'>
-  setSelectedSeriesId: Dispatch<SetStateAction<string | null>>
-  setPlayer: Dispatch<SetStateAction<PlayerState | null>>
-  setAddTargetId: Dispatch<SetStateAction<string | null>>
-  setAddOpen: Dispatch<SetStateAction<boolean>>
-}
-
 export interface RefreshFavoritesResult {
   updatedIds: string[]
   candidatesById: Record<string, ChapterCandidate[]>
   failed: number
   warnings: string[]
   syncFailed: boolean
-  /** Favoritas omitidas por haberse buscado hace menos de 48 horas. */
   skipped: number
   remaining: number
 }

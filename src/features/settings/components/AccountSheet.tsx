@@ -5,7 +5,7 @@ import type { DriveSync, GoogleUser } from '@/features/sync/types'
 import { useSheet } from '@/hooks/useSheet'
 import * as Icon from '@/components/Icons'
 import { UI_LABELS } from '@/utils/constants'
-import { useAppConfiguration } from '@/hooks/useAppConfiguration'
+import { APP_CONFIGURATION } from '@/config/appConfiguration'
 
 interface AccountSheetProps {
   user: GoogleUser | null
@@ -13,12 +13,8 @@ interface AccountSheetProps {
   onClose: () => void
 }
 
-export const AccountSheet: React.FC<AccountSheetProps> = ({
-  user,
-  drive,
-  onClose
-}) => {
-  const { clientId } = useAppConfiguration()
+export const AccountSheet: React.FC<AccountSheetProps> = ({ user, drive, onClose }) => {
+  const { googleClientId: clientId } = APP_CONFIGURATION
   useSheet(onClose)
 
   return (
@@ -35,7 +31,7 @@ export const AccountSheet: React.FC<AccountSheetProps> = ({
         className="absolute inset-0 animate-fade-in bg-overlay/70 backdrop-blur-sm"
       />
 
-      <div className="no-scrollbar relative max-h-[92dvh] w-full max-w-md animate-sheet-up overflow-y-auto overscroll-contain rounded-t-3xl border-t border-line bg-surface pb-[calc(env(safe-area-inset-bottom)_+_1rem)]">
+      <div className="no-scrollbar relative max-h-[92dvh] w-full max-w-md animate-sheet-up overflow-y-auto overscroll-contain rounded-t-3xl border-t border-line bg-surface pb-[calc(env(safe-area-inset-bottom)+1rem)]">
         <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line/80 bg-surface/95 px-4 py-3 backdrop-blur-xl">
           <div className="min-w-0">
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-bright">

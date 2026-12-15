@@ -4,36 +4,40 @@ import { useAppPersistence } from '@/hooks/useAppPersistence'
 import { useBusyGuard } from '@/hooks/useBusyGuard'
 import { useFavoritesBatch } from '@/hooks/useFavoritesBatch'
 import { useReviewQueue } from '@/hooks/useReviewQueue'
-import { filterSeries, watchedCount } from '@/features/series/services/series'
 import { useSeriesActions } from '@/features/series/hooks/useSeriesActions'
 import { useTagActions } from '@/features/tags/hooks/useTagActions'
 import { useDriveSync } from '@/features/sync/hooks/useDriveSync'
 import { useAppStore } from '@/store/appStore'
 import { LEGACY_CLEANUP_KEYS } from '@/store/constants'
 import { setYouTubeProxyUrl } from '@/features/discovery/services/constants'
-import { useAppConfiguration } from '@/hooks/useAppConfiguration'
-import { useAppUiState } from '@/hooks/useAppUiState'
+import { APP_CONFIGURATION } from '@/config/appConfiguration'
+import { useAppOverlaysState } from '@/hooks/useAppOverlaysState'
+import { useAppRefreshState } from '@/hooks/useAppRefreshState'
+import { useLibraryState } from '@/hooks/useLibraryState'
+import { useAppDerivedData } from '@/hooks/useAppDerivedData'
 
 const ENV_YOUTUBE_PROXY_URL = (import.meta.env.VITE_YOUTUBE_PROXY_URL ?? '').trim()
 
 setYouTubeProxyUrl(ENV_YOUTUBE_PROXY_URL)
 
 export function useAppController() {
-  const ui = useAppUiState()
-  const { clientId } = useAppConfiguration()
-  const allSeries = useAppStore((state) => state.series)
+  const library = useLibraryState()
+  const overlays = useAppOverlaysState()
+  const refresh = useAppRefreshState()
+  const { googleClientId } = APP_CONFIGURATION
+  const storedSeries = useAppStore((state) => state.series)
   const setSeries = useAppStore((state) => state.setSeries)
-  const series = useMemo(() => allSeries.filter((item) => !item.deletedAt), [allSeries])
-  const allTags = useAppStore((state) => state.tags)
+  const series = useMemo(() => storedSeries.filter((item) => !item.deletedAt), [storedSeries])
+  const storedTags = useAppStore((state) => state.tags)
   const setTags = useAppStore((state) => state.setTags)
-  const tags = useMemo(() => allTags.filter((tag) => !tag.deletedAt), [allTags])
+  const tags = useMemo(() => storedTags.filter((tag) => !tag.deletedAt), [storedTags])
   const googleUser = useAppStore((state) => state.googleUser)
   const setGoogleUser = useAppStore((state) => state.setGoogleUser)
   const drive = useDriveSync({
-    clientId,
-    series: allSeries,
+    clientId: googleClientId,
+    series: storedSeries,
     setSeries,
-    tags: allTags,
+    tags: storedTags,
     setTags,
     onUser: setGoogleUser
   })
@@ -63,18 +67,18 @@ export function useAppController() {
     handleAddCandidate,
     discardCandidate
   } = useSeriesActions({
-    series: allSeries,
+    series: storedSeries,
     setSeries,
     tags,
     drive,
-    setSelectedSeriesId: ui.setSelectedSeriesId,
-    setPlayer: ui.setPlayer,
-    setAddTargetId: ui.setAddTargetId,
-    setAddOpen: ui.setAddOpen
+    setSelectedSeriesId: overlays.setSelectedSeriesId,
+    setPlayer: overlays.setPlayer,
+    setAddTargetId: overlays.setAddTargetId,
+    setAddOpen: overlays.setAddOpen
   })
 
   const { createTag, renameTag, deleteTag, toggleSeriesTag } = useTagActions({
-    tags: allTags,
+    tags: storedTags,
     setTags,
     setSeries
   })
@@ -86,32 +90,32 @@ export function useAppController() {
     setReviewCandidates,
     setReviewActiveId,
     openReviewSeries,
-    openSeriesFromUi,
+    openSeriesFromLibrary,
     reviewNext,
     handleNewsHandled,
-    handleDeleteSeries,
+    deleteSeriesFromReview,
     reviewRemaining
   } = useReviewQueue({
-    selectedSeriesId: ui.selectedSeriesId,
-    setSelectedSeriesId: ui.setSelectedSeriesId,
+    selectedSeriesId: overlays.selectedSeriesId,
+    setSelectedSeriesId: overlays.setSelectedSeriesId,
     openSeries,
     deleteSeries
   })
 
   const { refreshFavorites } = useFavoritesBatch({
     handleRefreshFavorites,
-    setBusyOperation: ui.setBusyOperation,
-    setRefreshing: ui.setRefreshing,
+    setBusyOperation: refresh.setBusyOperation,
+    setRefreshing: refresh.setRefreshing,
     setReviewQueue,
     setReviewCandidates,
     openReviewSeries
   })
 
-  useBusyGuard(ui.refreshing)
+  useBusyGuard(refresh.refreshing)
 
   useEffect(() => {
     window.scrollTo({ top: 0 })
-  }, [ui.tab])
+  }, [library.tab])
 
   useEffect(() => {
     try {
@@ -121,53 +125,43 @@ export function useAppController() {
     }
   }, [])
 
-  const filtered = useMemo(
-    () => filterSeries(series, ui.query, ui.filter),
-    [series, ui.query, ui.filter]
-  )
-
-  const activeTagFilter =
-    ui.tagFilter !== 'all' && tags.some((tag) => tag.id === ui.tagFilter)
-      ? ui.tagFilter
-      : 'all'
-
-  const tagCounts = useMemo(() => {
-    const counts: Record<string, number> = {}
-    for (const item of series) {
-      for (const id of item.tagIds ?? []) counts[id] = (counts[id] ?? 0) + 1
-    }
-    return counts
-  }, [series])
-
-  const selectedSeries = ui.selectedSeriesId
-    ? (series.find((item) => item.id === ui.selectedSeriesId) ?? null)
-    : null
-  const player = ui.player
-  const playerSeries = player
-    ? (series.find((item) => item.id === player.seriesId) ?? null)
-    : null
-  const addTarget = ui.addTargetId
-    ? (series.find((item) => item.id === ui.addTargetId) ?? null)
-    : null
-
-  const watchedParts = useMemo(
-    () => series.reduce((total, item) => total + watchedCount(item), 0),
-    [series]
-  )
-  const favoriteCount = useMemo(() => series.filter((item) => item.favorite).length, [series])
+  const player = overlays.player
+  const {
+    filtered,
+    activeTagFilter,
+    tagCounts,
+    selectedSeries,
+    playerSeries,
+    addTarget,
+    watchedParts,
+    favoriteCount,
+    showFloatingActions
+  } = useAppDerivedData({
+    series,
+    tags,
+    tab: library.tab,
+    query: library.query,
+    filter: library.filter,
+    tagFilter: library.tagFilter,
+    selectedSeriesId: overlays.selectedSeriesId,
+    player,
+    addTargetId: overlays.addTargetId,
+    addOpen: overlays.addOpen,
+    reviewQueue
+  })
 
   function openAdd() {
-    ui.setAddTargetId(null)
-    ui.setAddOpen(true)
+    overlays.setAddTargetId(null)
+    overlays.setAddOpen(true)
   }
 
   function closeAdd() {
-    ui.setAddOpen(false)
-    ui.setAddTargetId(null)
+    overlays.setAddOpen(false)
+    overlays.setAddTargetId(null)
   }
 
   function closeSeries() {
-    ui.setSelectedSeriesId(null)
+    overlays.setSelectedSeriesId(null)
   }
 
   const {
@@ -177,89 +171,82 @@ export function useAppController() {
     importData: handleImport,
     importEncryptedData: handleImportEncrypted
   } = useAppPersistence({
-    allSeries,
-    allTags,
+    allSeries: storedSeries,
+    allTags: storedTags,
     updateSeries,
     setTags,
-    setTagFilter: ui.setTagFilter,
-    setListFilter: ui.setListFilter,
-    setListQuery: ui.setListQuery,
-    setListSort: ui.setListSort,
-    setTagManagerOpen: ui.setTagManagerOpen,
-    setSelectedSeriesId: ui.setSelectedSeriesId,
-    setPlayer: ui.setPlayer,
+    setTagFilter: library.setTagFilter,
+    setListFilter: library.setListFilter,
+    setListQuery: library.setListQuery,
+    setListSort: library.setListSort,
+    setTagManagerOpen: overlays.setTagManagerOpen,
+    setSelectedSeriesId: overlays.setSelectedSeriesId,
+    setPlayer: overlays.setPlayer,
     setReviewQueue,
     setReviewCandidates,
     setReviewActiveId,
-    setAddOpen: ui.setAddOpen,
-    setAddTargetId: ui.setAddTargetId
+    setAddOpen: overlays.setAddOpen,
+    setAddTargetId: overlays.setAddTargetId
   })
 
   function openSettingsFromAdd() {
     closeAdd()
-    ui.setSelectedSeriesId(null)
-    ui.setTab('settings')
+    overlays.setSelectedSeriesId(null)
+    library.setTab('settings')
   }
-
-  const showFloatingActions =
-    (reviewQueue.length > 0 || (ui.tab === 'list' && series.length > 0)) &&
-    !selectedSeries &&
-    !ui.player &&
-    !ui.addOpen
 
   return {
     navigation: {
-      tab: ui.tab,
-      setTab: ui.setTab,
-      query: ui.query,
-      setQuery: ui.setQuery,
-      filter: ui.filter,
-      setFilter: ui.setFilter,
-      listQuery: ui.listQuery,
-      setListQuery: ui.setListQuery,
-      listSort: ui.listSort,
-      setListSort: ui.setListSort,
-      listFilter: ui.listFilter,
-      setListFilter: ui.setListFilter,
+      tab: library.tab,
+      setTab: library.setTab,
+      query: library.query,
+      setQuery: library.setQuery,
+      filter: library.filter,
+      setFilter: library.setFilter,
+      listQuery: library.listQuery,
+      setListQuery: library.setListQuery,
+      listSort: library.listSort,
+      setListSort: library.setListSort,
+      listFilter: library.listFilter,
+      setListFilter: library.setListFilter,
       tagFilter: activeTagFilter,
-      setTagFilter: ui.setTagFilter
+      setTagFilter: library.setTagFilter
     },
     install: { canInstall, promptInstall },
     overlays: {
-      accountOpen: ui.accountOpen,
-      setAccountOpen: ui.setAccountOpen,
+      accountOpen: overlays.accountOpen,
+      setAccountOpen: overlays.setAccountOpen,
       selectedSeries,
       player,
       playerSeries,
-      addOpen: ui.addOpen,
+      addOpen: overlays.addOpen,
       addTarget,
       closeAdd,
       closeSeries,
       openSettingsFromAdd,
-      setPlayer: ui.setPlayer,
-      tagManagerOpen: ui.tagManagerOpen,
-      setTagManagerOpen: ui.setTagManagerOpen,
-      refreshing: ui.refreshing,
-      setRefreshing: ui.setRefreshing,
-      busyOperation: ui.busyOperation,
-      setBusyOperation: ui.setBusyOperation
+      setPlayer: overlays.setPlayer,
+      tagManagerOpen: overlays.tagManagerOpen,
+      setTagManagerOpen: overlays.setTagManagerOpen,
+      refreshing: refresh.refreshing,
+      setRefreshing: refresh.setRefreshing,
+      busyOperation: refresh.busyOperation,
+      setBusyOperation: refresh.setBusyOperation
     },
-    data: {
+    libraryData: {
       series,
-      allSeries,
+      storedSeries,
       tags,
-      allTags,
+      storedTags,
       filtered,
       tagCounts,
       watchedParts,
       favoriteCount
     },
     account: { googleUser, drive },
-    actions: {
-      openSeriesFromUi,
+    seriesActions: {
+      openSeriesFromLibrary,
       playSeries,
       toggleFavorite,
-      openAdd,
       refreshFavorites,
       toggleSuperFavorite,
       setSeriesThumbnail,
@@ -274,15 +261,22 @@ export function useAppController() {
       updateAliases,
       updateOriginCountry,
       updateTitle,
-      toggleSeriesTag,
-      createTag,
       fillMissingDurations,
-      handleDeleteSeries,
       savePosition,
       updatePartMeta,
-      renameTag,
-      deleteTag,
       handleSave
+    },
+    tagActions: {
+      toggleSeriesTag,
+      createTag,
+      renameTag,
+      deleteTag
+    },
+    navigationActions: {
+      openAdd
+    },
+    reviewActions: {
+      deleteSeriesFromReview
     },
     review: {
       queue: reviewQueue,

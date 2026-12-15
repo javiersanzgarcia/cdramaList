@@ -29,7 +29,6 @@ const PAUSED = YOUTUBE_PLAYER_PAUSED_STATE
 
 interface YouTubePlayerProps {
   videoId: string
-  /** Segundos desde los que se carga el vídeo, sin iniciarlo. */
   startSeconds?: number
   onEnded?: () => void
   onError?: () => void
@@ -37,7 +36,6 @@ interface YouTubePlayerProps {
 }
 
 export interface YouTubePlayerHandle {
-  /** Segundos actuales, para guardarlos al cambiar de parte o al cerrar. */
   getTime: () => number | null
 }
 
