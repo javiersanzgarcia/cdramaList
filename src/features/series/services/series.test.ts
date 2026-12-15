@@ -330,6 +330,20 @@ describe('series model', () => {
     fetchMock.mockRestore()
   })
 
+  it('elimina la serie sin capítulos aunque esté completada o en curso', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch')
+
+    const completed = makeSeries({ parts: [], status: 'completed' })
+    const watching = makeSeries({ id: 's2', parts: [], status: 'watching' })
+    const result = await cleanupUnavailableVideos([completed, watching])
+
+    expect(result.removedIds).toEqual(['s1', 's2'])
+    expect(result.series[0]?.deletedAt).toEqual(expect.any(Number))
+    expect(result.series[1]?.deletedAt).toEqual(expect.any(Number))
+    expect(fetchMock).not.toHaveBeenCalled()
+    fetchMock.mockRestore()
+  })
+
   it('no elimina la serie si queda algún vídeo disponible', async () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
       const url = String(input)

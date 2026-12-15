@@ -6,6 +6,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Fire TV:** se puede usar con el navegador TV Bro; consulta [Instalar en Fire TV](#instalar-en-fire-tv-tv-bro).
 
+## Novedades de la 1.17.4
+
+- **Limpieza al sincronizar.** Si una serie se queda sin capítulos (incluso si estaba completada o en curso), se elimina durante la sincronización con Google Drive.
+
 ## Novedades de la 1.17.3
 
 - **Token de Google solo en memoria.** El token de acceso de Drive ya no se guarda en `localStorage`. Se mantiene solo en memoria y, al reabrir la app, se renueva en silencio si la sesión de Google sigue activa.

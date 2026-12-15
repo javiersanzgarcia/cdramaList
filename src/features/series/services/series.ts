@@ -751,15 +751,14 @@ export function pruneDeletedSeries(
 export async function cleanupUnavailableVideos(
   series: Series[]
 ): Promise<{ series: Series[]; removedIds: string[]; markedParts: number }> {
-  const active = series.filter((item) => !item.deletedAt && item.parts.length > 0)
+  const active = series.filter((item) => !item.deletedAt)
   if (active.length === 0) return { series, removedIds: [], markedParts: 0 }
 
   const ids = active.flatMap((item) => item.parts.map((part) => part.videoId))
-  const availability = await getVideoAvailability(ids)
+  const availability = ids.length > 0 ? await getVideoAvailability(ids) : new Map()
   const hasRelevant = [...availability.values()].some(
     (status) => status === 'unavailable' || status === 'available'
   )
-  if (!hasRelevant) return { series, removedIds: [], markedParts: 0 }
 
   const removedIds: string[] = []
   let markedParts = 0
@@ -767,7 +766,15 @@ export async function cleanupUnavailableVideos(
   let changed = false
 
   const next = series.map((item) => {
-    if (item.deletedAt || item.parts.length === 0) return item
+    if (item.deletedAt) return item
+
+    if (item.parts.length === 0) {
+      removedIds.push(item.id)
+      changed = true
+      return { ...item, deletedAt: now, updatedAt: now }
+    }
+
+    if (!hasRelevant) return item
 
     const allUnavailable = item.parts.every(
       (part) => availability.get(part.videoId) === 'unavailable'
