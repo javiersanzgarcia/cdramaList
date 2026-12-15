@@ -6,6 +6,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Fire TV:** se puede usar con el navegador TV Bro; consulta [Instalar en Fire TV](#instalar-en-fire-tv-tv-bro).
 
+## Novedades de la 1.18.1
+
+- **Versión visible en Ajustes.** La versión actual de la aplicación se indica al final de la pantalla de Ajustes.
+
 ## Novedades de la 1.18.0
 
 - **Copias cifradas.** En Ajustes > Mis datos se puede exportar una copia protegida con contraseña e importarla después. El cifrado usa AES-GCM con una clave derivada de la contraseña (PBKDF2-SHA-256); sin la contraseña no se puede restaurar.

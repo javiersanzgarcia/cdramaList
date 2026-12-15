@@ -95,7 +95,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <SettingsPartsCard />
 
         <p className="pb-2 text-center text-xs text-ink-faint">
-          Hecho con React, Vite, Zustand y Tailwind CSS
+          CdramaList v{__APP_VERSION__} · Hecho con React, Vite, Zustand y Tailwind CSS
         </p>
       </div>
     </>
