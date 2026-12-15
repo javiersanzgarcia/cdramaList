@@ -11,7 +11,6 @@ import type { Part, Series, SeriesDraft } from '@/features/series/types'
 import { UI_LABELS } from '@/utils/constants'
 
 interface AddSeriesSheetProps {
-  apiKey: string
   series: Series[]
   targetSeries?: Series
   onClose: () => void
@@ -20,7 +19,6 @@ interface AddSeriesSheetProps {
 }
 
 export const AddSeriesSheet: React.FC<AddSeriesSheetProps> = ({
-  apiKey,
   series,
   targetSeries,
   onClose,
@@ -61,7 +59,7 @@ export const AddSeriesSheet: React.FC<AddSeriesSheetProps> = ({
     handleSave,
     setCandidateNumber,
     toggleCandidateFinal
-  } = useAddSeriesDraft({ apiKey, series, targetSeries, onSave })
+  } = useAddSeriesDraft({ series, targetSeries, onSave })
 
   return (
     <div
@@ -86,7 +84,6 @@ export const AddSeriesSheet: React.FC<AddSeriesSheetProps> = ({
           {phase === 'input' && (
             <YouTubeLinkForm
               mode={isAddMode ? 'add' : 'create'}
-              apiKeyAvailable={apiKey.length > 0}
               url={url}
               onUrlChange={setUrl}
               onPaste={handlePaste}

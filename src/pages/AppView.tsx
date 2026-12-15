@@ -123,7 +123,6 @@ export const AppView: React.FC<AppViewProps> = ({ controller }) => {
             tags={tags}
             query={query}
             filter={filter}
-            apiKeyConfigured={apiKey.length > 0}
             onQueryChange={setQuery}
             onFilterChange={setFilter}
             onOpen={openSeriesFromUi}
@@ -244,7 +243,6 @@ export const AppView: React.FC<AppViewProps> = ({ controller }) => {
             ? {
                 series: playerSeries,
                 startIndex: player.index,
-                apiKey,
                 onClose: () => setPlayer(null),
                 onSetWatched: setWatched,
                 onSavePosition: savePosition,
@@ -256,7 +254,6 @@ export const AppView: React.FC<AppViewProps> = ({ controller }) => {
         addSheet={
           addOpen
             ? {
-                apiKey,
                 series,
                 targetSeries: addTarget ?? undefined,
                 onClose: closeAdd,

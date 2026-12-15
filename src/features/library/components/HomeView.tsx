@@ -20,7 +20,6 @@ interface HomeViewProps {
   tags: Tag[]
   query: string
   filter: Filter
-  apiKeyConfigured: boolean
   onQueryChange: (value: string) => void
   onFilterChange: (filter: Filter) => void
   onOpen: (series: Series) => void
@@ -38,7 +37,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
   tags,
   query,
   filter,
-  apiKeyConfigured,
   onQueryChange,
   onFilterChange,
   onOpen,
@@ -68,7 +66,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
       {header}
 
       <HomeIntro
-        apiKeyConfigured={apiKeyConfigured}
         query={query}
         filter={filter}
         onQueryChange={onQueryChange}

@@ -1,10 +1,10 @@
 import type React from 'react'
 import type { FormEventHandler } from 'react'
 import * as Icon from '@/components/Icons'
+import { useYouTubeConfiguration } from '@/features/discovery/hooks/useYouTubeConfiguration'
 
 interface YouTubeLinkFormProps {
   mode: 'add' | 'create'
-  apiKeyAvailable: boolean
   url: string
   onUrlChange: (value: string) => void
   onPaste: () => void
@@ -14,13 +14,13 @@ interface YouTubeLinkFormProps {
 
 export const YouTubeLinkForm: React.FC<YouTubeLinkFormProps> = ({
   mode,
-  apiKeyAvailable,
   url,
   onUrlChange,
   onPaste,
   onSubmit,
   onOpenSettings
 }) => {
+  const { youtubeConfigured } = useYouTubeConfiguration()
   const isAddMode = mode === 'add'
 
   return (
@@ -57,7 +57,7 @@ export const YouTubeLinkForm: React.FC<YouTubeLinkFormProps> = ({
           : 'Acepta vídeos, Shorts y listas de reproducción. Si el canal agrupa las partes en una lista, pégala para importarlas todas de golpe.'}
       </p>
 
-      {!apiKeyAvailable && (
+      {!youtubeConfigured && (
         <div className="mt-3 rounded-2xl border border-warning/20 bg-warning/5 p-3">
           <p className="text-xs leading-relaxed text-warning-softer/85">
             Sin clave de YouTube solo podemos añadir un vídeo cada vez. Configura la clave para

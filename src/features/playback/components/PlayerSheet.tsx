@@ -20,11 +20,11 @@ import {
   type YouTubePlayerHandle
 } from '@/features/playback/components/YouTubePlayer'
 import type { PartMetaPatch, Series } from '@/features/series/types'
+import { useYouTubeConfiguration } from '@/features/discovery/hooks/useYouTubeConfiguration'
 
 interface PlayerSheetProps {
   series: Series
   startIndex: number
-  apiKey: string
   onClose: () => void
   onSetWatched: (seriesId: string, videoId: string, watched: boolean) => void
   onSavePosition: (seriesId: string, videoId: string, seconds: number) => void
@@ -35,13 +35,13 @@ interface PlayerSheetProps {
 export const PlayerSheet: React.FC<PlayerSheetProps> = ({
   series,
   startIndex,
-  apiKey,
   onClose,
   onSetWatched,
   onSavePosition,
   onUpdatePartMeta,
   onFillDurations
 }) => {
+  const { apiKey, youtubeConfigured } = useYouTubeConfiguration()
   const [index, setIndex] = useState(startIndex)
   const [playerError, setPlayerError] = useState(false)
   const [description, setDescription] = useState('')
@@ -87,7 +87,7 @@ export const PlayerSheet: React.FC<PlayerSheetProps> = ({
       return
     }
 
-    if (!apiKey) {
+    if (!youtubeConfigured) {
       setDescription(targetPart.description ?? '')
       setDescriptionLoading(false)
       return
@@ -131,7 +131,7 @@ export const PlayerSheet: React.FC<PlayerSheetProps> = ({
     return () => {
       cancelled = true
     }
-  }, [partVideoId, safeIndex, apiKey, series.id])
+  }, [partVideoId, safeIndex, apiKey, youtubeConfigured, series.id])
 
   if (!part) return null
 

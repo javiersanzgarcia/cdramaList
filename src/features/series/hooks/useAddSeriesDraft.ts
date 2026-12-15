@@ -16,22 +16,22 @@ import {
   fetchManualVideo
 } from '@/features/discovery/services/youtubeDrafts'
 import { parseYouTubeUrl, YouTubeError } from '@/features/discovery/services/youtube'
+import { useYouTubeConfiguration } from '@/features/discovery/hooks/useYouTubeConfiguration'
 
 type AddSeriesPhase = 'input' | 'loading' | 'preview' | 'error'
 
 interface UseAddSeriesDraftOptions {
-  apiKey: string
   series: Series[]
   targetSeries?: Series
   onSave: (draft: SeriesDraft, title: string, parts: Part[]) => void
 }
 
 export function useAddSeriesDraft({
-  apiKey,
   series,
   targetSeries,
   onSave
 }: UseAddSeriesDraftOptions) {
+  const { apiKey, youtubeConfigured } = useYouTubeConfiguration()
   const [url, setUrl] = useState('')
   const [phase, setPhase] = useState<AddSeriesPhase>('input')
   const [message, setMessage] = useState('')
@@ -87,7 +87,7 @@ export function useAddSeriesDraft({
       let result: SeriesDraft
 
       if (parsed.videoId) {
-        if (apiKey) {
+        if (youtubeConfigured) {
           setMessage('Buscando el vídeo y los capítulos en el canal y en YouTube…')
           result = await discoverVideoSeries(parsed.videoId, apiKey)
         } else {
@@ -95,7 +95,7 @@ export function useAddSeriesDraft({
           result = await fetchManualVideo(parsed.videoId)
         }
       } else if (parsed.playlistId) {
-        if (!apiKey) {
+        if (!youtubeConfigured) {
           throw new YouTubeError(
             'Para importar una lista de reproducción necesitas configurar la clave de YouTube en Ajustes.'
           )

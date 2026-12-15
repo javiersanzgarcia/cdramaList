@@ -127,7 +127,6 @@ export interface UseSeriesActionsOptions {
   series: Series[]
   setSeries: Dispatch<SetStateAction<Series[]>>
   tags: Tag[]
-  apiKey: string
   semanticEndpoint: string
   drive: Pick<DriveSync, 'connected' | 'syncNow'>
   setSelectedSeriesId: Dispatch<SetStateAction<string | null>>

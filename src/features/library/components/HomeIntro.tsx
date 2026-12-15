@@ -3,9 +3,9 @@ import { FilterChips } from '@/features/library/components/FilterChips'
 import { SearchBar } from '@/features/library/components/SearchBar'
 import type { Filter } from '@/features/series/types'
 import * as Icon from '@/components/Icons'
+import { useYouTubeConfiguration } from '@/features/discovery/hooks/useYouTubeConfiguration'
 
 interface HomeIntroProps {
-  apiKeyConfigured: boolean
   query: string
   filter: Filter
   onQueryChange: (value: string) => void
@@ -15,7 +15,6 @@ interface HomeIntroProps {
 }
 
 export const HomeIntro: React.FC<HomeIntroProps> = ({
-  apiKeyConfigured,
   query,
   filter,
   onQueryChange,
@@ -23,6 +22,8 @@ export const HomeIntro: React.FC<HomeIntroProps> = ({
   onAdd,
   onOpenSettings
 }) => {
+  const { youtubeConfigured } = useYouTubeConfiguration()
+
   return (
     <section className="px-4 pt-5">
       <h2 className="text-2xl font-bold tracking-tight">¿Qué vemos hoy?</h2>
@@ -47,7 +48,7 @@ export const HomeIntro: React.FC<HomeIntroProps> = ({
         <Icon.ChevronRight className="size-5 shrink-0 text-ink-subtle transition group-hover:translate-x-0.5" />
       </button>
 
-      {!apiKeyConfigured && (
+      {!youtubeConfigured && (
         <button
           type="button"
           onClick={onOpenSettings}

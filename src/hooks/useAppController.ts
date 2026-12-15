@@ -11,13 +11,11 @@ import { useDriveSync } from '@/features/sync/hooks/useDriveSync'
 import { useAppStore } from '@/context/appStore'
 import { LEGACY_CLEANUP_KEYS } from '@/context/constants'
 import { setYouTubeProxyUrl } from '@/features/discovery/services/constants'
+import { useYouTubeConfiguration } from '@/features/discovery/hooks/useYouTubeConfiguration'
 import type { Filter, SeriesSort } from '@/features/series/types'
 import type { PlayerState, Tab } from '@/types/app'
 
 const ENV_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID ?? '').trim()
-const ENV_YOUTUBE_API_KEY = import.meta.env.DEV
-  ? (import.meta.env.VITE_YOUTUBE_API_KEY ?? '').trim()
-  : ''
 const ENV_YOUTUBE_PROXY_URL = (import.meta.env.VITE_YOUTUBE_PROXY_URL ?? '').trim()
 const ENV_SEMANTIC_API_URL = (import.meta.env.VITE_SEMANTIC_API_URL ?? '').trim()
 
@@ -27,12 +25,11 @@ export function useAppController() {
   const allSeries = useAppStore((state) => state.series)
   const setSeries = useAppStore((state) => state.setSeries)
   const series = useMemo(() => allSeries.filter((item) => !item.deletedAt), [allSeries])
-  const apiKeyOverride = useAppStore((state) => state.apiKeyOverride)
   const setApiKeyOverride = useAppStore((state) => state.setApiKeyOverride)
   const allTags = useAppStore((state) => state.tags)
   const setTags = useAppStore((state) => state.setTags)
   const tags = useMemo(() => allTags.filter((tag) => !tag.deletedAt), [allTags])
-  const apiKey = ENV_YOUTUBE_API_KEY || apiKeyOverride
+  const { apiKey, apiKeyLocked } = useYouTubeConfiguration()
   const googleUser = useAppStore((state) => state.googleUser)
   const setGoogleUser = useAppStore((state) => state.setGoogleUser)
   const drive = useDriveSync({
@@ -88,7 +85,6 @@ export function useAppController() {
     series: allSeries,
     setSeries,
     tags,
-    apiKey,
     semanticEndpoint: ENV_SEMANTIC_API_URL,
     drive,
     setSelectedSeriesId,
@@ -242,7 +238,7 @@ export function useAppController() {
     filter,
     setFilter,
     apiKey,
-    apiKeyLocked: ENV_YOUTUBE_API_KEY.length > 0 || ENV_YOUTUBE_PROXY_URL.length > 0,
+    apiKeyLocked,
     semanticConfigured: ENV_SEMANTIC_API_URL.length > 0,
     clientId: ENV_CLIENT_ID,
     openSeriesFromUi,

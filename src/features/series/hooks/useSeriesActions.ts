@@ -3,6 +3,7 @@ import type { ChapterCandidate, SeriesRefreshResult } from '@/features/discovery
 import { candidateToPart } from '@/features/discovery/services/youtubeDrafts'
 import { discoverSeriesUpdates } from '@/features/discovery/services/seriesUpdates'
 import { fetchVideosByIds, YouTubeError } from '@/features/discovery/services/youtubeApi'
+import { useYouTubeConfiguration } from '@/features/discovery/hooks/useYouTubeConfiguration'
 import {
   FAVORITES_MAX_GLOBAL_SEARCHES,
   YOUTUBE_CHANNEL_FALLBACK
@@ -40,7 +41,6 @@ export function useSeriesActions({
   series,
   setSeries,
   tags,
-  apiKey,
   semanticEndpoint,
   drive,
   setSelectedSeriesId,
@@ -48,6 +48,7 @@ export function useSeriesActions({
   setAddTargetId,
   setAddOpen
 }: UseSeriesActionsOptions) {
+  const { apiKey, youtubeConfigured } = useYouTubeConfiguration()
   const favoritesRunningRef = useRef(false)
   const durationAttemptsRef = useRef(new Set<string>())
 
@@ -168,7 +169,7 @@ export function useSeriesActions({
   }
 
   async function fillMissingDurations(item: Series): Promise<void> {
-    if (!apiKey) return
+    if (!youtubeConfigured) return
 
     // Además de la duración, se completa el canal de cada parte: así las series
     const missing = item.parts.filter(
@@ -323,7 +324,7 @@ export function useSeriesActions({
   }
 
   async function handleRefreshSeries(item: Series): Promise<SeriesRefreshResult> {
-    if (!apiKey) {
+    if (!youtubeConfigured) {
       throw new Error('Configura la clave de YouTube en Ajustes para buscar capítulos nuevos.')
     }
 
@@ -432,7 +433,7 @@ export function useSeriesActions({
     favoritesRunningRef.current = true
 
     try {
-      if (!apiKey) {
+      if (!youtubeConfigured) {
         throw new Error(
           'Configura la clave de YouTube en Ajustes para buscar capítulos nuevos.'
         )

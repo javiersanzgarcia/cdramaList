@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.19.7
+
+- **Aviso del proxy corregido.** La PWA reconoce el Worker de YouTube como búsqueda configurada y ya no pide una clave local cuando el proxy está activo.
+
 ## Novedades de la 1.19.6
 
 - **Convenciones de código.** Errores silenciosos registrados, nombre accesible en la tarjeta de reproducción, textos repetidos centralizados y comentarios innecesarios eliminados.
