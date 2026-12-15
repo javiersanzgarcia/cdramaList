@@ -6,6 +6,12 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Fire TV:** se puede usar con el navegador TV Bro; consulta [Instalar en Fire TV](#instalar-en-fire-tv-tv-bro).
 
+## Novedades de la 1.17.2
+
+- **Sincronización más segura.** La sincronización con Google Drive exige una sesión válida de Google. Si la sesión caduca o falla la autenticación, se limpia el estado de conexión y hay que volver a iniciar sesión.
+- **Comprobación de cuenta.** Al reconectar, se verifica que la cuenta de Google coincida con la cuenta conectada.
+- **Subir/Bajar desde Drive más claros.** Si no hay sesión activa, la app pide iniciar sesión y luego realiza la acción solicitada.
+
 ## Novedades de la 1.17.1
 
 - **Ver portada en grande.** En la ficha de una serie, junto a “Cambiar portada”, se puede abrir la portada en grande a ancho completo en móvil.
