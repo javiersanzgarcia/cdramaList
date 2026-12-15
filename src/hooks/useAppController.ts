@@ -185,7 +185,9 @@ export function useAppController() {
   const {
     reset: handleReset,
     exportData: handleExport,
-    importData: handleImport
+    exportEncryptedData: handleExportEncrypted,
+    importData: handleImport,
+    importEncryptedData: handleImportEncrypted
   } = useAppPersistence({
     allSeries,
     allTags,
@@ -256,7 +258,9 @@ export function useAppController() {
     setApiKeyOverride,
     handleReset,
     handleExport,
+    handleExportEncrypted,
     handleImport,
+    handleImportEncrypted,
     showFloatingActions,
     reviewQueue,
     reviewCandidates,

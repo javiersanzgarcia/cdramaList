@@ -51,7 +51,9 @@ export const AppView: React.FC<AppViewProps> = ({ controller }) => {
     setApiKeyOverride,
     handleReset,
     handleExport,
+    handleExportEncrypted,
     handleImport,
+    handleImportEncrypted,
     showFloatingActions,
     reviewQueue,
     reviewCandidates,
@@ -181,7 +183,9 @@ export const AppView: React.FC<AppViewProps> = ({ controller }) => {
             onInstall={promptInstall}
             onReset={handleReset}
             onExport={handleExport}
+            onExportEncrypted={handleExportEncrypted}
             onImport={handleImport}
+            onImportEncrypted={handleImportEncrypted}
             onOpenAccount={() => setAccountOpen(true)}
           />
         )}

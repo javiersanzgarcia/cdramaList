@@ -23,7 +23,9 @@ interface SettingsViewProps {
   onInstall: () => void
   onReset: () => void
   onExport: () => void
+  onExportEncrypted: (passphrase: string) => Promise<void>
   onImport: (file: File) => void
+  onImportEncrypted: (file: File, passphrase: string) => Promise<void>
   onOpenAccount: () => void
 }
 
@@ -42,7 +44,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onInstall,
   onReset,
   onExport,
+  onExportEncrypted,
   onImport,
+  onImportEncrypted,
   onOpenAccount
 }) => {
   return (
@@ -81,7 +85,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           syncEnabled={syncEnabled}
           onReset={onReset}
           onExport={onExport}
+          onExportEncrypted={onExportEncrypted}
           onImport={onImport}
+          onImportEncrypted={onImportEncrypted}
         />
 
         <SettingsInstallCard canInstall={canInstall} onInstall={onInstall} />

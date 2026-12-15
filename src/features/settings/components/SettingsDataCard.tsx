@@ -1,5 +1,8 @@
 import type React from 'react'
+import { useState } from 'react'
 import * as Icon from '@/components/Icons'
+import { BackupPassphraseDialog } from '@/features/settings/components/BackupPassphraseDialog'
+import { isEncryptedBackup } from '@/features/sync/services/backupCrypto'
 
 interface SettingsDataCardProps {
   seriesCount: number
@@ -8,7 +11,9 @@ interface SettingsDataCardProps {
   syncEnabled: boolean
   onReset: () => void
   onExport: () => void
+  onExportEncrypted: (passphrase: string) => Promise<void>
   onImport: (file: File) => void
+  onImportEncrypted: (file: File, passphrase: string) => Promise<void>
 }
 
 export const SettingsDataCard: React.FC<SettingsDataCardProps> = ({
@@ -18,8 +23,14 @@ export const SettingsDataCard: React.FC<SettingsDataCardProps> = ({
   syncEnabled,
   onReset,
   onExport,
-  onImport
+  onExportEncrypted,
+  onImport,
+  onImportEncrypted
 }) => {
+  const [passphraseMode, setPassphraseMode] = useState<'export' | 'import' | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [pendingFile, setPendingFile] = useState<File | null>(null)
+
   function handleReset() {
     const confirmed = window.confirm(
       syncEnabled
@@ -27,6 +38,36 @@ export const SettingsDataCard: React.FC<SettingsDataCardProps> = ({
         : '¿Seguro que quieres borrar todas tus series y tu progreso? Esta acción no se puede deshacer.'
     )
     if (confirmed) onReset()
+  }
+
+  async function handleSubmitPassphrase(passphrase: string) {
+    setBusy(true)
+    try {
+      if (passphraseMode === 'export') {
+        await onExportEncrypted(passphrase)
+      } else if (passphraseMode === 'import' && pendingFile) {
+        await onImportEncrypted(pendingFile, passphrase)
+      }
+      setPassphraseMode(null)
+      setPendingFile(null)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function handleImportFile(file: File) {
+    try {
+      const parsed: unknown = JSON.parse(await file.text())
+      if (isEncryptedBackup(parsed)) {
+        setPendingFile(file)
+        setPassphraseMode('import')
+      } else {
+        onImport(file)
+      }
+    } catch (error) {
+      console.warn('[cdramalist]', error)
+      onImport(file)
+    }
   }
 
   return (
@@ -68,7 +109,34 @@ export const SettingsDataCard: React.FC<SettingsDataCardProps> = ({
             className="sr-only"
             onChange={(event) => {
               const file = event.target.files?.[0]
-              if (file) onImport(file)
+              if (file) void handleImportFile(file)
+              event.target.value = ''
+            }}
+          />
+        </label>
+        <button
+          type="button"
+          onClick={() => setPassphraseMode('export')}
+          className="flex items-center justify-center gap-2 rounded-2xl border border-line px-3 py-2.5 text-xs font-semibold text-ink-soft transition hover:border-brand/40 hover:text-brand-soft active:scale-[0.99]"
+        >
+          <Icon.Key className="size-4" />
+          Exportar cifrado
+        </button>
+        <label className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-line px-3 py-2.5 text-xs font-semibold text-ink-soft transition hover:border-brand/40 hover:text-brand-soft active:scale-[0.99]">
+          <Icon.Key className="size-4" />
+          Importar cifrado
+          <input
+            id="import-encrypted-series-file"
+            name="import-encrypted-series-file"
+            type="file"
+            accept="application/json,.json"
+            className="sr-only"
+            onChange={(event) => {
+              const file = event.target.files?.[0]
+              if (file) {
+                setPendingFile(file)
+                setPassphraseMode('import')
+              }
               event.target.value = ''
             }}
           />
@@ -87,6 +155,19 @@ export const SettingsDataCard: React.FC<SettingsDataCardProps> = ({
         <Icon.Trash className="size-4" />
         Borrar series y progreso
       </button>
+
+      {passphraseMode && (
+        <BackupPassphraseDialog
+          mode={passphraseMode}
+          busy={busy}
+          onClose={() => {
+            if (busy) return
+            setPassphraseMode(null)
+            setPendingFile(null)
+          }}
+          onSubmit={(passphrase) => void handleSubmitPassphrase(passphrase)}
+        />
+      )}
     </section>
   )
 }

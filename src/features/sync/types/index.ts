@@ -51,6 +51,16 @@ export interface SnapshotPayload {
   tags: Tag[]
 }
 
+export interface EncryptedBackup {
+  format: string
+  version: number
+  kdf: string
+  iterations: number
+  salt: string
+  iv: string
+  ciphertext: string
+}
+
 export type DriveSyncStatus = 'disconnected' | 'connecting' | 'syncing' | 'synced' | 'error'
 
 export interface DriveSync {

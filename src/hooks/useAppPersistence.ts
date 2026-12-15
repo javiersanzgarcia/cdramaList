@@ -2,6 +2,7 @@ import { useCallback } from 'react'
 import type { Dispatch, SetStateAction } from 'react'
 import { APP_NAME } from '@/utils/constants'
 import { buildSnapshot } from '@/features/sync/services/drive'
+import { decryptBackup, encryptBackup } from '@/features/sync/services/backupCrypto'
 import {
   mergeSeriesCollections,
   normalizeSeries,
@@ -31,6 +32,18 @@ interface UseAppPersistenceOptions {
   setReviewActiveId: Dispatch<SetStateAction<string | null>>
   setAddOpen: Dispatch<SetStateAction<boolean>>
   setAddTargetId: Dispatch<SetStateAction<string | null>>
+}
+
+function downloadSnapshot(text: string, encrypted: boolean) {
+  const blob = new Blob([text], { type: 'application/json' })
+  const url = URL.createObjectURL(blob)
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = `${APP_NAME}-${new Date().toISOString().slice(0, 10)}${encrypted ? '-cifrado' : ''}.json`
+  document.body.appendChild(anchor)
+  anchor.click()
+  anchor.remove()
+  URL.revokeObjectURL(url)
 }
 
 export function useAppPersistence({
@@ -85,56 +98,58 @@ export function useAppPersistence({
 
   const exportData = useCallback(() => {
     const payload = buildSnapshot(allSeries, allTags)
-
-    const blob = new Blob([JSON.stringify(payload, null, 2)], {
-      type: 'application/json'
-    })
-    const url = URL.createObjectURL(blob)
-    const anchor = document.createElement('a')
-    anchor.href = url
-    anchor.download = `${APP_NAME}-${new Date().toISOString().slice(0, 10)}.json`
-    document.body.appendChild(anchor)
-    anchor.click()
-    anchor.remove()
-    URL.revokeObjectURL(url)
+    downloadSnapshot(JSON.stringify(payload, null, 2), false)
   }, [allSeries, allTags])
+
+  const exportEncryptedData = useCallback(
+    async (passphrase: string) => {
+      const payload = buildSnapshot(allSeries, allTags)
+      const text = await encryptBackup(JSON.stringify(payload), passphrase)
+      downloadSnapshot(text, true)
+    },
+    [allSeries, allTags]
+  )
+
+  const applyImported = useCallback(
+    (parsed: unknown) => {
+      let raw: unknown[] | null = null
+      let rawTags: unknown[] = []
+
+      if (Array.isArray(parsed)) {
+        raw = parsed
+      } else if (
+        parsed &&
+        typeof parsed === 'object' &&
+        Array.isArray((parsed as { series?: unknown }).series)
+      ) {
+        const record = parsed as { series: unknown[]; tags?: unknown }
+        raw = record.series
+        rawTags = Array.isArray(record.tags) ? record.tags : []
+      }
+
+      if (!raw) throw new Error('Formato no reconocido')
+
+      const imported = raw.filter(isSeries).map(normalizeSeries)
+      if (imported.length === 0) throw new Error('Sin series válidas')
+
+      const importedTags = normalizeTags(rawTags)
+      updateSeries((current) => mergeSeriesCollections(current, imported))
+      if (importedTags.length > 0) {
+        setTags((current) => mergeTagCollections(current, importedTags))
+      }
+
+      const importedCount = imported.filter((item) => !item.deletedAt).length
+      window.alert(
+        `Se ${importedCount === 1 ? 'ha importado 1 serie' : `han importado ${importedCount} series`}.`
+      )
+    },
+    [setTags, updateSeries]
+  )
 
   const importData = useCallback(
     async (file: File) => {
       try {
-        const text = await file.text()
-        const parsed = JSON.parse(text) as unknown
-
-        let raw: unknown[] | null = null
-        let rawTags: unknown[] = []
-
-        if (Array.isArray(parsed)) {
-          raw = parsed
-        } else if (
-          parsed &&
-          typeof parsed === 'object' &&
-          Array.isArray((parsed as { series?: unknown }).series)
-        ) {
-          const record = parsed as { series: unknown[]; tags?: unknown }
-          raw = record.series
-          rawTags = Array.isArray(record.tags) ? record.tags : []
-        }
-
-        if (!raw) throw new Error('Formato no reconocido')
-
-        const imported = raw.filter(isSeries).map(normalizeSeries)
-        if (imported.length === 0) throw new Error('Sin series válidas')
-
-        const importedTags = normalizeTags(rawTags)
-        updateSeries((current) => mergeSeriesCollections(current, imported))
-        if (importedTags.length > 0) {
-          setTags((current) => mergeTagCollections(current, importedTags))
-        }
-
-        const importedCount = imported.filter((item) => !item.deletedAt).length
-        window.alert(
-          `Se ${importedCount === 1 ? 'ha importado 1 serie' : `han importado ${importedCount} series`}.`
-        )
+        applyImported(JSON.parse(await file.text()) as unknown)
       } catch (error) {
         console.warn('[cdramalist]', error)
         window.alert(
@@ -142,8 +157,29 @@ export function useAppPersistence({
         )
       }
     },
-    [setTags, updateSeries]
+    [applyImported]
   )
 
-  return { reset, exportData, importData }
+  const importEncryptedData = useCallback(
+    async (file: File, passphrase: string) => {
+      try {
+        const text = await decryptBackup(await file.text(), passphrase)
+        applyImported(JSON.parse(text) as unknown)
+      } catch (error) {
+        console.warn('[cdramalist]', error)
+        window.alert(
+          'No se pudo importar la copia cifrada. Comprueba la contraseña y que el archivo es una copia cifrada de CdramaList.'
+        )
+      }
+    },
+    [applyImported]
+  )
+
+  return {
+    reset,
+    exportData,
+    exportEncryptedData,
+    importData,
+    importEncryptedData
+  }
 }

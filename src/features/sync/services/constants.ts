@@ -5,6 +5,10 @@ export const GOOGLE_USERINFO_URL = 'https://www.googleapis.com/oauth2/v3/userinf
 export const DRIVE_SNAPSHOT_VERSION = 3
 export const DRIVE_FILE_PAGE_SIZE = 100
 
+export const ENCRYPTED_BACKUP_FORMAT = 'cdramalist-encrypted-backup'
+export const ENCRYPTED_BACKUP_VERSION = 1
+export const BACKUP_KDF_ITERATIONS = 210_000
+
 export const GOOGLE_SCRIPT_SRC = 'https://accounts.google.com/gsi/client'
 export const GOOGLE_DRIVE_SCOPES =
   'openid email profile https://www.googleapis.com/auth/drive.appdata'
