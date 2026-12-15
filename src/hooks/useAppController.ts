@@ -12,10 +12,16 @@ import type { Filter, SeriesSort } from '@/features/series/types'
 import type { PlayerState, Tab } from '@/types/app'
 import { useAppStore } from '@/context/appStore'
 import { LEGACY_CLEANUP_KEYS } from '@/context/constants'
+import { setYouTubeProxyUrl } from '@/features/discovery/services/constants'
 
 const ENV_CLIENT_ID = (import.meta.env.VITE_GOOGLE_CLIENT_ID ?? '').trim()
-const ENV_YOUTUBE_API_KEY = (import.meta.env.VITE_YOUTUBE_API_KEY ?? '').trim()
+const ENV_YOUTUBE_API_KEY = import.meta.env.DEV
+  ? (import.meta.env.VITE_YOUTUBE_API_KEY ?? '').trim()
+  : ''
+const ENV_YOUTUBE_PROXY_URL = (import.meta.env.VITE_YOUTUBE_PROXY_URL ?? '').trim()
 const ENV_SEMANTIC_API_URL = (import.meta.env.VITE_SEMANTIC_API_URL ?? '').trim()
+
+setYouTubeProxyUrl(ENV_YOUTUBE_PROXY_URL)
 
 export function useAppController() {
   const allSeries = useAppStore((state) => state.series)
@@ -236,7 +242,7 @@ export function useAppController() {
     filter,
     setFilter,
     apiKey,
-    apiKeyLocked: ENV_YOUTUBE_API_KEY.length > 0,
+    apiKeyLocked: ENV_YOUTUBE_API_KEY.length > 0 || ENV_YOUTUBE_PROXY_URL.length > 0,
     semanticConfigured: ENV_SEMANTIC_API_URL.length > 0,
     clientId: ENV_CLIENT_ID,
     openSeriesFromUi,

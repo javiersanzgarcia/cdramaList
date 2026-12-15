@@ -48,7 +48,7 @@ export const SettingsApiKeyCard: React.FC<SettingsApiKeyCardProps> = ({
 
       {apiKeyLocked ? (
         <p className="mt-3 rounded-2xl border border-success-strong/20 bg-success-strong/10 px-3 py-2 text-[11px] font-medium leading-relaxed text-success-soft/80">
-          Clave configurada por la aplicación.
+          Búsqueda automática configurada por la aplicación.
         </p>
       ) : (
         <div className="mt-3">

@@ -14,6 +14,7 @@ import {
   YOUTUBE_OEMBED_URL,
   YOUTUBE_PROXIES,
   YOUTUBE_PROXY_TIMEOUT_MS,
+  getYouTubeProxyUrl,
   YOUTUBE_REQUEST_TIMEOUT_MS,
   YOUTUBE_SEARCH_LANGUAGE,
   YOUTUBE_SEARCH_MAX_RESULTS,
@@ -121,13 +122,24 @@ export async function fetchJson<T>(
     url.searchParams.set(key, value)
   }
   if (!url.searchParams.has('hl')) url.searchParams.set('hl', YOUTUBE_SEARCH_LANGUAGE)
-  url.searchParams.set('key', apiKey)
+
+  const proxyUrl = getYouTubeProxyUrl()
+  const useProxy = proxyUrl.length > 0
+  const target = useProxy ? new URL(proxyUrl) : url
+  if (!useProxy) url.searchParams.set('key', apiKey)
 
   let response: Response
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), YOUTUBE_REQUEST_TIMEOUT_MS)
   try {
-    response = await fetch(url.toString(), { signal: controller.signal })
+    response = await fetch(target.toString(), {
+      method: useProxy ? 'POST' : 'GET',
+      headers: useProxy ? { 'Content-Type': 'application/json' } : undefined,
+      body: useProxy
+        ? JSON.stringify({ endpoint, params: Object.fromEntries(url.searchParams) })
+        : undefined,
+      signal: controller.signal
+    })
   } catch (error) {
     console.warn('[cdramalist]', error)
     throw new YouTubeError(

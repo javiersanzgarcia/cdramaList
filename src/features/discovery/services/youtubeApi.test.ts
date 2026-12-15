@@ -5,10 +5,15 @@ import {
   fetchVideoMeta,
   searchYouTubeVideos
 } from '@/features/discovery/services/youtubeApi'
+import {
+  getYouTubeProxyUrl,
+  setYouTubeProxyUrl
+} from '@/features/discovery/services/constants'
 
 describe('fetchJson', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
+    setYouTubeProxyUrl('')
   })
 
   it('reconoce el agotamiento diario de la cuota de búsquedas', async () => {
@@ -49,6 +54,25 @@ describe('fetchJson', () => {
     const url = new URL(fetchMock.mock.calls[0][0])
     expect(url.searchParams.get('hl')).toBe('es')
     expect(url.searchParams.get('key')).toBe('clave')
+  })
+
+  it('envía la consulta al proxy sin exponer la clave cuando está configurado', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify({ items: [] }), { status: 200 }))
+    vi.stubGlobal('fetch', fetchMock)
+    setYouTubeProxyUrl('https://proxy.test/')
+
+    await fetchJson('search', { part: 'snippet', q: 'drama' }, 'clave-local')
+
+    expect(getYouTubeProxyUrl()).toBe('https://proxy.test/')
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(url).toBe('https://proxy.test/')
+    expect(init.method).toBe('POST')
+    const body = JSON.parse(init.body)
+    expect(body.endpoint).toBe('search')
+    expect(body.params.hl).toBe('es')
+    expect(JSON.stringify(body)).not.toContain('clave-local')
   })
 })
 

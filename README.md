@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.19.0
+
+- **Clave de YouTube como secreto de Cloudflare.** Un Worker proxy guarda la clave con `wrangler secret put YOUTUBE_API_KEY` y atiende las consultas de la PWA; la clave deja de aparecer en el bundle. Se configura con `VITE_YOUTUBE_PROXY_URL`. La clave local sigue disponible como fallback de desarrollo.
+
 ## Novedades de la 1.18.3
 
 - **Integridad del archivo de Drive.** El snapshot incluye una huella SHA-256 y se rechaza si el contenido fue modificado o corrompido. Se siguen aceptando snapshots antiguos sin huella para poder migrarlos.
@@ -315,14 +319,27 @@ Las **superfavoritas** son favoritas con estrella: se revisan siempre en ese bot
 
 ## Clave de YouTube (opcional pero recomendada)
 
-La búsqueda automática usa la [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com) con **tu propia clave gratuita**:
+La búsqueda automática usa la [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com). La clave puede vivir como **secreto de Cloudflare** en un Worker proxy, de modo que no aparezca en el bundle de la PWA ni en las peticiones del navegador.
 
-1. Habilita **YouTube Data API v3** en Google Cloud.
-2. Crea una **clave de API** en [Credenciales](https://console.cloud.google.com/apis/credentials).
-3. Restringe la clave a los referrers `https://javiersanzgarcia.github.io/*` y `http://localhost:5173/*`.
-4. Pega la clave en **Ajustes** dentro de la app.
+### Desplegar el proxy
 
-La clave se guarda solo en el navegador y nunca se sube a Google Drive. Sin clave puedes seguir añadiendo vídeos uno a uno en modo manual.
+1. Habilita **YouTube Data API v3** en Google Cloud y crea una clave en [Credenciales](https://console.cloud.google.com/apis/credentials).
+2. Despliega `cloudflare/youtube-proxy`:
+
+   ```bash
+   cd cloudflare/youtube-proxy
+   npx wrangler login
+   npx wrangler secret put YOUTUBE_API_KEY
+   npx wrangler deploy
+   ```
+
+3. Configura la URL pública del Worker como `VITE_YOUTUBE_PROXY_URL` en `.env` (local) o como variable de repositorio en GitHub Pages.
+
+El Worker solo acepta `videos`, `search`, `playlists`, `playlistItems` y `channels`, limita los orígenes y la frecuencia, y deja pasar los errores de cuota de YouTube para que la app siga avisando igual. Consulta [cloudflare/youtube-proxy/README.md](cloudflare/youtube-proxy/README.md).
+
+### Fallback local
+
+Si no se configura `VITE_YOUTUBE_PROXY_URL`, la app puede usar `VITE_YOUTUBE_API_KEY` en desarrollo local o una clave pegada en **Ajustes**. `VITE_YOUTUBE_API_KEY` solo se lee en `npm run dev` y no se incluye en el bundle de producción. La clave pegada en Ajustes se guarda en ese dispositivo; conviene reservarla para desarrollo local. Sin clave puedes seguir añadiendo vídeos uno a uno en modo manual.
 
 ## Fingerprint semántico con Cloudflare Workers AI (opcional)
 

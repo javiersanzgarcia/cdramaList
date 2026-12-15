@@ -1,6 +1,16 @@
 import { DAY_MS } from '@/utils/constants'
 
 export const YOUTUBE_API_BASE = 'https://www.googleapis.com/youtube/v3'
+
+let youtubeProxyUrl = ''
+
+export function setYouTubeProxyUrl(url: string): void {
+  youtubeProxyUrl = url.trim()
+}
+
+export function getYouTubeProxyUrl(): string {
+  return youtubeProxyUrl
+}
 export const YOUTUBE_WEB_BASE = 'https://www.youtube.com'
 export const YOUTUBE_CHANNEL_BASE = `${YOUTUBE_WEB_BASE}/channel`
 export const YOUTUBE_THUMBNAIL_BASE = 'https://i.ytimg.com/vi'
