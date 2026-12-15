@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.19.4
+
+- **Error de clave más claro con el proxy.** Si YouTube rechaza la clave del Worker, el aviso habla del secreto de Cloudflare y de la API habilitada en Google Cloud, en lugar de pedir que la revises en Ajustes.
+
 ## Novedades de la 1.19.3
 
 - **Límite del proxy ajustado y Referer global.** El Worker de YouTube admite el lote completo de favoritas y documenta cómo limitar la cuota en Google Cloud y Cloudflare. Toda la app envía `Referer: no-referrer` por defecto.
@@ -347,7 +351,7 @@ La búsqueda automática usa la [YouTube Data API v3](https://console.cloud.goog
 
 3. Configura la URL pública del Worker como `VITE_YOUTUBE_PROXY_URL` en `.env` (local) o como variable de repositorio en GitHub Pages.
 
-El Worker solo acepta `videos`, `search`, `playlists`, `playlistItems` y `channels`, limita los orígenes y la frecuencia, y deja pasar los errores de cuota de YouTube para que la app siga avisando igual. Como las peticiones salen desde Cloudflare, la restricción por referrers de Google Cloud ya no protege: restringe la clave a YouTube Data API v3, pon cupo y alertas en Google Cloud y, si hace falta, una regla de Rate Limiting de Cloudflare. Consulta [cloudflare/youtube-proxy/README.md](cloudflare/youtube-proxy/README.md).
+El Worker solo acepta `videos`, `search`, `playlists`, `playlistItems` y `channels`, limita los orígenes y la frecuencia, y deja pasar los errores de cuota de YouTube para que la app siga avisando igual. Como las peticiones salen desde Cloudflare, la restricción por referrers de Google Cloud ya no protege: habilita **YouTube Data API v3** en el proyecto de la clave, restringe la clave a esa API, pon cupo y alertas en Google Cloud y, si hace falta, una regla de Rate Limiting de Cloudflare. Si YouTube devuelve `Permission denied on the service`, falta habilitar la API. Consulta [cloudflare/youtube-proxy/README.md](cloudflare/youtube-proxy/README.md).
 
 ### Fallback local
 

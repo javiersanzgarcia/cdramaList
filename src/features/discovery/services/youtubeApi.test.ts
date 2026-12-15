@@ -13,6 +13,7 @@ import {
 describe('fetchJson', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
+    vi.restoreAllMocks()
     setYouTubeProxyUrl('')
   })
 
@@ -54,6 +55,33 @@ describe('fetchJson', () => {
     const url = new URL(fetchMock.mock.calls[0][0])
     expect(url.searchParams.get('hl')).toBe('es')
     expect(url.searchParams.get('key')).toBe('clave')
+  })
+
+  it('indica el Worker cuando falla una clave configurada en el proxy', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            error: {
+              message: 'Permission denied on the service.',
+              errors: [{ reason: 'forbidden' }]
+            }
+          }),
+          { status: 403 }
+        )
+      )
+    )
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    setYouTubeProxyUrl('https://proxy.test/')
+
+    try {
+      await fetchJson('videos', { id: 'abc' }, 'clave-local')
+      throw new Error('Debería haber lanzado un error')
+    } catch (cause) {
+      expect((cause as YouTubeError).message).toContain('Worker')
+      expect((cause as YouTubeError).message).not.toContain('Ajustes')
+    }
   })
 
   it('envía la consulta al proxy sin exponer la clave cuando está configurado', async () => {

@@ -175,8 +175,11 @@ export async function fetchJson<T>(
     }
 
     if (response.status === 400 || response.status === 403) {
+      console.warn('[cdramalist]', detail)
       throw new YouTubeError(
-        'La clave de API no es válida o no tiene permiso para YouTube Data API v3. Revísala en Ajustes.',
+        useProxy
+          ? 'La clave del Worker no tiene acceso a YouTube Data API v3. Comprueba el secreto YOUTUBE_API_KEY y que la API esté habilitada en Google Cloud.'
+          : 'La clave de API no es válida o no tiene permiso para YouTube Data API v3. Revísala en Ajustes.',
         reason
       )
     }

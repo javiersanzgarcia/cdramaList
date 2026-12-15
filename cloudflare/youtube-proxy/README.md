@@ -44,7 +44,9 @@ enviarla, así que trata la URL del Worker como pública.
 La clave ahora se usa desde Cloudflare, no desde el navegador: la restricción
 por referrers de Google Cloud ya no se aplica. La protección real es:
 
-1. Restringir la clave en Google Cloud a **YouTube Data API v3** solamente.
+1. Habilitar **YouTube Data API v3** en el mismo proyecto de Google Cloud al
+   que pertenece la clave y restringir la clave solo a esa API. Si YouTube
+   responde `Permission denied on the service`, falta este paso.
 2. Poner un **cupo diario** bajo y **alertas de facturación/cuota** en el
    proyecto de Google Cloud.
 3. Añadir una regla de **Rate Limiting** de Cloudflare sobre el hostname del
