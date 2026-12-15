@@ -7,6 +7,7 @@ import { APP_NAME, DRIVE_SNAPSHOT_FILE } from '@/utils/constants'
 import {
   DRIVE_API_BASE,
   DRIVE_FILE_PAGE_SIZE,
+  DRIVE_LEGACY_SNAPSHOT_VERSION,
   DRIVE_SNAPSHOT_VERSION,
   DRIVE_UPLOAD_API_BASE
 } from '@/features/sync/services/constants'
@@ -106,23 +107,79 @@ async function findDriveFile(token: string): Promise<DriveFile | null> {
   return files[0] ?? null
 }
 
-export function buildSnapshot(series: Series[], tags: Tag[] = []): SnapshotPayload {
-  return {
+export async function buildSnapshot(
+  series: Series[],
+  tags: Tag[] = []
+): Promise<SnapshotPayload> {
+  const payload: SnapshotPayload = {
     app: APP_NAME,
     version: DRIVE_SNAPSHOT_VERSION,
     exportedAt: new Date().toISOString(),
     series,
     tags
   }
+  const canonical = JSON.stringify({
+    app: payload.app,
+    version: payload.version,
+    exportedAt: payload.exportedAt,
+    series: payload.series,
+    tags: payload.tags
+  })
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonical))
+  payload.integrity = {
+    algorithm: 'sha256',
+    hash: Array.from(new Uint8Array(digest), (byte) =>
+      byte.toString(16).padStart(2, '0')
+    ).join('')
+  }
+  return payload
 }
 
-export function parseSnapshot(
+export async function snapshotIntegrityMatches(
+  payload: SnapshotPayload,
+  expectedHash?: string
+): Promise<boolean> {
+  const hashToCompare = expectedHash ?? payload.integrity?.hash
+  if (!hashToCompare || payload.integrity?.algorithm !== 'sha256') return false
+  const canonical = JSON.stringify({
+    app: payload.app,
+    version: payload.version,
+    exportedAt: payload.exportedAt,
+    series: payload.series,
+    tags: payload.tags
+  })
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonical))
+  const hash = Array.from(new Uint8Array(digest), (byte) =>
+    byte.toString(16).padStart(2, '0')
+  ).join('')
+  return hash === hashToCompare
+}
+
+export async function parseSnapshot(
   value: unknown
-): { series: Series[]; tags: Tag[]; exportedAt?: string } | null {
+): Promise<{ series: Series[]; tags: Tag[]; exportedAt?: string } | null> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null
 
   const record = value as Record<string, unknown>
   if (record.app !== APP_NAME || !Array.isArray(record.series)) return null
+  const version = record.version
+  const legacy = version === DRIVE_LEGACY_SNAPSHOT_VERSION
+  if (version !== DRIVE_SNAPSHOT_VERSION && !legacy) return null
+
+  if (legacy) {
+    if (record.integrity) return null
+  } else {
+    const integrity = record.integrity as SnapshotPayload['integrity']
+    const hashed = {
+      app: record.app,
+      version: record.version,
+      exportedAt: record.exportedAt,
+      series: record.series,
+      tags: record.tags,
+      integrity
+    } as SnapshotPayload
+    if (!(await snapshotIntegrityMatches(hashed))) return null
+  }
 
   return {
     series: record.series.filter(isSeries).map(normalizeSeries),
@@ -153,7 +210,7 @@ export async function pullFromDrive(token: string): Promise<DriveSnapshot | null
     throw new DriveError('El archivo de Google Drive no contiene JSON válido.', 'format')
   }
 
-  const parsed = parseSnapshot(raw)
+  const parsed = await parseSnapshot(raw)
 
   if (!parsed) {
     throw new DriveError(
@@ -207,7 +264,7 @@ export async function pushToDrive(
     await driveFetch(`${DRIVE_UPLOAD_API_BASE}/files/${id}?uploadType=media`, token, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(buildSnapshot(series, tags))
+      body: JSON.stringify(await buildSnapshot(series, tags))
     })
   } catch (error) {
     if (error instanceof DriveError && error.code === 'notfound' && !retried) {

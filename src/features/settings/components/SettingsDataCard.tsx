@@ -10,7 +10,7 @@ interface SettingsDataCardProps {
   favoriteCount: number
   syncEnabled: boolean
   onReset: () => void
-  onExport: () => void
+  onExport: () => void | Promise<void>
   onExportEncrypted: (passphrase: string) => Promise<void>
   onImport: (file: File) => void
   onImportEncrypted: (file: File, passphrase: string) => Promise<void>
@@ -92,7 +92,7 @@ export const SettingsDataCard: React.FC<SettingsDataCardProps> = ({
       <div className="mt-3 grid grid-cols-2 gap-2">
         <button
           type="button"
-          onClick={onExport}
+          onClick={() => void onExport()}
           className="flex items-center justify-center gap-2 rounded-2xl border border-line px-3 py-2.5 text-xs font-semibold text-ink-soft transition hover:border-line-strong hover:text-ink-bright active:scale-[0.99]"
         >
           <Icon.Download className="size-4" />

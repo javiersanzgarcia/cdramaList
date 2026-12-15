@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.18.3
+
+- **Integridad del archivo de Drive.** El snapshot incluye una huella SHA-256 y se rechaza si el contenido fue modificado o corrompido. Se siguen aceptando snapshots antiguos sin huella para poder migrarlos.
+
 ## Novedades de la 1.18.2
 
 - **Documentación simplificada.** Eliminada la guía de acceso desde Fire TV con TV Bro, porque no es un acceso viable.

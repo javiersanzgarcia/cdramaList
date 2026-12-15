@@ -22,7 +22,7 @@ interface SettingsViewProps {
   onApiKeyChange: (key: string) => void
   onInstall: () => void
   onReset: () => void
-  onExport: () => void
+  onExport: () => void | Promise<void>
   onExportEncrypted: (passphrase: string) => Promise<void>
   onImport: (file: File) => void
   onImportEncrypted: (file: File, passphrase: string) => Promise<void>

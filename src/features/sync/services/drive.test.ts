@@ -1,5 +1,9 @@
 import type { Series } from '@/features/series/types'
-import { syncSignature } from '@/features/sync/services/drive'
+import { buildSnapshot, parseSnapshot, syncSignature } from '@/features/sync/services/drive'
+import {
+  DRIVE_LEGACY_SNAPSHOT_VERSION,
+  DRIVE_SNAPSHOT_VERSION
+} from '@/features/sync/services/constants'
 
 function makeSeries(overrides: Partial<Series> = {}): Series {
   return {
@@ -44,5 +48,44 @@ describe('syncSignature', () => {
     expect(syncSignature([series])).not.toBe(
       syncSignature([{ ...series, superFavorite: true }])
     )
+  })
+})
+
+describe('snapshot integrity', () => {
+  it('acepta una copia generada por la app', async () => {
+    const payload = await buildSnapshot([makeSeries()], [])
+    expect(payload.integrity?.algorithm).toBe('sha256')
+    await expect(parseSnapshot(payload)).resolves.not.toBeNull()
+  })
+
+  it('rechaza una copia modificada o sin integridad', async () => {
+    const payload = await buildSnapshot([makeSeries()], [])
+    const tampered = {
+      ...payload,
+      series: [{ ...makeSeries(), title: 'Modificada' }]
+    }
+    await expect(parseSnapshot(tampered)).resolves.toBeNull()
+
+    const { integrity: _integrity, ...withoutIntegrity } = payload
+    await expect(parseSnapshot(withoutIntegrity)).resolves.toBeNull()
+  })
+
+  it('rechaza una versión de snapshot incompatible', async () => {
+    const payload = await buildSnapshot([makeSeries()], [])
+    await expect(
+      parseSnapshot({ ...payload, version: DRIVE_SNAPSHOT_VERSION + 1 })
+    ).resolves.toBeNull()
+  })
+})
+
+describe('legacy snapshot', () => {
+  it('acepta versiones antiguas sin firma para poder migrarlas', async () => {
+    const payload = await buildSnapshot([makeSeries()], [])
+    const legacy = {
+      ...payload,
+      version: DRIVE_LEGACY_SNAPSHOT_VERSION
+    }
+    delete legacy.integrity
+    await expect(parseSnapshot(legacy)).resolves.not.toBeNull()
   })
 })

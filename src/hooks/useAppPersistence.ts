@@ -96,8 +96,8 @@ export function useAppPersistence({
     updateSeries
   ])
 
-  const exportData = useCallback(() => {
-    const payload = buildSnapshot(allSeries, allTags)
+  const exportData = useCallback(async () => {
+    const payload = await buildSnapshot(allSeries, allTags)
     downloadSnapshot(JSON.stringify(payload, null, 2), false)
   }, [allSeries, allTags])
 

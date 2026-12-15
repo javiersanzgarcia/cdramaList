@@ -43,12 +43,18 @@ export interface DriveSnapshot {
   exportedAt?: string
 }
 
+export interface SnapshotIntegrity {
+  algorithm: 'sha256'
+  hash: string
+}
+
 export interface SnapshotPayload {
   app: string
   version: number
   exportedAt: string
   series: Series[]
   tags: Tag[]
+  integrity?: SnapshotIntegrity
 }
 
 export interface EncryptedBackup {
