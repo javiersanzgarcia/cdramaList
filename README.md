@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.19.2
+
+- **Copias cifradas corregidas.** La exportación con contraseña vuelve a incluir las series: el snapshot con huella SHA-256 se genera antes de cifrarlo.
+
 ## Novedades de la 1.19.1
 
 - **Sin Referer en las miniaturas.** Las imágenes de portadas y capítulos se cargan con `referrerPolicy="no-referrer"`, para no enviar la URL de la app a los hosts que sirven las miniaturas.

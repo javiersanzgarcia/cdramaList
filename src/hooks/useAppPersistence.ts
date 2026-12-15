@@ -103,7 +103,7 @@ export function useAppPersistence({
 
   const exportEncryptedData = useCallback(
     async (passphrase: string) => {
-      const payload = buildSnapshot(allSeries, allTags)
+      const payload = await buildSnapshot(allSeries, allTags)
       const text = await encryptBackup(JSON.stringify(payload), passphrase)
       downloadSnapshot(text, true)
     },
