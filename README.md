@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.19.3
+
+- **Límite del proxy ajustado y Referer global.** El Worker de YouTube admite el lote completo de favoritas y documenta cómo limitar la cuota en Google Cloud y Cloudflare. Toda la app envía `Referer: no-referrer` por defecto.
+
 ## Novedades de la 1.19.2
 
 - **Copias cifradas corregidas.** La exportación con contraseña vuelve a incluir las series: el snapshot con huella SHA-256 se genera antes de cifrarlo.
@@ -343,7 +347,7 @@ La búsqueda automática usa la [YouTube Data API v3](https://console.cloud.goog
 
 3. Configura la URL pública del Worker como `VITE_YOUTUBE_PROXY_URL` en `.env` (local) o como variable de repositorio en GitHub Pages.
 
-El Worker solo acepta `videos`, `search`, `playlists`, `playlistItems` y `channels`, limita los orígenes y la frecuencia, y deja pasar los errores de cuota de YouTube para que la app siga avisando igual. Consulta [cloudflare/youtube-proxy/README.md](cloudflare/youtube-proxy/README.md).
+El Worker solo acepta `videos`, `search`, `playlists`, `playlistItems` y `channels`, limita los orígenes y la frecuencia, y deja pasar los errores de cuota de YouTube para que la app siga avisando igual. Como las peticiones salen desde Cloudflare, la restricción por referrers de Google Cloud ya no protege: restringe la clave a YouTube Data API v3, pon cupo y alertas en Google Cloud y, si hace falta, una regla de Rate Limiting de Cloudflare. Consulta [cloudflare/youtube-proxy/README.md](cloudflare/youtube-proxy/README.md).
 
 ### Fallback local
 

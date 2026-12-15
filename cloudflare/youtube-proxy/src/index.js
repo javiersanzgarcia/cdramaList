@@ -17,7 +17,7 @@ const SEARCH_LANGUAGE = 'es'
 const MAX_PARAMS = 30
 const MAX_PARAM_LENGTH = 500
 const RATE_WINDOW_MS = 60_000
-const MAX_REQUESTS_PER_WINDOW = 30
+const MAX_REQUESTS_PER_WINDOW = 300
 const requestWindows = new Map()
 
 function allowedOrigins(env) {
@@ -97,11 +97,13 @@ export default {
 
     const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown'
     if (isRateLimited(ip)) {
-      return jsonResponse(
+      const limited = jsonResponse(
         { error: 'Demasiadas peticiones. Inténtalo de nuevo en un minuto.' },
         429,
         origin
       )
+      limited.headers.set('Retry-After', '60')
+      return limited
     }
 
     const apiKey = (env.YOUTUBE_API_KEY ?? '').trim()

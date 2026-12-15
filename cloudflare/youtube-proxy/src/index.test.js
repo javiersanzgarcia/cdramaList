@@ -56,6 +56,24 @@ describe('Proxy de YouTube', () => {
     expect(response.status).toBe(400)
   })
 
+  it('admite un lote completo de favoritas sin limitar por IP', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockImplementation(
+          async () => new Response(JSON.stringify({ items: [] }), { status: 200 })
+        )
+    )
+
+    const requests = Array.from({ length: 120 }, () =>
+      worker.fetch(makeRequest({ endpoint: 'videos', params: { id: 'abc' } }), ENV)
+    )
+    const responses = await Promise.all(requests)
+
+    expect(responses.every((response) => response.status === 200)).toBe(true)
+  })
+
   it('conserva el error de cuota de YouTube', async () => {
     const body = JSON.stringify({
       error: { errors: [{ reason: 'quotaExceeded' }], message: 'Cuota agotada' }
