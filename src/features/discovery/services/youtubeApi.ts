@@ -16,6 +16,7 @@ import {
   YOUTUBE_VIDEO_FALLBACK_TITLE,
   YOUTUBE_WATCH_URL
 } from '@/features/discovery/services/constants'
+import { recordYouTubeRequest } from '@/features/discovery/services/youtubeUsage'
 import type {
   ParsedYouTubeUrl,
   Thumbnails,
@@ -132,6 +133,7 @@ export async function fetchJson<T>(
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), YOUTUBE_REQUEST_TIMEOUT_MS)
   try {
+    recordYouTubeRequest()
     response = await fetch(target.toString(), {
       method: useProxy ? 'POST' : 'GET',
       headers: useProxy ? { 'Content-Type': 'application/json' } : undefined,

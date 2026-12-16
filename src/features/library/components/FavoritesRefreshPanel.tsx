@@ -6,6 +6,7 @@ interface FavoritesRefreshPanelProps {
   busy: boolean
   message: FavoritesMessage | null
   hasSuperFavorites: boolean
+  lastRefreshAt?: number
   onRefresh: () => void
 }
 
@@ -13,8 +14,15 @@ export const FavoritesRefreshPanel: React.FC<FavoritesRefreshPanelProps> = ({
   busy,
   message,
   hasSuperFavorites,
+  lastRefreshAt,
   onRefresh
 }) => {
+  const lastRefreshLabel = lastRefreshAt
+    ? new Date(lastRefreshAt).toLocaleString('es-ES', {
+        dateStyle: 'short',
+        timeStyle: 'short'
+      })
+    : null
   return (
     <div className="mt-3 space-y-2">
       <button
@@ -31,6 +39,12 @@ export const FavoritesRefreshPanel: React.FC<FavoritesRefreshPanelProps> = ({
         <p className="flex items-start gap-1.5 px-1 text-[11px] leading-relaxed text-ink-subtle">
           <Icon.Star className="mt-0.5 size-3.5 shrink-0 text-warning-soft" />
           Las superfavoritas se revisan siempre, aunque se hayan revisado hace poco.
+        </p>
+      )}
+
+      {lastRefreshLabel && (
+        <p className="px-1 text-[11px] leading-relaxed text-ink-faint">
+          Última revisión de favoritas: {lastRefreshLabel}.
         </p>
       )}
 

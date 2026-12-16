@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.21.4
+
+- **Coste de YouTube visible.** Ajustes muestra un contador local de consultas del día y la última revisión automática aparece en favoritas y en la ficha de la serie.
+
 ## Novedades de la 1.21.3
 
 - **“Seguir viendo” con orden real.** La app guarda la última reproducción y ordena la fila por lo que viste de verdad, no solo por la última apertura.

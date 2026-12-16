@@ -2,6 +2,7 @@ import type React from 'react'
 import { useState } from 'react'
 import * as Icon from '@/components/Icons'
 import { useAppStore } from '@/store/appStore'
+import { getYouTubeUsage } from '@/features/discovery/services/youtubeUsage'
 import { useYouTubeConfiguration } from '@/features/discovery/hooks/useYouTubeConfiguration'
 
 export const SettingsApiKeyCard: React.FC = () => {
@@ -9,8 +10,15 @@ export const SettingsApiKeyCard: React.FC = () => {
   const setApiKeyOverride = useAppStore((state) => state.setApiKeyOverride)
   const [draftKey, setDraftKey] = useState(apiKey)
   const [showKey, setShowKey] = useState(false)
+  const [usage] = useState(() => getYouTubeUsage())
 
   const saved = draftKey.trim() === apiKey && apiKey.length > 0
+  const lastRequestLabel = usage.lastRequestAt
+    ? new Date(usage.lastRequestAt).toLocaleTimeString('es-ES', {
+        hour: '2-digit',
+        minute: '2-digit'
+      })
+    : null
 
   function handleSaveKey() {
     const value = draftKey.trim()
@@ -104,6 +112,11 @@ export const SettingsApiKeyCard: React.FC = () => {
           </p>
         </div>
       )}
+
+      <p className="mt-3 text-[11px] leading-relaxed text-ink-faint">
+        Consultas de YouTube hoy (estimación local): {usage.count}
+        {lastRequestLabel ? ` · última ${lastRequestLabel}` : ''}.
+      </p>
     </section>
   )
 }

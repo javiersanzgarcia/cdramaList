@@ -186,6 +186,13 @@ export const SeriesRefreshPanel: React.FC<SeriesRefreshPanelProps> = ({
     }
   }
 
+  const lastRefreshLabel = series.lastFavoritesRefreshAt
+    ? new Date(series.lastFavoritesRefreshAt).toLocaleString('es-ES', {
+        dateStyle: 'short',
+        timeStyle: 'short'
+      })
+    : null
+
   return (
     <div className="space-y-2">
       <button
@@ -197,6 +204,12 @@ export const SeriesRefreshPanel: React.FC<SeriesRefreshPanelProps> = ({
         <Icon.RefreshCw className={`size-4 ${refreshing ? 'animate-spin' : ''}`} />
         {refreshing ? 'Buscando capítulos nuevos…' : 'Actualizar serie'}
       </button>
+
+      {lastRefreshLabel && (
+        <p className="px-1 text-[11px] leading-relaxed text-ink-faint">
+          Última revisión automática: {lastRefreshLabel}.
+        </p>
+      )}
 
       {!semanticConfigured && (
         <p className="text-[11px] leading-relaxed text-ink-subtle">
