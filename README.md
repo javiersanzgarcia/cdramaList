@@ -11,12 +11,12 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 - **Historial reciente.** Se registran altas, progreso, movimientos y eliminaciones en este dispositivo.
 - **Reordenación masiva.** Puedes asignar posiciones a varias partes y aplicar el orden de una vez.
 - **Importación externa.** Ajustes permite pegar varios enlaces de vídeos, listas o canales; los JSON compatibles siguen importándose desde Mis datos.
-- **Continuar desde la tarjeta.** Las tarjetas muestran un acceso directo a la primera parte pendiente.
+- **Continuar desde la tarjeta.** El botón de reproducción aparece centrado sobre la portada, separado de la barra de progreso.
 
 ## Novedades de la 1.28.0
 
 - **Búsqueda avanzada.** La lista permite filtrar por canal, país, año, duración y valoración.
-- **Tres modos de vista.** Tarjetas, lista compacta y tabla, con preferencia guardada en el dispositivo.
+- **Tres modos de vista.** Tarjetas, lista compacta y tabla, con preferencia guardada en el dispositivo. Cada modo tiene un icono propio y la tabla muestra estado y progreso en columnas.
 - **Colecciones personales.** Puedes crear grupos de series, asignarlas y filtrarlas; también se sincronizan con Google Drive.
 - **Estadísticas personales.** Ajustes muestra series completadas, partes y tiempo visto, países y valoración media.
 - **Próximos capítulos.** Inicio muestra las fechas futuras conocidas de los capítulos de tus series.

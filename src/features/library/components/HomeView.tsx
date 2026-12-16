@@ -82,7 +82,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
       />
 
       {showContinue && (
-        <ContinueWatchingRow series={continueList} onPlay={onPlay} onOpen={onOpen} />
+        <ContinueWatchingRow
+          series={continueList}
+          onPlay={onPlay}
+          onToggleFavorite={onToggleFavorite}
+        />
       )}
 
       <UpcomingEpisodes series={availableSeries} onOpen={onOpen} />

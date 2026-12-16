@@ -31,11 +31,11 @@ export const LibraryViewSelector: React.FC<LibraryViewSelectorProps> = ({
         }`}
       >
         {option.value === 'cards' ? (
-          <Icon.Bookmark className="size-3.5" />
+          <Icon.Grid className="size-3.5" />
         ) : option.value === 'compact' ? (
-          <Icon.Bookmark className="size-3.5" />
+          <Icon.List className="size-3.5" />
         ) : (
-          <Icon.Tag className="size-3.5" />
+          <Icon.Table className="size-3.5" />
         )}
         {option.label}
       </button>

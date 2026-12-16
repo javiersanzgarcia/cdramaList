@@ -6,13 +6,13 @@ import type { Series } from '@/features/series/types'
 interface ContinueWatchingRowProps {
   series: Series[]
   onPlay: (series: Series, index: number) => void
-  onOpen: (series: Series) => void
+  onToggleFavorite: (id: string) => void
 }
 
 export const ContinueWatchingRow: React.FC<ContinueWatchingRowProps> = ({
   series,
   onPlay,
-  onOpen
+  onToggleFavorite
 }) => {
   const continueScrollRef = useRef<HTMLDivElement>(null)
 
@@ -51,7 +51,12 @@ export const ContinueWatchingRow: React.FC<ContinueWatchingRowProps> = ({
         className="no-scrollbar -mx-4 mt-3 flex gap-3 overflow-x-auto px-4 pb-1"
       >
         {series.map((item) => (
-          <ContinueCard key={item.id} series={item} onPlay={onPlay} onOpen={onOpen} />
+          <ContinueCard
+            key={item.id}
+            series={item}
+            onPlay={onPlay}
+            onToggleFavorite={onToggleFavorite}
+          />
         ))}
       </div>
     </section>

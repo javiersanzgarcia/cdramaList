@@ -14,13 +14,13 @@ import * as Icon from '@/components/Icons'
 interface ContinueCardProps {
   series: Series
   onPlay: (series: Series, index: number) => void
-  onOpen: (series: Series) => void
+  onToggleFavorite: (id: string) => void
 }
 
 export const ContinueCard = memo(function ContinueCard({
   series,
   onPlay,
-  onOpen
+  onToggleFavorite
 }: ContinueCardProps) {
   const nextIndex = nextPartIndex(series)
   const nextPart = series.parts[nextIndex]
@@ -80,11 +80,16 @@ export const ContinueCard = memo(function ContinueCard({
 
         <button
           type="button"
-          onClick={() => onOpen(series)}
-          aria-label={`Ver todas las partes de ${series.title}`}
+          onClick={() => onToggleFavorite(series.id)}
+          aria-label={
+            series.favorite
+              ? `Quitar ${series.title} de favoritas`
+              : `Añadir ${series.title} a favoritas`
+          }
+          aria-pressed={series.favorite}
           className="absolute right-2 top-2 grid size-8 place-items-center rounded-full bg-overlay/50 text-ink-bright/80 backdrop-blur transition hover:text-ink-bright active:scale-90"
         >
-          <Icon.Bookmark className="size-4" />
+          <Icon.Heart filled={series.favorite} className="size-4" />
         </button>
       </div>
 

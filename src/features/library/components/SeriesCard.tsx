@@ -116,9 +116,11 @@ export const SeriesCard = memo(function SeriesCard({
           type="button"
           onClick={() => onContinue(series)}
           aria-label={`Continuar ${series.title}`}
-          className="absolute bottom-14 left-2 z-10 grid size-8 place-items-center rounded-full bg-brand text-ink-bright shadow-lg transition active:scale-90"
+          className="absolute inset-x-0 top-0 z-10 grid aspect-video place-items-center pb-8"
         >
-          <Icon.Play className="size-4" />
+          <span className="grid size-12 place-items-center rounded-full bg-brand/90 text-ink-bright shadow-lg shadow-brand/30 backdrop-blur transition active:scale-90">
+            <Icon.Play className="size-5" />
+          </span>
         </button>
       )}
 

@@ -34,5 +34,8 @@ export {
   ChevronLeft,
   ChevronDown,
   ExternalLink,
-  Plus
+  Plus,
+  Grid,
+  List,
+  Table
 } from '@/components/icons/navigation'
