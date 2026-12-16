@@ -4,6 +4,7 @@ import {
   applyPartDurations,
   collectSeriesChannels,
   combineSeries,
+  continueWatching,
   filterSeries,
   mergeParts,
   normalizePlaybackPosition,
@@ -379,6 +380,29 @@ describe('series model', () => {
     expect(result.series[0]).toBe(original)
     expect(original.deletedAt).toBeUndefined()
     fetchMock.mockRestore()
+  })
+
+  it('ordena Seguir viendo por la última reproducción real', () => {
+    const older = makeSeries({
+      id: 'older',
+      watched: ['a'],
+      lastOpenedAt: 100,
+      lastWatchedAt: 100,
+      updatedAt: 100
+    })
+    const newer = makeSeries({
+      id: 'newer',
+      watched: ['a'],
+      lastOpenedAt: 50,
+      lastWatchedAt: 200,
+      updatedAt: 50
+    })
+    const planned = makeSeries({ id: 'planned', watched: [], lastWatchedAt: 999 })
+
+    expect(continueWatching([older, newer, planned]).map((series) => series.id)).toEqual([
+      'newer',
+      'older'
+    ])
   })
 
   it('marca como no disponibles solo las partes eliminadas cuando quedan otras', async () => {

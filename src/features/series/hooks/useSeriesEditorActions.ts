@@ -51,10 +51,11 @@ export function useSeriesEditorActions({
   function playSeries(item: Series, index: number) {
     const safeIndex = Math.min(Math.max(index, 0), Math.max(item.parts.length - 1, 0))
     setPlayer({ seriesId: item.id, index: safeIndex })
+    const now = Date.now()
     updateSeries((current) =>
       current.map((existing) =>
         existing.id === item.id
-          ? { ...existing, lastOpenedAt: Date.now(), updatedAt: Date.now() }
+          ? { ...existing, lastOpenedAt: now, lastWatchedAt: now, updatedAt: now }
           : existing
       )
     )
@@ -65,7 +66,9 @@ export function useSeriesEditorActions({
       current.map((item) => {
         if (item.id !== seriesId || item.watched.includes(videoId) || item.deletedAt)
           return item
-        return setPlaybackPosition(item, videoId, seconds)
+        const next = setPlaybackPosition(item, videoId, seconds)
+        if (next === item) return item
+        return { ...next, lastWatchedAt: Date.now() }
       })
     )
   }

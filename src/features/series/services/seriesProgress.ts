@@ -80,7 +80,9 @@ export function groupSeries(series: Series[]): Record<SeriesStatus, Series[]> {
 
   for (const status of statusOrder) {
     groups[status].sort(
-      (a, b) => (b.lastOpenedAt ?? b.updatedAt) - (a.lastOpenedAt ?? a.updatedAt)
+      (a, b) =>
+        (b.lastWatchedAt ?? b.lastOpenedAt ?? b.updatedAt) -
+        (a.lastWatchedAt ?? a.lastOpenedAt ?? a.updatedAt)
     )
   }
 
@@ -93,7 +95,9 @@ export function continueWatching(series: Series[]): Series[] {
 
 export function sortSeriesByRecent(series: Series[]): Series[] {
   return [...series].sort(
-    (a, b) => (b.lastOpenedAt ?? b.updatedAt) - (a.lastOpenedAt ?? a.updatedAt)
+    (a, b) =>
+      (b.lastWatchedAt ?? b.lastOpenedAt ?? b.updatedAt) -
+      (a.lastWatchedAt ?? a.lastOpenedAt ?? a.updatedAt)
   )
 }
 

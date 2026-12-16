@@ -110,6 +110,7 @@ export function combineSeries(current: Series, incoming: Series, base?: Series):
   const newer = incoming.updatedAt > current.updatedAt ? incoming : current
   const older = newer === incoming ? current : incoming
   const lastOpenedAt = Math.max(current.lastOpenedAt ?? 0, incoming.lastOpenedAt ?? 0)
+  const lastWatchedAt = Math.max(current.lastWatchedAt ?? 0, incoming.lastWatchedAt ?? 0)
   const lastFavoritesRefreshAt = Math.max(
     current.lastFavoritesRefreshAt ?? 0,
     incoming.lastFavoritesRefreshAt ?? 0
@@ -190,6 +191,7 @@ export function combineSeries(current: Series, incoming: Series, base?: Series):
     removedParts: keepPendingRemovals(removedParts, parts),
     updatedAt: Math.max(current.updatedAt, incoming.updatedAt),
     lastOpenedAt: lastOpenedAt > 0 ? lastOpenedAt : undefined,
+    lastWatchedAt: lastWatchedAt > 0 ? lastWatchedAt : undefined,
     lastFavoritesRefreshAt: lastFavoritesRefreshAt > 0 ? lastFavoritesRefreshAt : undefined,
     deletedAt: earliest(current.deletedAt, incoming.deletedAt)
   }

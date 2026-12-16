@@ -85,6 +85,7 @@ export interface Series {
   createdAt: number
   updatedAt: number
   lastOpenedAt?: number
+  lastWatchedAt?: number
   lastFavoritesRefreshAt?: number
   deletedAt?: number
 }

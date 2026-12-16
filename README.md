@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.21.3
+
+- **“Seguir viendo” con orden real.** La app guarda la última reproducción y ordena la fila por lo que viste de verdad, no solo por la última apertura.
+
 ## Novedades de la 1.21.2
 
 - **Quitar partes no disponibles en lote.** En la ficha de la serie, cuando hay partes caídas en YouTube, se pueden eliminar todas a la vez tras confirmación.

@@ -22,9 +22,7 @@ import {
   normalizeKeywordConfidence,
   normalizeRemovedParts
 } from '@/features/series/services/seriesMetadata'
-import {
-  normalizePlaybackPosition
-} from '@/features/series/services/seriesPlayback'
+import { normalizePlaybackPosition } from '@/features/series/services/seriesPlayback'
 
 export function isSeries(value: unknown): value is Series {
   if (!value || typeof value !== 'object') return false
@@ -120,6 +118,7 @@ export function normalizeSeries(value: Series): Series {
     createdAt: typeof value.createdAt === 'number' ? value.createdAt : now,
     updatedAt: typeof value.updatedAt === 'number' ? value.updatedAt : now,
     lastOpenedAt: typeof value.lastOpenedAt === 'number' ? value.lastOpenedAt : undefined,
+    lastWatchedAt: typeof value.lastWatchedAt === 'number' ? value.lastWatchedAt : undefined,
     lastFavoritesRefreshAt:
       typeof value.lastFavoritesRefreshAt === 'number'
         ? value.lastFavoritesRefreshAt
