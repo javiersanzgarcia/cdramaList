@@ -11,6 +11,7 @@ import type { ChapterCandidate } from '@/features/discovery/types'
 import type { CandidateMessage, Part, Series, SeriesDraft } from '@/features/series/types'
 import {
   candidateToPart,
+  discoverChannel,
   discoverPlaylist,
   discoverVideoSeries,
   fetchManualVideo
@@ -26,11 +27,7 @@ interface UseAddSeriesDraftOptions {
   onSave: (draft: SeriesDraft, title: string, parts: Part[]) => void
 }
 
-export function useAddSeriesDraft({
-  series,
-  targetSeries,
-  onSave
-}: UseAddSeriesDraftOptions) {
+export function useAddSeriesDraft({ series, targetSeries, onSave }: UseAddSeriesDraftOptions) {
   const { apiKey, youtubeConfigured } = useYouTubeConfiguration()
   const [url, setUrl] = useState('')
   const [phase, setPhase] = useState<AddSeriesPhase>('input')
@@ -75,7 +72,7 @@ export function useAddSeriesDraft({
 
     const parsed = parseYouTubeUrl(url)
     if (!parsed) {
-      setError('Pega un enlace válido de YouTube (vídeo, Short o lista de reproducción).')
+      setError('Pega un enlace válido de YouTube (vídeo, lista de reproducción o canal).')
       setPhase('error')
       return
     }
@@ -102,6 +99,14 @@ export function useAddSeriesDraft({
         }
         setMessage('Importando la lista de reproducción…')
         result = await discoverPlaylist(parsed.playlistId, apiKey)
+      } else if (parsed.channelId || parsed.channelHandle || parsed.channelUser) {
+        if (!youtubeConfigured) {
+          throw new YouTubeError(
+            'Para importar un canal necesitas configurar la clave de YouTube en Ajustes.'
+          )
+        }
+        setMessage('Importando los vídeos del canal…')
+        result = await discoverChannel(parsed, apiKey)
       } else {
         throw new YouTubeError('No se ha reconocido el enlace de YouTube.')
       }

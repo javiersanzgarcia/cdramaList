@@ -218,21 +218,37 @@ export function parseYouTubeUrl(input: string): ParsedYouTubeUrl | null {
 
   let videoId = url.searchParams.get('v') ?? undefined
   const playlistId = url.searchParams.get('list') ?? undefined
+  let channelId: string | undefined
+  let channelHandle: string | undefined
+  let channelUser: string | undefined
 
+  const segments = url.pathname.split('/').filter(Boolean)
   if (host === 'youtu.be') {
-    videoId = url.pathname.split('/').filter(Boolean)[0]
+    videoId = segments[0]
   } else {
-    const segments = url.pathname.split('/').filter(Boolean)
     if (!videoId && ['shorts', 'embed', 'live', 'v'].includes(segments[0] ?? '')) {
       videoId = segments[1]
+    }
+    if (segments[0] === 'channel' && segments[1]) {
+      channelId = segments[1]
+    } else if (segments[0]?.startsWith('@')) {
+      channelHandle = segments[0].slice(1)
+    } else if (segments[0] === 'user' && segments[1]) {
+      channelUser = segments[1]
+    } else if (segments[0] === 'c' && segments[1]) {
+      channelHandle = segments[1]
     }
   }
 
   if (videoId && !VIDEO_ID.test(videoId)) videoId = undefined
   if (playlistId && !PLAYLIST_ID.test(playlistId)) return null
-  if (!videoId && !playlistId) return null
+  if (channelId && !/^UC[\w-]{22}$/.test(channelId)) channelId = undefined
+  channelHandle = channelHandle?.trim() || undefined
+  channelUser = channelUser?.trim() || undefined
 
-  return { videoId, playlistId }
+  if (!videoId && !playlistId && !channelId && !channelHandle && !channelUser) return null
+
+  return { videoId, playlistId, channelId, channelHandle, channelUser }
 }
 
 export async function fetchVideoMeta(videoId: string, apiKey: string): Promise<VideoMeta> {
@@ -250,6 +266,67 @@ export async function fetchVideoMeta(videoId: string, apiKey: string): Promise<V
   }
 
   return toVideoMeta(item)
+}
+
+interface ChannelMetaResource {
+  id: string
+  snippet?: {
+    title?: string
+    thumbnails?: Thumbnails
+  }
+}
+
+export interface ChannelMeta {
+  channelId: string
+  title: string
+  thumbnail?: string
+  channelUrl: string
+}
+
+export async function resolveChannel(
+  ref: { channelId?: string; channelHandle?: string; channelUser?: string },
+  apiKey: string
+): Promise<ChannelMeta> {
+  const params: Record<string, string> = { part: 'snippet', maxResults: '1' }
+  if (ref.channelId) {
+    params.id = ref.channelId
+  } else if (ref.channelHandle) {
+    const handle = ref.channelHandle.startsWith('@')
+      ? ref.channelHandle
+      : `@${ref.channelHandle}`
+    params.forHandle = handle
+  } else if (ref.channelUser) {
+    params.forUsername = ref.channelUser
+  } else {
+    throw new YouTubeError('No se ha reconocido el canal de YouTube.')
+  }
+
+  let data = await fetchJson<{ items?: ChannelMetaResource[] }>('channels', params, apiKey)
+  let item = data.items?.[0]
+
+  if (!item && ref.channelHandle) {
+    const handle = ref.channelHandle.replace(/^@/, '')
+    data = await fetchJson<{ items?: ChannelMetaResource[] }>(
+      'channels',
+      { part: 'snippet', maxResults: '1', forHandle: `@${handle}` },
+      apiKey
+    )
+    item = data.items?.[0]
+  }
+
+  if (!item) {
+    throw new YouTubeError(
+      'No se encontró el canal. Comprueba el enlace o pega la URL del canal (youtube.com/channel/...).'
+    )
+  }
+
+  const channelId = item.id
+  return {
+    channelId,
+    title: item.snippet?.title?.trim() || 'Canal de YouTube',
+    thumbnail: pickThumbnail(item.snippet?.thumbnails),
+    channelUrl: channelUrlFor(channelId)
+  }
 }
 
 export async function fetchVideosByIds(

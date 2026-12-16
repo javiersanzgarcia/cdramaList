@@ -3,12 +3,48 @@ import {
   YouTubeError,
   fetchJson,
   fetchVideoMeta,
+  parseYouTubeUrl,
   searchYouTubeVideos
 } from '@/features/discovery/services/youtubeApi'
 import {
   getYouTubeProxyUrl,
   setYouTubeProxyUrl
 } from '@/features/discovery/services/constants'
+
+describe('parseYouTubeUrl', () => {
+  it('reconoce vídeos, listas y canales', () => {
+    expect(parseYouTubeUrl('https://www.youtube.com/watch?v=abcdefghijk')).toEqual({
+      videoId: 'abcdefghijk',
+      playlistId: undefined,
+      channelId: undefined,
+      channelHandle: undefined,
+      channelUser: undefined
+    })
+    expect(parseYouTubeUrl('https://www.youtube.com/playlist?list=PL1234567890')).toEqual({
+      videoId: undefined,
+      playlistId: 'PL1234567890',
+      channelId: undefined,
+      channelHandle: undefined,
+      channelUser: undefined
+    })
+    expect(
+      parseYouTubeUrl('https://www.youtube.com/channel/UCabcdefghijklmnopqrstuv')
+    ).toEqual({
+      videoId: undefined,
+      playlistId: undefined,
+      channelId: 'UCabcdefghijklmnopqrstuv',
+      channelHandle: undefined,
+      channelUser: undefined
+    })
+    expect(parseYouTubeUrl('https://www.youtube.com/@MiCanal')).toEqual({
+      videoId: undefined,
+      playlistId: undefined,
+      channelId: undefined,
+      channelHandle: 'MiCanal',
+      channelUser: undefined
+    })
+  })
+})
 
 describe('fetchJson', () => {
   afterEach(() => {

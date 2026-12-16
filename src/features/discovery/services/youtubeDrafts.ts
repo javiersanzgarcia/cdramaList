@@ -2,12 +2,16 @@ import type { ChapterCandidate, PlaylistData } from '@/features/discovery/types'
 import type { Part, Series, SeriesDraft } from '@/features/series/types'
 import { detectPartFromTitles, stripPartMarkers } from '@/features/series/services/parts'
 import { discoverSeriesUpdates } from '@/features/discovery/services/seriesUpdates'
-import { fetchPlaylist } from '@/features/discovery/services/youtubePlaylists'
+import {
+  fetchChannelUploads,
+  fetchPlaylist
+} from '@/features/discovery/services/youtubePlaylists'
 import { MAX_PLAYLIST_ITEMS } from '@/features/discovery/services/constants'
 import {
   channelUrlFor,
   fetchVideoMeta,
   fetchVideoMetaWithoutKey,
+  resolveChannel,
   youtubeThumbnail
 } from '@/features/discovery/services/youtubeApi'
 import type { VideoMeta } from '@/features/discovery/services/youtubeApi'
@@ -134,6 +138,65 @@ export async function discoverPlaylist(
   apiKey: string
 ): Promise<SeriesDraft> {
   return buildPlaylistDraft(await fetchPlaylist(playlistId, apiKey))
+}
+
+export function buildChannelDraft(
+  channel: { channelId: string; title: string; thumbnail?: string; channelUrl: string },
+  videos: VideoMeta[]
+): SeriesDraft {
+  const ordered = [...videos].sort((a, b) =>
+    (a.publishedAt ?? '').localeCompare(b.publishedAt ?? '')
+  )
+  const parts = ordered.map((video, index) => {
+    const info = detectPartFromTitles(video.originalTitle, video.title)
+    const part: Part = {
+      videoId: video.videoId,
+      title: video.title,
+      description: video.description,
+      partNumber: info.partNumber ?? index + 1,
+      totalParts: info.totalParts ?? ordered.length,
+      isFinal: info.isFinal,
+      durationSeconds: video.durationSeconds,
+      publishedAt: video.publishedAt,
+      thumbnail: video.thumbnail ?? youtubeThumbnail(video.videoId),
+      channelId: video.channelId ?? channel.channelId,
+      channelTitle: video.channelTitle || channel.title,
+      channelUrl: video.channelUrl ?? channel.channelUrl,
+      addedAt: Date.now()
+    }
+    return part
+  })
+
+  const warnings: string[] = []
+  if (parts.length === 0) {
+    warnings.push('El canal no tiene vídeos públicos disponibles.')
+  } else {
+    warnings.push('Revisa que los vídeos pertenezcan a la misma historia antes de guardarlos.')
+  }
+  if (videos.length >= MAX_PLAYLIST_ITEMS) {
+    warnings.push(`Se han importado los ${MAX_PLAYLIST_ITEMS} vídeos más recientes del canal.`)
+  }
+
+  return {
+    title: channel.title,
+    channelId: channel.channelId,
+    channelTitle: channel.title,
+    channelUrl: channel.channelUrl,
+    thumbnail: channel.thumbnail ?? parts[0]?.thumbnail,
+    parts,
+    source: 'playlist',
+    warnings,
+    selectedIds: parts.map((part) => part.videoId)
+  }
+}
+
+export async function discoverChannel(
+  ref: { channelId?: string; channelHandle?: string; channelUser?: string },
+  apiKey: string
+): Promise<SeriesDraft> {
+  const channel = await resolveChannel(ref, apiKey)
+  const videos = await fetchChannelUploads(channel.channelId, apiKey)
+  return buildChannelDraft(channel, videos)
 }
 
 export async function fetchManualVideo(

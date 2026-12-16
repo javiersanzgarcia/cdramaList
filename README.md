@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.22.0
+
+- **Importar playlist o canal.** Al añadir una serie puedes pegar la URL de una lista de reproducción o de un canal de YouTube y elegir qué vídeos importar.
+
 ## Novedades de la 1.21.4
 
 - **Coste de YouTube visible.** Ajustes muestra un contador local de consultas del día y la última revisión automática aparece en favoritas y en la ficha de la serie.

@@ -53,8 +53,8 @@ export const YouTubeLinkForm: React.FC<YouTubeLinkFormProps> = ({
 
       <p className="mt-2 text-xs leading-relaxed text-ink-subtle">
         {isAddMode
-          ? 'Pega el enlace de la parte nueva. Si está en una lista, también puedes pegarla: las partes que ya están en la serie se marcarán como «Ya en la serie» y no se duplicarán.'
-          : 'Acepta vídeos, Shorts y listas de reproducción. Si el canal agrupa las partes en una lista, pégala para importarlas todas de golpe.'}
+          ? 'Pega el enlace de la parte nueva, de una lista o de un canal. Las partes que ya están en la serie se marcarán como «Ya en la serie» y no se duplicarán.'
+          : 'Acepta vídeos, Shorts, listas de reproducción y canales. Si pegas una lista o un canal, podrás elegir qué vídeos importar.'}
       </p>
 
       {!youtubeConfigured && (

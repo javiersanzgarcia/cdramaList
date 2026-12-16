@@ -31,6 +31,9 @@ export interface VideoMeta {
 export interface ParsedYouTubeUrl {
   videoId?: string
   playlistId?: string
+  channelId?: string
+  channelHandle?: string
+  channelUser?: string
 }
 
 export interface PlaylistData {
