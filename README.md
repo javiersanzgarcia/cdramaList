@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.22.1
+
+- **Comprobación manual de disponibilidad.** Desde la ficha de una serie puedes comprobar si sus partes siguen en YouTube; las no disponibles se quitan y, si la serie se queda sin partes, se elimina.
+
 ## Novedades de la 1.22.0
 
 - **Importar playlist o canal.** Al añadir una serie puedes pegar la URL de una lista de reproducción o de un canal de YouTube y elegir qué vídeos importar.

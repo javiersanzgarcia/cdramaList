@@ -42,6 +42,9 @@ interface SeriesSheetActionsProps {
   onMovePart: (seriesId: string, fromIndex: number, toIndex: number) => void
   onRemovePart: (seriesId: string, videoId: string) => void
   onRemoveUnavailableParts: (seriesId: string) => void
+  onCheckAvailability: (
+    series: Series
+  ) => Promise<{ checked: number; removed: number; deleted: boolean }>
   onAddParts: (series: Series) => void
   onRefresh: (series: Series) => Promise<SeriesRefreshResult>
   onAddCandidate: (
@@ -92,6 +95,7 @@ export const SeriesSheet: React.FC<SeriesSheetProps> = ({
     onMovePart,
     onRemovePart,
     onRemoveUnavailableParts,
+    onCheckAvailability,
     onAddParts,
     onRefresh,
     onAddCandidate,
@@ -254,6 +258,7 @@ export const SeriesSheet: React.FC<SeriesSheetProps> = ({
             onMovePart={onMovePart}
             onRemovePart={onRemovePart}
             onRemoveUnavailableParts={onRemoveUnavailableParts}
+            onCheckAvailability={onCheckAvailability}
             onAddParts={onAddParts}
           />
 

@@ -170,6 +170,7 @@ export const AppView: React.FC<AppViewProps> = ({ controller }) => {
                   onMovePart: seriesActions.movePart,
                   onRemovePart: seriesActions.removePart,
                   onRemoveUnavailableParts: seriesActions.removeUnavailableParts,
+                  onCheckAvailability: seriesActions.checkPartsAvailability,
                   onAddParts: seriesActions.handleAddParts,
                   onRefresh: seriesActions.handleRefreshSeries,
                   onAddCandidate: seriesActions.handleAddCandidate,
