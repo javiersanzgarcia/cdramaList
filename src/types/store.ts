@@ -11,6 +11,7 @@ export interface PersistedAppState {
   googleUser: GoogleUser | null
   drive: DrivePersistenceState
   synonymCache: Record<string, SynonymCacheEntry>
+  autoNext: boolean
 }
 
 export interface AppStore extends PersistedAppState {
@@ -20,4 +21,5 @@ export interface AppStore extends PersistedAppState {
   setGoogleUser: (value: GoogleUser | null) => void
   setDrive: Dispatch<SetStateAction<DrivePersistenceState>>
   setSynonymCache: (value: Record<string, SynonymCacheEntry>) => void
+  setAutoNext: (value: boolean) => void
 }

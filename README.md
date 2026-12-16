@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.22.4
+
+- **Reproducción continua configurable.** En Ajustes puedes activar o desactivar “Siguiente automáticamente”; al terminar la última parte, el reproductor muestra un estado final claro.
+
 ## Novedades de la 1.22.3
 
 - **Vídeos eliminados detectados con `videos.list`.** La disponibilidad usa primero la API de YouTube: si el vídeo no aparece, se marca como no disponible aunque oEmbed responda `200` con metadatos de respaldo.

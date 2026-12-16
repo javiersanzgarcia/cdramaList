@@ -21,6 +21,7 @@ import {
 } from '@/features/playback/components/YouTubePlayer'
 import type { PartMetaPatch, Series } from '@/features/series/types'
 import { useYouTubeConfiguration } from '@/features/discovery/hooks/useYouTubeConfiguration'
+import { useAppStore } from '@/store/appStore'
 
 interface PlayerSheetProps {
   series: Series
@@ -42,10 +43,12 @@ export const PlayerSheet: React.FC<PlayerSheetProps> = ({
   onFillDurations
 }) => {
   const { apiKey, youtubeConfigured } = useYouTubeConfiguration()
+  const autoNext = useAppStore((state) => state.autoNext)
   const [index, setIndex] = useState(startIndex)
   const [playerError, setPlayerError] = useState(false)
   const [description, setDescription] = useState('')
   const [descriptionLoading, setDescriptionLoading] = useState(false)
+  const [endedVideoId, setEndedVideoId] = useState<string | null>(null)
   const [fetchedDuration, setFetchedDuration] = useState<{
     videoId: string
     seconds: number
@@ -160,15 +163,19 @@ export const PlayerSheet: React.FC<PlayerSheetProps> = ({
     if (nextIndex < 0 || nextIndex >= total) return
     if (save) saveCurrent()
     setPlayerError(false)
+    setEndedVideoId(null)
     setIndex(nextIndex)
   }
 
   function handleEnded() {
     onSetWatched(series.id, part.videoId, true)
-    if (hasNext) {
+    if (autoNext && hasNext) {
       setPlayerError(false)
+      setEndedVideoId(null)
       setIndex(safeIndex + 1)
+      return
     }
+    setEndedVideoId(part.videoId)
   }
 
   return (
@@ -215,7 +222,27 @@ export const PlayerSheet: React.FC<PlayerSheetProps> = ({
             </div>
           )}
 
-          {complete && (
+          {endedVideoId === part.videoId && !hasNext && (
+            <div className="mb-3 flex items-center gap-2 rounded-2xl border border-success/20 bg-success/10 px-3 py-2.5 text-[11px] font-medium text-success-soft">
+              <Icon.Check className="size-4 shrink-0" />
+              Has llegado al final de la serie. No hay más partes.
+            </div>
+          )}
+
+          {endedVideoId === part.videoId && hasNext && !autoNext && (
+            <div className="mb-3 flex items-center justify-between gap-3 rounded-2xl border border-brand/20 bg-brand/10 px-3 py-2.5 text-[11px] text-brand-softer">
+              <span className="font-medium">Parte terminada.</span>
+              <button
+                type="button"
+                onClick={() => goTo(safeIndex + 1, false)}
+                className="shrink-0 rounded-full bg-brand px-3 py-1.5 font-semibold text-ink-bright transition hover:bg-brand-bright active:scale-95"
+              >
+                Siguiente parte
+              </button>
+            </div>
+          )}
+
+          {complete && !(endedVideoId === part.videoId && !hasNext) && (
             <div className="mb-3 flex items-center gap-2 rounded-2xl border border-success/20 bg-success/5 px-3 py-2.5 text-[11px] font-medium text-success-softer/90">
               <Icon.Check className="size-4 shrink-0" />
               Has completado todas las partes de esta serie.

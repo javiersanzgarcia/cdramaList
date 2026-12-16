@@ -102,7 +102,8 @@ function migrateLegacyStorage(): PersistedAppState | undefined {
     apiKeyOverride: typeof apiKey === 'string' ? apiKey : '',
     googleUser: sanitizeGoogleUser(readLegacyValue(LEGACY_STORAGE.googleUser)),
     drive: sanitizeDriveState(readLegacyValue(LEGACY_STORAGE.drive)),
-    synonymCache: sanitizeSynonymCache(readLegacyValue(LEGACY_STORAGE.synonyms))
+    synonymCache: sanitizeSynonymCache(readLegacyValue(LEGACY_STORAGE.synonyms)),
+    autoNext: true
   }
 }
 
@@ -152,6 +153,7 @@ export const useAppStore = create<AppStore>()(
       googleUser: null,
       drive: DEFAULT_DRIVE_STATE,
       synonymCache: {},
+      autoNext: true,
       setSeries: (next) =>
         set((state) => ({
           series:
@@ -175,19 +177,29 @@ export const useAppStore = create<AppStore>()(
                 )
               : next
         })),
-      setSynonymCache: (synonymCache) => set({ synonymCache })
+      setSynonymCache: (synonymCache) => set({ synonymCache }),
+      setAutoNext: (autoNext) => set({ autoNext })
     }),
     {
       name: STORE_KEY,
       version: STORE_VERSION,
       storage: createJSONStorage<PersistedAppState>(() => storage),
-      partialize: ({ series, tags, apiKeyOverride, googleUser, drive, synonymCache }) => ({
+      partialize: ({
         series,
         tags,
         apiKeyOverride,
         googleUser,
         drive,
-        synonymCache
+        synonymCache,
+        autoNext
+      }) => ({
+        series,
+        tags,
+        apiKeyOverride,
+        googleUser,
+        drive,
+        synonymCache,
+        autoNext
       }),
       merge: (persisted, current) => {
         const saved = (persisted ?? {}) as Partial<PersistedAppState>
@@ -202,7 +214,8 @@ export const useAppStore = create<AppStore>()(
           googleUser:
             'googleUser' in saved ? sanitizeGoogleUser(saved.googleUser) : current.googleUser,
           drive: sanitizeDriveState(saved.drive ?? current.drive),
-          synonymCache: sanitizeSynonymCache(saved.synonymCache ?? current.synonymCache)
+          synonymCache: sanitizeSynonymCache(saved.synonymCache ?? current.synonymCache),
+          autoNext: typeof saved.autoNext === 'boolean' ? saved.autoNext : current.autoNext
         }
       }
     }
