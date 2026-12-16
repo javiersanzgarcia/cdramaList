@@ -61,8 +61,8 @@ export const ContinueCard = memo(function ContinueCard({
           <div className="absolute inset-0 bg-linear-to-t from-overlay/85 via-overlay/20 to-transparent" />
 
           <span className="absolute inset-0 grid place-items-center">
-            <span className="grid size-12 place-items-center rounded-full bg-brand/90 text-ink-bright shadow-lg shadow-brand/30 backdrop-blur transition active:scale-90">
-              <Icon.Play className="size-5" />
+            <span className="grid size-9 place-items-center rounded-full border-2 border-white/90 bg-transparent text-white shadow-sm backdrop-blur-sm transition active:scale-90">
+              <Icon.Play className="size-4" />
             </span>
           </span>
 
