@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.24.0
+
+- **Copia local antes de cambios destructivos.** Se guarda automáticamente un snapshot en IndexedDB antes de importar una copia, restaurar desde Google Drive o borrar los datos; desde Ajustes puedes “Deshacer” la última acción.
+
 ## Novedades de la 1.23.1
 
 - **Ajuste de valoración personal.** Se aclara que la nota/puntuación también se guarda en Google Drive cuando la sincronización está conectada, y se compacta el espaciado del bloque.

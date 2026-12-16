@@ -132,6 +132,7 @@ export const AppView: React.FC<AppViewProps> = ({ controller }) => {
             onExportEncrypted={persistence.handleExportEncrypted}
             onImport={persistence.handleImport}
             onImportEncrypted={persistence.handleImportEncrypted}
+            onUndoLastChange={persistence.handleUndoLastChange}
             onOpenAccount={() => setAccountOpen(true)}
           />
         )}

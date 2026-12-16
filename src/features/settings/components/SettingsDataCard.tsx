@@ -1,8 +1,12 @@
 import type React from 'react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import * as Icon from '@/components/Icons'
 import { BackupPassphraseDialog } from '@/features/settings/components/BackupPassphraseDialog'
 import { isEncryptedBackup } from '@/features/sync/services/backupCrypto'
+import {
+  getLastLocalSnapshot,
+  type LocalSnapshot
+} from '@/features/sync/services/localSnapshot'
 import { UI_LABELS } from '@/utils/constants'
 
 interface SettingsDataCardProps {
@@ -10,11 +14,18 @@ interface SettingsDataCardProps {
   watchedPartsCount: number
   favoriteCount: number
   syncEnabled: boolean
-  onReset: () => void
+  onReset: () => void | Promise<void>
   onExport: () => void | Promise<void>
   onExportEncrypted: (passphrase: string) => Promise<void>
-  onImport: (file: File) => void
+  onImport: (file: File) => void | Promise<void>
   onImportEncrypted: (file: File, passphrase: string) => Promise<void>
+  onUndoLastChange: () => Promise<boolean>
+}
+
+function snapshotLabel(label: LocalSnapshot['label']): string {
+  if (label === 'import') return 'importación'
+  if (label === 'restore') return 'restauración desde Drive'
+  return 'borrado'
 }
 
 export const SettingsDataCard: React.FC<SettingsDataCardProps> = ({
@@ -26,19 +37,54 @@ export const SettingsDataCard: React.FC<SettingsDataCardProps> = ({
   onExport,
   onExportEncrypted,
   onImport,
-  onImportEncrypted
+  onImportEncrypted,
+  onUndoLastChange
 }) => {
   const [passphraseMode, setPassphraseMode] = useState<'export' | 'import' | null>(null)
   const [busy, setBusy] = useState(false)
   const [pendingFile, setPendingFile] = useState<File | null>(null)
+  const [lastSnapshot, setLastSnapshot] = useState<LocalSnapshot | null>(null)
 
-  function handleReset() {
+  async function refreshSnapshot() {
+    try {
+      setLastSnapshot(await getLastLocalSnapshot())
+    } catch (cause) {
+      console.warn('[cdramalist]', cause)
+    }
+  }
+
+  useEffect(() => {
+    getLastLocalSnapshot()
+      .then(setLastSnapshot)
+      .catch((cause) => {
+        console.warn('[cdramalist]', cause)
+      })
+  }, [])
+
+  async function handleReset() {
     const confirmed = window.confirm(
       syncEnabled
-        ? '¿Seguro que quieres borrar todas tus series y tu progreso? Si la sincronización automática está activa, también se borrarán en la nube.'
-        : '¿Seguro que quieres borrar todas tus series y tu progreso? Esta acción no se puede deshacer.'
+        ? '¿Seguro que quieres borrar todas tus series y tu progreso? Se guardará una copia local para poder deshacerlo. Si la sincronización automática está activa, también se borrarán en la nube.'
+        : '¿Seguro que quieres borrar todas tus series y tu progreso? Se guardará una copia local para poder deshacerlo.'
     )
-    if (confirmed) onReset()
+    if (!confirmed) return
+    await onReset()
+    await refreshSnapshot()
+  }
+
+  async function handleUndo() {
+    const confirmed = window.confirm(
+      '¿Restaurar la copia local guardada antes del último cambio?'
+    )
+    if (!confirmed) return
+    setBusy(true)
+    try {
+      const restored = await onUndoLastChange()
+      if (!restored) window.alert('No hay ninguna copia local para deshacer.')
+      await refreshSnapshot()
+    } finally {
+      setBusy(false)
+    }
   }
 
   async function handleSubmitPassphrase(passphrase: string) {
@@ -48,6 +94,7 @@ export const SettingsDataCard: React.FC<SettingsDataCardProps> = ({
         await onExportEncrypted(passphrase)
       } else if (passphraseMode === 'import' && pendingFile) {
         await onImportEncrypted(pendingFile, passphrase)
+        await refreshSnapshot()
       }
       setPassphraseMode(null)
       setPendingFile(null)
@@ -63,7 +110,8 @@ export const SettingsDataCard: React.FC<SettingsDataCardProps> = ({
         setPendingFile(file)
         setPassphraseMode('import')
       } else {
-        onImport(file)
+        await onImport(file)
+        await refreshSnapshot()
       }
     } catch (error) {
       console.warn('[cdramalist]', error)
@@ -150,12 +198,34 @@ export const SettingsDataCard: React.FC<SettingsDataCardProps> = ({
 
       <button
         type="button"
-        onClick={handleReset}
+        onClick={() => void handleReset()}
         className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl border border-line px-4 py-3 text-sm font-semibold text-ink-muted transition hover:border-brand/40 hover:text-brand-soft active:scale-[0.99]"
       >
         <Icon.Trash className="size-4" />
         Borrar series y progreso
       </button>
+
+      {lastSnapshot && (
+        <div className="mt-3 rounded-2xl border border-brand/20 bg-brand/5 p-3">
+          <p className="text-[11px] leading-relaxed text-ink-muted">
+            Copia local guardada antes de la última {snapshotLabel(lastSnapshot.label)} (
+            {new Date(lastSnapshot.createdAt).toLocaleString('es-ES', {
+              dateStyle: 'short',
+              timeStyle: 'short'
+            })}
+            ).
+          </p>
+          <button
+            type="button"
+            onClick={() => void handleUndo()}
+            disabled={busy}
+            className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl bg-brand/15 px-4 py-2.5 text-xs font-semibold text-brand-softer transition hover:bg-brand/25 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <Icon.RotateCcw className="size-4" />
+            Deshacer última {snapshotLabel(lastSnapshot.label)}
+          </button>
+        </div>
+      )}
 
       {passphraseMode && (
         <BackupPassphraseDialog

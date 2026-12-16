@@ -1,0 +1,75 @@
+import { APP_NAME } from '@/utils/constants'
+import type { Series } from '@/features/series/types'
+import type { Tag } from '@/features/tags/types'
+
+export type LocalSnapshotLabel = 'import' | 'restore' | 'reset'
+
+export interface LocalSnapshot {
+  label: LocalSnapshotLabel
+  createdAt: number
+  series: Series[]
+  tags: Tag[]
+}
+
+const DB_NAME = `${APP_NAME}-snapshots`
+const STORE_NAME = 'snapshots'
+const SNAPSHOT_KEY = 'last'
+const DB_VERSION = 1
+
+function openDb(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(DB_NAME, DB_VERSION)
+    request.onupgradeneeded = () => {
+      const db = request.result
+      if (!db.objectStoreNames.contains(STORE_NAME)) {
+        db.createObjectStore(STORE_NAME)
+      }
+    }
+    request.onsuccess = () => resolve(request.result)
+    request.onerror = () => reject(request.error ?? new Error('No se pudo abrir IndexedDB.'))
+  })
+}
+
+function requestToPromise<T>(request: IDBRequest<T>): Promise<T> {
+  return new Promise((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result)
+    request.onerror = () => reject(request.error ?? new Error('Error de IndexedDB.'))
+  })
+}
+
+async function withStore<T>(
+  mode: IDBTransactionMode,
+  run: (store: IDBObjectStore) => IDBRequest<T>
+): Promise<T> {
+  const db = await openDb()
+  try {
+    const tx = db.transaction(STORE_NAME, mode)
+    const store = tx.objectStore(STORE_NAME)
+    const result = await requestToPromise(run(store))
+    await new Promise<void>((resolve, reject) => {
+      tx.oncomplete = () => resolve()
+      tx.onerror = () => reject(tx.error ?? new Error('Error de IndexedDB.'))
+      tx.onabort = () => reject(tx.error ?? new Error('Error de IndexedDB.'))
+    })
+    return result
+  } finally {
+    db.close()
+  }
+}
+
+export async function saveLocalSnapshot(snapshot: LocalSnapshot): Promise<void> {
+  await withStore('readwrite', (store) => store.put(snapshot, SNAPSHOT_KEY))
+}
+
+export async function getLastLocalSnapshot(): Promise<LocalSnapshot | null> {
+  const value = await withStore<LocalSnapshot | undefined>('readonly', (store) =>
+    store.get(SNAPSHOT_KEY)
+  )
+  if (!value || typeof value !== 'object') return null
+  if (!Array.isArray(value.series) || !Array.isArray(value.tags)) return null
+  return value as LocalSnapshot
+}
+
+export async function clearLocalSnapshot(): Promise<void> {
+  await withStore('readwrite', (store) => store.delete(SNAPSHOT_KEY))
+}

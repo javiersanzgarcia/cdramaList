@@ -173,7 +173,8 @@ export function useAppController() {
     exportData: handleExport,
     exportEncryptedData: handleExportEncrypted,
     importData: handleImport,
-    importEncryptedData: handleImportEncrypted
+    importEncryptedData: handleImportEncrypted,
+    undoLastChange: handleUndoLastChange
   } = useAppPersistence({
     allSeries: storedSeries,
     allTags: storedTags,
@@ -299,7 +300,8 @@ export function useAppController() {
       handleExport,
       handleExportEncrypted,
       handleImport,
-      handleImportEncrypted
+      handleImportEncrypted,
+      handleUndoLastChange
     },
     showFloatingActions
   }

@@ -1,8 +1,14 @@
-import { useCallback } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import type { Dispatch, SetStateAction } from 'react'
 import { APP_NAME } from '@/utils/constants'
 import { buildSnapshot } from '@/features/sync/services/drive'
 import { decryptBackup, encryptBackup } from '@/features/sync/services/backupCrypto'
+import {
+  clearLocalSnapshot,
+  getLastLocalSnapshot,
+  saveLocalSnapshot,
+  type LocalSnapshot
+} from '@/features/sync/services/localSnapshot'
 import {
   mergeSeriesCollections,
   normalizeSeries,
@@ -64,7 +70,36 @@ export function useAppPersistence({
   setAddOpen,
   setAddTargetId
 }: UseAppPersistenceOptions) {
-  const reset = useCallback(() => {
+  const [lastSnapshot, setLastSnapshot] = useState<LocalSnapshot | null>(null)
+
+  useEffect(() => {
+    void getLastLocalSnapshot()
+      .then(setLastSnapshot)
+      .catch((cause) => {
+        console.warn('[cdramalist]', cause)
+      })
+  }, [])
+
+  const rememberSnapshot = useCallback(
+    async (label: LocalSnapshot['label']) => {
+      const snapshot: LocalSnapshot = {
+        label,
+        createdAt: Date.now(),
+        series: allSeries,
+        tags: allTags
+      }
+      try {
+        await saveLocalSnapshot(snapshot)
+        setLastSnapshot(snapshot)
+      } catch (cause) {
+        console.warn('[cdramalist]', cause)
+      }
+    },
+    [allSeries, allTags]
+  )
+
+  const reset = useCallback(async () => {
+    await rememberSnapshot('reset')
     updateSeries(() => [])
     setTags([])
     setTagFilter('all')
@@ -80,6 +115,7 @@ export function useAppPersistence({
     setAddOpen(false)
     setAddTargetId(null)
   }, [
+    rememberSnapshot,
     setAddOpen,
     setAddTargetId,
     setListFilter,
@@ -111,7 +147,7 @@ export function useAppPersistence({
   )
 
   const applyImported = useCallback(
-    (parsed: unknown) => {
+    async (parsed: unknown) => {
       let raw: unknown[] | null = null
       let rawTags: unknown[] = []
 
@@ -133,6 +169,7 @@ export function useAppPersistence({
       if (imported.length === 0) throw new Error('Sin series válidas')
 
       const importedTags = normalizeTags(rawTags)
+      await rememberSnapshot('import')
       updateSeries((current) => mergeSeriesCollections(current, imported))
       if (importedTags.length > 0) {
         setTags((current) => mergeTagCollections(current, importedTags))
@@ -143,13 +180,13 @@ export function useAppPersistence({
         `Se ${importedCount === 1 ? 'ha importado 1 serie' : `han importado ${importedCount} series`}.`
       )
     },
-    [setTags, updateSeries]
+    [rememberSnapshot, setTags, updateSeries]
   )
 
   const importData = useCallback(
     async (file: File) => {
       try {
-        applyImported(JSON.parse(await file.text()) as unknown)
+        await applyImported(JSON.parse(await file.text()) as unknown)
       } catch (error) {
         console.warn('[cdramalist]', error)
         window.alert(
@@ -164,7 +201,7 @@ export function useAppPersistence({
     async (file: File, passphrase: string) => {
       try {
         const text = await decryptBackup(await file.text(), passphrase)
-        applyImported(JSON.parse(text) as unknown)
+        await applyImported(JSON.parse(text) as unknown)
       } catch (error) {
         console.warn('[cdramalist]', error)
         window.alert(
@@ -175,11 +212,52 @@ export function useAppPersistence({
     [applyImported]
   )
 
+  const undoLastChange = useCallback(async () => {
+    const snapshot =
+      lastSnapshot ??
+      (await getLastLocalSnapshot().catch((cause) => {
+        console.warn('[cdramalist]', cause)
+        return null
+      }))
+    if (!snapshot) return false
+
+    updateSeries(() => snapshot.series)
+    setTags(snapshot.tags)
+    setSelectedSeriesId(null)
+    setPlayer(null)
+    setReviewQueue([])
+    setReviewCandidates({})
+    setReviewActiveId(null)
+    setAddOpen(false)
+    setAddTargetId(null)
+
+    try {
+      await clearLocalSnapshot()
+    } catch (cause) {
+      console.warn('[cdramalist]', cause)
+    }
+    setLastSnapshot(null)
+    return true
+  }, [
+    lastSnapshot,
+    setAddOpen,
+    setAddTargetId,
+    setPlayer,
+    setReviewActiveId,
+    setReviewCandidates,
+    setReviewQueue,
+    setSelectedSeriesId,
+    setTags,
+    updateSeries
+  ])
+
   return {
     reset,
     exportData,
     exportEncryptedData,
     importData,
-    importEncryptedData
+    importEncryptedData,
+    undoLastChange,
+    lastSnapshot
   }
 }

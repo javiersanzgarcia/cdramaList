@@ -30,6 +30,7 @@ import type { Series } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
 import { useAppStore } from '@/store/appStore'
 import { useDriveAuth } from '@/features/sync/hooks/useDriveAuth'
+import { saveLocalSnapshot } from '@/features/sync/services/localSnapshot'
 import { useYouTubeConfiguration } from '@/features/discovery/hooks/useYouTubeConfiguration'
 
 type DriveState = DrivePersistenceState
@@ -84,13 +85,8 @@ export function useDriveSync({
     [setState]
   )
 
-  const {
-    connectedRef,
-    getToken,
-    authenticate,
-    clearAuthentication,
-    revokeCurrentToken
-  } = useDriveAuth({ clientId, onUser, saveState })
+  const { connectedRef, getToken, authenticate, clearAuthentication, revokeCurrentToken } =
+    useDriveAuth({ clientId, onUser, saveState })
 
   const handleDriveError = useCallback(
     (cause: unknown) => {
@@ -395,6 +391,17 @@ export function useDriveSync({
       if (!confirmed) {
         setStatus('synced')
         return
+      }
+
+      try {
+        await saveLocalSnapshot({
+          label: 'restore',
+          createdAt: Date.now(),
+          series: seriesRef.current,
+          tags: tagsRef.current
+        })
+      } catch (cause) {
+        console.warn('[cdramalist]', cause)
       }
 
       fileIdRef.current = remote.fileId
