@@ -3,6 +3,7 @@ import {
   YouTubeError,
   fetchJson,
   fetchVideoMeta,
+  getVideoAvailability,
   parseYouTubeUrl,
   searchYouTubeVideos
 } from '@/features/discovery/services/youtubeApi'
@@ -208,6 +209,29 @@ describe('fetchVideoMeta', () => {
 
     expect(video.title).toBe('Título en español')
     expect(video.originalTitle).toBeUndefined()
+  })
+})
+
+describe('getVideoAvailability', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+  })
+
+  it('marca como no disponible cuando oembed responde con error', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ error: 'Video unavailable' }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' }
+        })
+      )
+    )
+
+    const result = await getVideoAvailability(['dQw4w9WgXcQ'])
+
+    expect(result.get('dQw4w9WgXcQ')).toBe('unavailable')
   })
 })
 

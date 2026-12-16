@@ -381,10 +381,10 @@ async function checkVideoAvailability(videoId: string): Promise<VideoAvailabilit
       if (!response.ok) continue
 
       const data = (await response.json()) as { error?: string; title?: string }
-      if (typeof data.error === 'string' && /not found|404|unauthorized/i.test(data.error)) {
+      if (typeof data.title === 'string' && data.title.trim()) return 'available'
+      if (typeof data.error === 'string' && data.error.trim()) {
         return 'unavailable'
       }
-      if (typeof data.title === 'string' && data.title.trim()) return 'available'
     } catch (error) {
       console.warn('[cdramalist]', error)
     } finally {
