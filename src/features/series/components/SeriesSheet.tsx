@@ -16,6 +16,7 @@ import { SeriesAliasesEditor } from '@/features/series/components/SeriesAliasesE
 import { SeriesCover } from '@/features/series/components/SeriesCover'
 import { SeriesFooterActions } from '@/features/series/components/SeriesFooterActions'
 import { SeriesMeta } from '@/features/series/components/SeriesMeta'
+import { SeriesPersonalNote } from '@/features/series/components/SeriesPersonalNote'
 import { SeriesPartsList } from '@/features/series/components/SeriesPartsList'
 import { SeriesPlaybackBar } from '@/features/series/components/SeriesPlaybackBar'
 import { SeriesRefreshPanel } from '@/features/series/components/SeriesRefreshPanel'
@@ -56,6 +57,8 @@ interface SeriesSheetActionsProps {
   onUpdateAliases: (seriesId: string, aliases: string[]) => void
   onUpdateOriginCountry: (seriesId: string, originCountry: SeriesOriginCountry) => void
   onUpdateTitle: (seriesId: string, title: string) => void
+  onUpdateNote: (seriesId: string, note: string) => void
+  onUpdateRating: (seriesId: string, rating: number | undefined) => void
   onToggleTag: (seriesId: string, tagId: string) => void
   onCreateTag: (name: string) => string | null
   onFillDurations: (series: Series) => Promise<void>
@@ -103,6 +106,8 @@ export const SeriesSheet: React.FC<SeriesSheetProps> = ({
     onUpdateAliases,
     onUpdateOriginCountry,
     onUpdateTitle,
+    onUpdateNote,
+    onUpdateRating,
     onToggleTag,
     onCreateTag,
     onFillDurations,
@@ -243,6 +248,13 @@ export const SeriesSheet: React.FC<SeriesSheetProps> = ({
             key={`title-${series.id}`}
             series={series}
             onUpdateTitle={onUpdateTitle}
+          />
+
+          <SeriesPersonalNote
+            key={`note-${series.id}`}
+            series={series}
+            onUpdateRating={onUpdateRating}
+            onUpdateNote={onUpdateNote}
           />
 
           <SeriesAliasesEditor

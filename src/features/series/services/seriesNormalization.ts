@@ -13,6 +13,8 @@ import {
 } from '@/features/series/services/origin'
 import {
   MAX_PART_DESCRIPTION_LENGTH,
+  MAX_SERIES_NOTE_LENGTH,
+  MAX_SERIES_RATING,
   DELETED_SERIES_TTL
 } from '@/features/series/services/constants'
 import { normalizeTagIds } from '@/features/tags/services/tags'
@@ -91,6 +93,17 @@ export function normalizeSeries(value: Series): Series {
   const originCountry = shouldRedetectOriginCountry(storedOriginCountry, originCountryManual)
     ? detectSeriesOriginCountry({ title, aliases, channelTitle, parts })
     : storedOriginCountry
+  const rating =
+    typeof value.rating === 'number' &&
+    Number.isInteger(value.rating) &&
+    value.rating >= 1 &&
+    value.rating <= MAX_SERIES_RATING
+      ? value.rating
+      : undefined
+  const note =
+    typeof value.note === 'string' && value.note.trim()
+      ? value.note.trim().slice(0, MAX_SERIES_NOTE_LENGTH)
+      : undefined
 
   return {
     id: value.id,
@@ -123,7 +136,9 @@ export function normalizeSeries(value: Series): Series {
       typeof value.lastFavoritesRefreshAt === 'number'
         ? value.lastFavoritesRefreshAt
         : undefined,
-    deletedAt: typeof value.deletedAt === 'number' ? value.deletedAt : undefined
+    deletedAt: typeof value.deletedAt === 'number' ? value.deletedAt : undefined,
+    rating,
+    note
   }
 }
 
@@ -146,8 +161,7 @@ export async function cleanupUnavailableVideos(
   if (active.length === 0) return { series, removedIds: [], markedParts: 0 }
 
   const ids = active.flatMap((item) => item.parts.map((part) => part.videoId))
-  const availability =
-    ids.length > 0 ? await getVideoAvailability(ids, apiKey) : new Map()
+  const availability = ids.length > 0 ? await getVideoAvailability(ids, apiKey) : new Map()
   const hasRelevant = [...availability.values()].some(
     (status) => status === 'unavailable' || status === 'available'
   )

@@ -175,6 +175,31 @@ export function useSeriesEditorActions({
     )
   }
 
+  function updateSeriesNote(id: string, note: string) {
+    const nextNote = note.trim().slice(0, 500) || undefined
+    updateSeries((current) =>
+      current.map((item) => {
+        if (item.id !== id) return item
+        if ((item.note ?? undefined) === nextNote) return item
+        return { ...item, note: nextNote, updatedAt: Date.now() }
+      })
+    )
+  }
+
+  function updateSeriesRating(id: string, rating: number | undefined) {
+    const nextRating =
+      typeof rating === 'number' && Number.isInteger(rating) && rating >= 1 && rating <= 5
+        ? rating
+        : undefined
+    updateSeries((current) =>
+      current.map((item) => {
+        if (item.id !== id) return item
+        if (item.rating === nextRating) return item
+        return { ...item, rating: nextRating, updatedAt: Date.now() }
+      })
+    )
+  }
+
   function setWatched(seriesId: string, videoId: string, watched: boolean) {
     updateSeries((current) =>
       current.map((item) => {
@@ -322,6 +347,8 @@ export function useSeriesEditorActions({
     updateAliases,
     updateOriginCountry,
     updateTitle,
+    updateSeriesNote,
+    updateSeriesRating,
     updatePartMeta,
     setWatched,
     movePart,

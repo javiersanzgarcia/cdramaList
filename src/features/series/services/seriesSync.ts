@@ -142,6 +142,8 @@ export function combineSeries(current: Series, incoming: Series, base?: Series):
   const channelTitle = mergeField(base, current, incoming, newer, (item) => item.channelTitle)
   const channelUrl =
     mergeField(base, current, incoming, newer, (item) => item.channelUrl) ?? older.channelUrl
+  const rating = mergeField(base, current, incoming, newer, (item) => item.rating)
+  const note = mergeField(base, current, incoming, newer, (item) => item.note)
   const originSource =
     current.originCountryManual === true && incoming.originCountryManual !== true
       ? current
@@ -193,7 +195,9 @@ export function combineSeries(current: Series, incoming: Series, base?: Series):
     lastOpenedAt: lastOpenedAt > 0 ? lastOpenedAt : undefined,
     lastWatchedAt: lastWatchedAt > 0 ? lastWatchedAt : undefined,
     lastFavoritesRefreshAt: lastFavoritesRefreshAt > 0 ? lastFavoritesRefreshAt : undefined,
-    deletedAt: earliest(current.deletedAt, incoming.deletedAt)
+    deletedAt: earliest(current.deletedAt, incoming.deletedAt),
+    rating,
+    note
   }
 }
 

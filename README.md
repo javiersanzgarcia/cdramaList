@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.23.0
+
+- **Valoración personal por serie.** Puedes guardar una puntuación (1-5) y una nota corta en la ficha de cada serie; se mantiene en local y en la copia de seguridad.
+
 ## Novedades de la 1.22.4
 
 - **Reproducción continua configurable.** En Ajustes puedes activar o desactivar “Siguiente automáticamente”; al terminar la última parte, el reproductor muestra un estado final claro.

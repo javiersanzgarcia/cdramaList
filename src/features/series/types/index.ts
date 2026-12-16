@@ -88,6 +88,8 @@ export interface Series {
   lastWatchedAt?: number
   lastFavoritesRefreshAt?: number
   deletedAt?: number
+  rating?: number
+  note?: string
 }
 
 export interface SeriesDraft {

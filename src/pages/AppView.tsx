@@ -178,6 +178,8 @@ export const AppView: React.FC<AppViewProps> = ({ controller }) => {
                   onUpdateAliases: seriesActions.updateAliases,
                   onUpdateOriginCountry: seriesActions.updateOriginCountry,
                   onUpdateTitle: seriesActions.updateTitle,
+                  onUpdateNote: seriesActions.updateSeriesNote,
+                  onUpdateRating: seriesActions.updateSeriesRating,
                   onToggleTag: tagActions.toggleSeriesTag,
                   onCreateTag: tagActions.createTag,
                   onFillDurations: seriesActions.fillMissingDurations,
