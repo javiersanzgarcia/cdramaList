@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.21.1
+
+- **Lint sin supresiones.** El barrel de iconos usa exportaciones nombradas explícitas y `oxlint` pasa sin avisos ni desactivaciones.
+
 ## Novedades de la 1.21.0
 
 - **Código más legible por dominios.** El estado de UI, las acciones de series, la sincronización, las consultas de actualización y el servicio de series se separan en módulos independientes; los contratos se agrupan por responsabilidad y se eliminan comentarios narrativos redundantes.
