@@ -8,6 +8,7 @@ import { EmptyState } from '@/features/library/components/EmptyState'
 import { FavoritesRefreshPanel } from '@/features/library/components/FavoritesRefreshPanel'
 import { HomeIntro } from '@/features/library/components/HomeIntro'
 import { SeriesCard } from '@/features/library/components/SeriesCard'
+import { UpcomingEpisodes } from '@/features/library/components/UpcomingEpisodes'
 import { useFavoritesRefresh } from '@/features/library/hooks/useFavoritesRefresh'
 import type { FavoritesRefreshResult } from '@/features/library/types'
 import * as Icon from '@/components/Icons'
@@ -83,6 +84,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
       {showContinue && (
         <ContinueWatchingRow series={continueList} onPlay={onPlay} onOpen={onOpen} />
       )}
+
+      <UpcomingEpisodes series={availableSeries} onOpen={onOpen} />
 
       <section className="px-4 pt-5">
         <div className="flex items-baseline justify-between gap-3">

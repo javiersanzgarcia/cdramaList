@@ -24,6 +24,7 @@ import { SeriesReviewNotice } from '@/features/series/components/SeriesReviewNot
 import { SeriesSheetHeader } from '@/features/series/components/SeriesSheetHeader'
 import { SeriesStats } from '@/features/series/components/SeriesStats'
 import { SeriesTitleEditor } from '@/features/series/components/SeriesTitleEditor'
+import { SimilarSeriesSection } from '@/features/series/components/SimilarSeriesSection'
 import { UI_LABELS } from '@/utils/constants'
 import { APP_CONFIGURATION } from '@/config/appConfiguration'
 
@@ -63,6 +64,7 @@ interface SeriesSheetActionsProps {
   onCreateTag: (name: string) => string | null
   onFillDurations: (series: Series) => Promise<void>
   onDelete: (id: string) => void
+  onOpenSeries: (series: Series) => void
 }
 
 interface SeriesSheetReviewProps {
@@ -75,6 +77,7 @@ interface SeriesSheetReviewProps {
 interface SeriesSheetProps {
   series: Series
   tags: Tag[]
+  similarSeries: Series[]
   ui: SeriesSheetUiProps
   actions: SeriesSheetActionsProps
   review: SeriesSheetReviewProps
@@ -83,6 +86,7 @@ interface SeriesSheetProps {
 export const SeriesSheet: React.FC<SeriesSheetProps> = ({
   series,
   tags,
+  similarSeries,
   ui,
   actions,
   review
@@ -111,7 +115,8 @@ export const SeriesSheet: React.FC<SeriesSheetProps> = ({
     onToggleTag,
     onCreateTag,
     onFillDurations,
-    onDelete
+    onDelete,
+    onOpenSeries
   } = actions
   const { reviewRemaining, onReviewNext, initialCandidates, onNewsHandled } = review
   const [confirmingDelete, setConfirmingDelete] = useState(false)
@@ -284,6 +289,13 @@ export const SeriesSheet: React.FC<SeriesSheetProps> = ({
             onDiscardCandidate={onDiscardCandidate}
             onBusyChange={onBusyChange}
             onNewsHandled={onNewsHandled}
+          />
+
+          <SimilarSeriesSection
+            series={similarSeries}
+            tags={tags}
+            onOpen={onOpenSeries}
+            onToggleFavorite={onToggleFavorite}
           />
 
           <SeriesFooterActions

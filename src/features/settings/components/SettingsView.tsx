@@ -6,6 +6,7 @@ import { SettingsApiKeyCard } from '@/features/settings/components/SettingsApiKe
 import { SettingsDataCard } from '@/features/settings/components/SettingsDataCard'
 import { SettingsInstallCard } from '@/features/settings/components/SettingsInstallCard'
 import { SettingsPartsCard } from '@/features/settings/components/SettingsPartsCard'
+import { SettingsStatisticsCard } from '@/features/settings/components/SettingsStatisticsCard'
 import { SettingsPlaybackCard } from '@/features/settings/components/SettingsPlaybackCard'
 import { TopBar } from '@/components/TopBar'
 
@@ -72,6 +73,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <SettingsApiKeyCard />
 
         <SettingsPlaybackCard />
+
+        <SettingsStatisticsCard />
 
         <SettingsDataCard
           seriesCount={seriesCount}

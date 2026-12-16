@@ -34,6 +34,8 @@ import { useAppStore } from '@/store/appStore'
 import { useDriveAuth } from '@/features/sync/hooks/useDriveAuth'
 import { saveLocalSnapshot } from '@/features/sync/services/localSnapshot'
 import { useYouTubeConfiguration } from '@/features/discovery/hooks/useYouTubeConfiguration'
+import type { SeriesCollection } from '@/features/library/types'
+import { mergeCollections } from '@/features/library/services/collections'
 import {
   hasDriveConflict,
   summarizeDriveConflict
@@ -54,6 +56,8 @@ export function useDriveSync({
   setSeries,
   tags,
   setTags,
+  collections,
+  setCollections,
   onUser
 }: UseDriveSyncOptions): DriveSync {
   const { apiKey } = useYouTubeConfiguration()
@@ -74,13 +78,18 @@ export function useDriveSync({
     localTags: Tag[]
     remoteSeries: Series[]
     remoteTags: Tag[]
+    localCollections: SeriesCollection[]
+    remoteCollections: SeriesCollection[]
+    mergedCollections: SeriesCollection[]
   } | null>(null)
   const lastAutoSyncAttemptRef = useRef<string | null>(null)
 
   const seriesRef = useRef(series)
   const tagsRef = useRef(tags)
+  const collectionsRef = useRef(collections)
   const lastSyncedSeriesRef = useRef<Series[] | null>(null)
   const lastSyncedTagsRef = useRef<Tag[] | null>(null)
+  const lastSyncedCollectionsRef = useRef<SeriesCollection[] | null>(null)
   const fileIdRef = useRef<string | null>(state.fileId ?? null)
   const runningRef = useRef(false)
   const restoredRef = useRef(false)
@@ -93,7 +102,14 @@ export function useDriveSync({
     tagsRef.current = tags
   }, [tags])
 
-  const signature = useMemo(() => syncSignature(series, tags), [series, tags])
+  useEffect(() => {
+    collectionsRef.current = collections
+  }, [collections])
+
+  const signature = useMemo(
+    () => syncSignature(series, tags, collections),
+    [series, tags, collections]
+  )
   const dirty = connected && lastSyncedSignature !== null && signature !== lastSyncedSignature
 
   const saveState = useCallback(
@@ -102,7 +118,6 @@ export function useDriveSync({
     },
     [setState]
   )
-
   const { connectedRef, getToken, authenticate, clearAuthentication, revokeCurrentToken } =
     useDriveAuth({ clientId, onUser, saveState })
 
@@ -147,6 +162,7 @@ export function useDriveSync({
         const remote = await pullFromDrive(token)
         const local = seriesOverride ?? seriesRef.current
         const localTags = tagsOverride ?? tagsRef.current
+        const localCollections = collectionsRef.current
         const mergedTags = remote
           ? mergeTagCollections(localTags, remote.tags, lastSyncedTagsRef.current ?? undefined)
           : localTags
@@ -160,6 +176,13 @@ export function useDriveSync({
             : local,
           mergedTags
         )
+        const mergedCollections = remote
+          ? mergeCollections(
+              localCollections,
+              remote.collections ?? [],
+              lastSyncedCollectionsRef.current ?? []
+            )
+          : localCollections
 
         const baseSeries = lastSyncedSeriesRef.current
         const baseTags = lastSyncedTagsRef.current
@@ -170,8 +193,11 @@ export function useDriveSync({
               localTags,
               remote.series,
               remote.tags,
+              localCollections,
+              remote.collections ?? [],
               baseSeries,
-              baseTags ?? []
+              baseTags ?? [],
+              lastSyncedCollectionsRef.current ?? []
             )
           ) {
             const mergedPreview = pruneSeriesTags(
@@ -186,7 +212,10 @@ export function useDriveSync({
               localSeries: local,
               localTags,
               remoteSeries: remote.series,
-              remoteTags: remote.tags
+              remoteTags: remote.tags,
+              localCollections,
+              remoteCollections: remote.collections ?? [],
+              mergedCollections
             }
             setConflict(
               summarizeDriveConflict(
@@ -194,8 +223,11 @@ export function useDriveSync({
                 localTags,
                 remote.series,
                 remote.tags,
+                localCollections,
+                remote.collections ?? [],
                 mergedPreview,
-                mergedTags
+                mergedTags,
+                mergedCollections
               )
             )
             connectedRef.current = true
@@ -250,19 +282,22 @@ export function useDriveSync({
 
         if (
           !remote ||
-          syncSignature(merged, mergedTags) !== syncSignature(remote.series, remote.tags)
+          syncSignature(merged, mergedTags, mergedCollections) !==
+            syncSignature(remote.series, remote.tags, remote.collections ?? [])
         ) {
-          fileId = await pushToDrive(token, merged, mergedTags, fileId)
+          fileId = await pushToDrive(token, merged, mergedTags, fileId, mergedCollections)
         }
 
         fileIdRef.current = fileId
         lastSyncedSeriesRef.current = merged
         lastSyncedTagsRef.current = mergedTags
-        setLastSyncedSignature(syncSignature(merged, mergedTags))
+        lastSyncedCollectionsRef.current = mergedCollections
+        setLastSyncedSignature(syncSignature(merged, mergedTags, mergedCollections))
         setSeries((current) =>
           pruneSeriesTags(mergeSeriesCollections(current, merged, local), mergedTags)
         )
         setTags((current) => mergeTagCollections(current, mergedTags, localTags))
+        setCollections(mergedCollections)
         saveState({
           fileId: fileId ?? undefined,
           lastSyncedAt: Date.now(),
@@ -307,7 +342,7 @@ export function useDriveSync({
         setBusy(false)
       }
     },
-    [apiKey, handleDriveError, saveState, setSeries, setTags, connectedRef]
+    [apiKey, handleDriveError, saveState, setCollections, setSeries, setTags, connectedRef]
   )
 
   const connect = useCallback(async (): Promise<boolean> => {
@@ -398,12 +433,20 @@ export function useDriveSync({
       const token = await getToken('')
       const current = seriesRef.current
       const currentTags = tagsRef.current
-      const fileId = await pushToDrive(token, current, currentTags, fileIdRef.current)
+      const currentCollections = collectionsRef.current
+      const fileId = await pushToDrive(
+        token,
+        current,
+        currentTags,
+        fileIdRef.current,
+        currentCollections
+      )
 
       fileIdRef.current = fileId
       lastSyncedSeriesRef.current = current
       lastSyncedTagsRef.current = currentTags
-      setLastSyncedSignature(syncSignature(current, currentTags))
+      lastSyncedCollectionsRef.current = currentCollections
+      setLastSyncedSignature(syncSignature(current, currentTags, currentCollections))
       saveState({ fileId, lastSyncedAt: Date.now(), enabled: true })
       setStatus('synced')
       setMessage({
@@ -476,7 +519,8 @@ export function useDriveSync({
           label: 'restore',
           createdAt: Date.now(),
           series: seriesRef.current,
-          tags: tagsRef.current
+          tags: tagsRef.current,
+          collections: collectionsRef.current
         })
       } catch (cause) {
         console.warn('[cdramalist]', cause)
@@ -485,9 +529,11 @@ export function useDriveSync({
       fileIdRef.current = remote.fileId
       lastSyncedSeriesRef.current = remote.series
       lastSyncedTagsRef.current = remote.tags
+      lastSyncedCollectionsRef.current = remote.collections ?? []
       setSeries(pruneSeriesTags(remote.series, remote.tags))
       setTags(remote.tags)
-      setLastSyncedSignature(syncSignature(remote.series, remote.tags))
+      setCollections(remote.collections ?? [])
+      setLastSyncedSignature(syncSignature(remote.series, remote.tags, remote.collections ?? []))
       saveState({
         fileId: remote.fileId,
         lastSyncedAt: Date.now(),
@@ -504,7 +550,16 @@ export function useDriveSync({
       runningRef.current = false
       setBusy(false)
     }
-  }, [authenticate, getToken, handleDriveError, saveState, setSeries, setTags, connectedRef])
+  }, [
+    authenticate,
+    getToken,
+    handleDriveError,
+    saveState,
+    setCollections,
+    setSeries,
+    setTags,
+    connectedRef
+  ])
 
   const pullAndPush = useCallback(async () => {
     if (!connectedRef.current || runningRef.current) return
@@ -527,6 +582,7 @@ export function useDriveSync({
     fileIdRef.current = null
     lastSyncedSeriesRef.current = null
     lastSyncedTagsRef.current = null
+    lastSyncedCollectionsRef.current = null
     pendingConflictRef.current = null
     setConflict(null)
     setConnected(false)
@@ -648,17 +704,32 @@ export function useDriveSync({
             label: 'restore',
             createdAt: Date.now(),
             series: pending.localSeries,
-            tags: pending.localTags
+            tags: pending.localTags,
+            collections: pending.localCollections
           })
         }
 
-        const fileId = await pushToDrive(pending.token, chosenSeries, chosenTags, pending.fileId)
+        const chosenCollections =
+          choice === 'local'
+            ? pending.localCollections
+            : choice === 'remote'
+              ? pending.remoteCollections
+              : pending.mergedCollections
+        const fileId = await pushToDrive(
+          pending.token,
+          chosenSeries,
+          chosenTags,
+          pending.fileId,
+          chosenCollections
+        )
         fileIdRef.current = fileId
         lastSyncedSeriesRef.current = chosenSeries
         lastSyncedTagsRef.current = chosenTags
-        setLastSyncedSignature(syncSignature(chosenSeries, chosenTags))
+        lastSyncedCollectionsRef.current = chosenCollections
+        setLastSyncedSignature(syncSignature(chosenSeries, chosenTags, chosenCollections))
         setSeries(pruneSeriesTags(chosenSeries, chosenTags))
         setTags(chosenTags)
+        setCollections(chosenCollections)
         saveState({ fileId: fileId ?? undefined, lastSyncedAt: Date.now(), enabled: true })
         pendingConflictRef.current = null
         setConflict(null)
@@ -681,7 +752,7 @@ export function useDriveSync({
         setBusy(false)
       }
     },
-    [handleDriveError, saveState, setSeries, setTags, connectedRef]
+    [handleDriveError, saveState, setCollections, setSeries, setTags, connectedRef]
   )
 
   return {

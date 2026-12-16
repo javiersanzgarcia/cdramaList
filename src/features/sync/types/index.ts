@@ -1,6 +1,7 @@
 import type { Dispatch, SetStateAction } from 'react'
 import type { Series } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
+import type { SeriesCollection } from '@/features/library/types'
 
 export interface GoogleUser {
   sub: string
@@ -40,6 +41,7 @@ export interface DriveSnapshot {
   fileId: string
   series: Series[]
   tags: Tag[]
+  collections?: SeriesCollection[]
   exportedAt?: string
 }
 
@@ -54,6 +56,7 @@ export interface SnapshotPayload {
   exportedAt: string
   series: Series[]
   tags: Tag[]
+  collections?: SeriesCollection[]
   integrity?: SnapshotIntegrity
 }
 
@@ -78,6 +81,9 @@ export interface DriveConflictSummary {
   localTags: number
   remoteTags: number
   combinedTags: number
+  localCollections: number
+  remoteCollections: number
+  combinedCollections: number
 }
 
 export interface DriveSync {
@@ -108,5 +114,7 @@ export interface UseDriveSyncOptions {
   setSeries: Dispatch<SetStateAction<Series[]>>
   tags: Tag[]
   setTags: Dispatch<SetStateAction<Tag[]>>
+  collections: SeriesCollection[]
+  setCollections: Dispatch<SetStateAction<SeriesCollection[]>>
   onUser: (user: GoogleUser | null) => void
 }

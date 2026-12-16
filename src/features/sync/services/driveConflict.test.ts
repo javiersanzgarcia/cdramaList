@@ -1,5 +1,6 @@
 import type { Series } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
+import type { SeriesCollection } from '@/features/library/types'
 import {
   hasDriveConflict,
   summarizeDriveConflict
@@ -28,9 +29,20 @@ function makeTag(id: string, name: string): Tag {
   }
 }
 
+function makeCollection(id: string, name: string): SeriesCollection {
+  return {
+    id,
+    name,
+    seriesIds: [],
+    createdAt: 1,
+    updatedAt: 1
+  }
+}
+
 describe('drive conflicts', () => {
   const baseSeries = [makeSeries('s1', 'Original')]
   const baseTags = [makeTag('t1', 'Original')]
+  const baseCollections = [makeCollection('c1', 'Original')]
 
   it('detecta cambios independientes en local y Drive', () => {
     expect(
@@ -39,8 +51,11 @@ describe('drive conflicts', () => {
         baseTags,
         [makeSeries('s1', 'Drive')],
         baseTags,
+        baseCollections,
+        baseCollections,
         baseSeries,
-        baseTags
+        baseTags,
+        baseCollections
       )
     ).toBe(true)
   })
@@ -52,8 +67,11 @@ describe('drive conflicts', () => {
         baseTags,
         baseSeries,
         baseTags,
+        baseCollections,
+        baseCollections,
         baseSeries,
-        baseTags
+        baseTags,
+        baseCollections
       )
     ).toBe(false)
   })
@@ -66,7 +84,10 @@ describe('drive conflicts', () => {
         [makeSeries('s2', 'Drive')],
         [makeTag('t2', 'Drive')],
         [makeSeries('s1', 'Local'), makeSeries('s2', 'Drive')],
-        [makeTag('t1', 'Local'), makeTag('t2', 'Drive')]
+        [makeTag('t1', 'Local'), makeTag('t2', 'Drive')],
+        [makeCollection('c1', 'Local')],
+        [makeCollection('c2', 'Drive')],
+        [makeCollection('c1', 'Local'), makeCollection('c2', 'Drive')]
       )
     ).toEqual({
       localSeries: 1,
@@ -74,7 +95,10 @@ describe('drive conflicts', () => {
       combinedSeries: 2,
       localTags: 1,
       remoteTags: 1,
-      combinedTags: 2
+      combinedTags: 2,
+      localCollections: 1,
+      remoteCollections: 1,
+      combinedCollections: 2
     })
   })
 })

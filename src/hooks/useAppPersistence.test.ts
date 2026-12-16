@@ -22,8 +22,10 @@ function makeHook() {
     useAppPersistence({
       allSeries: [series],
       allTags: [],
+      collections: [],
       updateSeries: noop,
       setTags: noop,
+      setCollections: noop,
       setTagFilter: noop,
       setListFilter: noop,
       setListQuery: noop,

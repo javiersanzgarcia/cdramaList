@@ -20,12 +20,16 @@ import type { Tag } from '@/features/tags/types'
 import type { PlayerState } from '@/types/app'
 import type { Filter, SeriesSort } from '@/features/series/types'
 import type { ChapterCandidate } from '@/features/discovery/types'
+import { mergeCollections, normalizeCollections } from '@/features/library/services/collections'
+import type { SeriesCollection } from '@/features/library/types'
 
 interface UseAppPersistenceOptions {
   allSeries: Series[]
   allTags: Tag[]
+  collections: SeriesCollection[]
   updateSeries: (updater: (current: Series[]) => Series[]) => void
   setTags: Dispatch<SetStateAction<Tag[]>>
+  setCollections: Dispatch<SetStateAction<SeriesCollection[]>>
   setTagFilter: Dispatch<SetStateAction<string>>
   setListFilter: Dispatch<SetStateAction<Filter>>
   setListQuery: Dispatch<SetStateAction<string>>
@@ -55,8 +59,10 @@ function downloadSnapshot(text: string, encrypted: boolean) {
 export function useAppPersistence({
   allSeries,
   allTags,
+  collections,
   updateSeries,
   setTags,
+  setCollections,
   setTagFilter,
   setListFilter,
   setListQuery,
@@ -86,7 +92,8 @@ export function useAppPersistence({
         label,
         createdAt: Date.now(),
         series: allSeries,
-        tags: allTags
+        tags: allTags,
+        collections
       }
       try {
         await saveLocalSnapshot(snapshot)
@@ -95,13 +102,14 @@ export function useAppPersistence({
         console.warn('[cdramalist]', cause)
       }
     },
-    [allSeries, allTags]
+    [allSeries, allTags, collections]
   )
 
   const reset = useCallback(async () => {
     await rememberSnapshot('reset')
     updateSeries(() => [])
     setTags([])
+    setCollections([])
     setTagFilter('all')
     setListFilter('all')
     setListQuery('')
@@ -129,27 +137,29 @@ export function useAppPersistence({
     setTagFilter,
     setTagManagerOpen,
     setTags,
+    setCollections,
     updateSeries
   ])
 
   const exportData = useCallback(async () => {
-    const payload = await buildSnapshot(allSeries, allTags)
+    const payload = await buildSnapshot(allSeries, allTags, collections)
     downloadSnapshot(JSON.stringify(payload, null, 2), false)
-  }, [allSeries, allTags])
+  }, [allSeries, allTags, collections])
 
   const exportEncryptedData = useCallback(
     async (passphrase: string) => {
-      const payload = await buildSnapshot(allSeries, allTags)
+      const payload = await buildSnapshot(allSeries, allTags, collections)
       const text = await encryptBackup(JSON.stringify(payload), passphrase)
       downloadSnapshot(text, true)
     },
-    [allSeries, allTags]
+    [allSeries, allTags, collections]
   )
 
   const applyImported = useCallback(
     async (parsed: unknown) => {
       let raw: unknown[] | null = null
       let rawTags: unknown[] = []
+      let rawCollections: unknown[] = []
 
       if (Array.isArray(parsed)) {
         raw = parsed
@@ -161,6 +171,7 @@ export function useAppPersistence({
         const record = parsed as { series: unknown[]; tags?: unknown }
         raw = record.series
         rawTags = Array.isArray(record.tags) ? record.tags : []
+        rawCollections = Array.isArray(record.collections) ? record.collections : []
       }
 
       if (!raw) throw new Error('Formato no reconocido')
@@ -169,10 +180,14 @@ export function useAppPersistence({
       if (imported.length === 0) throw new Error('Sin series válidas')
 
       const importedTags = normalizeTags(rawTags)
+      const importedCollections = normalizeCollections(rawCollections)
       await rememberSnapshot('import')
       updateSeries((current) => mergeSeriesCollections(current, imported))
       if (importedTags.length > 0) {
         setTags((current) => mergeTagCollections(current, importedTags))
+      }
+      if (importedCollections.length > 0) {
+        setCollections((current) => mergeCollections(current, importedCollections))
       }
 
       const importedCount = imported.filter((item) => !item.deletedAt).length
@@ -180,7 +195,7 @@ export function useAppPersistence({
         `Se ${importedCount === 1 ? 'ha importado 1 serie' : `han importado ${importedCount} series`}.`
       )
     },
-    [rememberSnapshot, setTags, updateSeries]
+    [rememberSnapshot, setCollections, setTags, updateSeries]
   )
 
   const importData = useCallback(
@@ -223,6 +238,7 @@ export function useAppPersistence({
 
     updateSeries(() => snapshot.series)
     setTags(snapshot.tags)
+    setCollections(snapshot.collections ?? [])
     setSelectedSeriesId(null)
     setPlayer(null)
     setReviewQueue([])
@@ -247,6 +263,7 @@ export function useAppPersistence({
     setReviewCandidates,
     setReviewQueue,
     setSelectedSeriesId,
+    setCollections,
     setTags,
     updateSeries
   ])

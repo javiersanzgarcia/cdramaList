@@ -1,7 +1,7 @@
 import type React from 'react'
 import { useState, type ReactNode } from 'react'
 import {
-  filterSeries,
+  filterSeriesAdvanced,
   seriesStatus,
   sortSeries,
   suggestPendingSeries
@@ -15,6 +15,12 @@ import { SortSelect } from '@/features/library/components/SortSelect'
 import { TagFilterBar } from '@/features/tags/components/TagFilterBar'
 import * as Icon from '@/components/Icons'
 import { SeriesCard } from '@/features/library/components/SeriesCard'
+import { AdvancedSearchPanel } from '@/features/library/components/AdvancedSearchPanel'
+import { LibraryViewSelector } from '@/features/library/components/LibraryViewSelector'
+import { SeriesListRow } from '@/features/library/components/SeriesListRow'
+import type { AdvancedSearchFilters } from '@/features/library/types'
+import { useAppStore } from '@/store/appStore'
+import { CollectionManagerSheet } from '@/features/library/components/CollectionManagerSheet'
 import { UI_LABELS } from '@/utils/constants'
 
 interface ListViewProps {
@@ -54,7 +60,22 @@ export const ListView: React.FC<ListViewProps> = ({
   onAdd,
   newChapterSeriesIds
 }) => {
+  const viewMode = useAppStore((state) => state.libraryViewMode)
+  const setViewMode = useAppStore((state) => state.setLibraryViewMode)
   const [onlyNewChapters, setOnlyNewChapters] = useState(false)
+  const [advancedOpen, setAdvancedOpen] = useState(false)
+  const [collectionManagerOpen, setCollectionManagerOpen] = useState(false)
+  const [collectionFilter, setCollectionFilter] = useState('all')
+  const collections = useAppStore((state) => state.collections)
+  const [advancedFilters, setAdvancedFilters] = useState<AdvancedSearchFilters>({
+    channel: '',
+    country: 'all',
+    yearFrom: '',
+    yearTo: '',
+    minDuration: '',
+    maxDuration: '',
+    rating: ''
+  })
   const newChapterSet = new Set(newChapterSeriesIds)
 
   const plannedCount = series.filter((item) => seriesStatus(item) === 'planned').length
@@ -64,18 +85,34 @@ export const ListView: React.FC<ListViewProps> = ({
     (item) => item.favorite && newChapterSet.has(item.id)
   ).length
 
+  const collectionIds =
+    collectionFilter === 'all'
+      ? null
+      : collections.find((collection) => collection.id === collectionFilter)?.seriesIds
   const tagged =
+    collectionIds
+      ? series.filter((item) => collectionIds.includes(item.id))
+      : collectionFilter === 'all'
+        ? series
+        : []
+  const taggedByLabel =
     tagFilter === 'all'
-      ? series
-      : series.filter((item) => (item.tagIds ?? []).includes(tagFilter))
+      ? tagged
+      : tagged.filter((item) => (item.tagIds ?? []).includes(tagFilter))
   const byNews = onlyNewChapters
-    ? tagged.filter((item) => item.favorite && newChapterSet.has(item.id))
-    : tagged
-  const visible = sortSeries(filterSeries(byNews, query, listFilter), sort)
+    ? taggedByLabel.filter((item) => item.favorite && newChapterSet.has(item.id))
+    : taggedByLabel
+  const visible = sortSeries(
+    filterSeriesAdvanced(byNews, query, listFilter, advancedFilters),
+    sort
+  )
+  const advancedActiveCount = Object.values(advancedFilters).filter(
+    (value) => value !== '' && value !== 'all'
+  ).length
   const activeTag = tags.find((tag) => tag.id === tagFilter && !tag.deletedAt)
 
   const suggestions = suggestPendingSeries(series)
-  const taggedIds = new Set(tagged.map((item) => item.id))
+  const taggedIds = new Set(taggedByLabel.map((item) => item.id))
   const visibleSuggestions =
     (listFilter === 'all' || listFilter === 'planned') && !query.trim() && !onlyNewChapters
       ? suggestions.filter((item) => taggedIds.has(item.series.id)).slice(0, 4)
@@ -109,6 +146,45 @@ export const ListView: React.FC<ListViewProps> = ({
             onChange={onTagFilterChange}
             onManage={onManageTags}
           />
+
+          <div className="no-scrollbar -mx-4 mt-2 flex gap-1.5 overflow-x-auto px-4">
+            <button
+              type="button"
+              onClick={() => setCollectionFilter('all')}
+              aria-pressed={collectionFilter === 'all'}
+              className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold ${
+                collectionFilter === 'all'
+                  ? 'border-brand bg-brand/15 text-brand-soft'
+                  : 'border-line text-ink-muted'
+              }`}
+            >
+              Todas las colecciones
+            </button>
+            {collections
+              .filter((collection) => !collection.deletedAt)
+              .map((collection) => (
+                <button
+                  key={collection.id}
+                  type="button"
+                  onClick={() => setCollectionFilter(collection.id)}
+                  aria-pressed={collectionFilter === collection.id}
+                  className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold ${
+                    collectionFilter === collection.id
+                      ? 'border-brand bg-brand/15 text-brand-soft'
+                      : 'border-line text-ink-muted'
+                  }`}
+                >
+                  {collection.name}
+                </button>
+              ))}
+            <button
+              type="button"
+              onClick={() => setCollectionManagerOpen(true)}
+              className="shrink-0 rounded-full border border-dashed border-line px-3 py-1.5 text-xs font-semibold text-ink-subtle"
+            >
+              Gestionar
+            </button>
+          </div>
 
           <div className="mt-3 grid grid-cols-3 gap-2">
             {[
@@ -160,6 +236,25 @@ export const ListView: React.FC<ListViewProps> = ({
           )}
 
           <SearchBar value={query} onChange={onQueryChange} />
+          <AdvancedSearchPanel
+            filters={advancedFilters}
+            open={advancedOpen}
+            activeCount={advancedActiveCount}
+            onToggle={() => setAdvancedOpen((current) => !current)}
+            onChange={setAdvancedFilters}
+            onClear={() =>
+              setAdvancedFilters({
+                channel: '',
+                country: 'all',
+                yearFrom: '',
+                yearTo: '',
+                minDuration: '',
+                maxDuration: '',
+                rating: ''
+              })
+            }
+          />
+          <LibraryViewSelector value={viewMode} onChange={setViewMode} />
           <div className="flex gap-2">
             <FilterChips
               value={listFilter}
@@ -187,6 +282,7 @@ export const ListView: React.FC<ListViewProps> = ({
                 setOnlyNewChapters(false)
                 onQueryChange('')
                 onTagFilterChange('all')
+                setCollectionFilter('all')
                 onListFilterChange('all')
               }}
             />
@@ -234,20 +330,40 @@ export const ListView: React.FC<ListViewProps> = ({
                 </section>
               )}
 
-              <div className="grid grid-cols-2 gap-3">
-                {gridItems.map((item) => (
-                  <SeriesCard
-                    key={item.id}
-                    series={item}
-                    tags={tags}
-                    onOpen={onOpen}
-                    onToggleFavorite={onToggleFavorite}
-                  />
-                ))}
-              </div>
+              {viewMode === 'cards' ? (
+                <div className="grid grid-cols-2 gap-3">
+                  {gridItems.map((item) => (
+                    <SeriesCard
+                      key={item.id}
+                      series={item}
+                      tags={tags}
+                      onOpen={onOpen}
+                      onToggleFavorite={onToggleFavorite}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className={viewMode === 'table' ? 'space-y-1' : 'space-y-2'}>
+                  {gridItems.map((item) => (
+                    <SeriesListRow
+                      key={item.id}
+                      series={item}
+                      table={viewMode === 'table'}
+                      onOpen={onOpen}
+                      onToggleFavorite={onToggleFavorite}
+                    />
+                  ))}
+                </div>
+              )}
             </div>
           )}
         </div>
+      )}
+      {collectionManagerOpen && (
+        <CollectionManagerSheet
+          series={series}
+          onClose={() => setCollectionManagerOpen(false)}
+        />
       )}
     </>
   )

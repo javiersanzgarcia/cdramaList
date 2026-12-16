@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { filterSeries, watchedCount } from '@/features/series/services/series'
+import { recommendSimilarSeries } from '@/features/series/services/seriesRecommendations'
 import type { Filter, Series } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
 import type { PlayerState, Tab } from '@/types/app'
@@ -58,6 +59,10 @@ export function useAppDerivedData({
     [series]
   )
   const favoriteCount = useMemo(() => series.filter((item) => item.favorite).length, [series])
+  const similarSeries = useMemo(
+    () => (selectedSeries ? recommendSimilarSeries(series, selectedSeries) : []),
+    [series, selectedSeries]
+  )
   const showFloatingActions =
     (reviewQueue.length > 0 || (tab === 'list' && series.length > 0)) &&
     !selectedSeries &&
@@ -73,6 +78,7 @@ export function useAppDerivedData({
     addTarget,
     watchedParts,
     favoriteCount,
+    similarSeries,
     showFloatingActions
   }
 }

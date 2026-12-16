@@ -29,7 +29,16 @@ export const AppView: React.FC<AppViewProps> = ({ controller }) => {
   const { tab, setTab } = navigation
   const { canInstall, promptInstall } = install
   const { googleUser, drive } = account
-  const { series, tags, storedTags, filtered, tagCounts, watchedParts, favoriteCount } =
+  const {
+    series,
+    tags,
+    storedTags,
+    filtered,
+    tagCounts,
+    watchedParts,
+    favoriteCount,
+    similarSeries
+  } =
     libraryData
   const {
     accountOpen,
@@ -153,6 +162,7 @@ export const AppView: React.FC<AppViewProps> = ({ controller }) => {
             ? {
                 series: selectedSeries,
                 tags,
+                similarSeries,
                 ui: {
                   refreshing,
                   onBusyChange: (busy) => {
@@ -184,7 +194,8 @@ export const AppView: React.FC<AppViewProps> = ({ controller }) => {
                   onToggleTag: tagActions.toggleSeriesTag,
                   onCreateTag: tagActions.createTag,
                   onFillDurations: seriesActions.fillMissingDurations,
-                  onDelete: reviewActions.deleteSeriesFromReview
+                  onDelete: reviewActions.deleteSeriesFromReview,
+                  onOpenSeries: seriesActions.openSeriesFromLibrary
                 },
                 review: {
                   reviewRemaining: review.remaining,

@@ -3,6 +3,7 @@ import type { SynonymCacheEntry } from '@/features/discovery/types'
 import type { Series } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
 import type { DrivePersistenceState, GoogleUser } from '@/features/sync/types'
+import type { LibraryViewMode, SeriesCollection } from '@/features/library/types'
 
 export interface PersistedAppState {
   series: Series[]
@@ -12,6 +13,8 @@ export interface PersistedAppState {
   drive: DrivePersistenceState
   synonymCache: Record<string, SynonymCacheEntry>
   autoNext: boolean
+  libraryViewMode: LibraryViewMode
+  collections: SeriesCollection[]
 }
 
 export interface AppStore extends PersistedAppState {
@@ -22,4 +25,6 @@ export interface AppStore extends PersistedAppState {
   setDrive: Dispatch<SetStateAction<DrivePersistenceState>>
   setSynonymCache: (value: Record<string, SynonymCacheEntry>) => void
   setAutoNext: (value: boolean) => void
+  setLibraryViewMode: (value: LibraryViewMode) => void
+  setCollections: Dispatch<SetStateAction<SeriesCollection[]>>
 }

@@ -45,6 +45,7 @@ export {
   mergeSeriesCollections
 } from '@/features/series/services/seriesSync'
 export { selectFavoritesForRefresh } from '@/features/series/services/seriesFavorites'
+export { recommendSimilarSeries } from '@/features/series/services/seriesRecommendations'
 export {
   learnKeywordConfidence,
   mergeAliasesWithParts,

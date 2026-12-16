@@ -85,6 +85,8 @@ describe('useDriveSync', () => {
     })
     const setTags = vi.fn()
     const tags: Tag[] = []
+    const collections = []
+    const setCollections = vi.fn()
 
     vi.mocked(pullFromDrive)
       .mockResolvedValueOnce({ fileId: 'file-id', series: [base], tags: [] })
@@ -97,6 +99,8 @@ describe('useDriveSync', () => {
         setSeries,
         tags,
         setTags,
+        collections,
+        setCollections,
         onUser: vi.fn()
       })
     )
@@ -116,7 +120,10 @@ describe('useDriveSync', () => {
       combinedSeries: 1,
       localTags: 0,
       remoteTags: 0,
-      combinedTags: 0
+      combinedTags: 0,
+      localCollections: 0,
+      remoteCollections: 0,
+      combinedCollections: 0
     })
     expect(pushToDrive).not.toHaveBeenCalled()
 
@@ -128,7 +135,8 @@ describe('useDriveSync', () => {
       'token',
       expect.arrayContaining([expect.objectContaining({ id: 's1' })]),
       [],
-      'file-id'
+      'file-id',
+      []
     )
     expect(result.current.conflict).toBeNull()
     expect(currentSeries).toHaveLength(1)

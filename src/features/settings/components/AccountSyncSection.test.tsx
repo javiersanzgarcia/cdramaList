@@ -22,7 +22,10 @@ function makeDrive(overrides: Partial<DriveSync> = {}): DriveSync {
       combinedSeries: 4,
       localTags: 1,
       remoteTags: 2,
-      combinedTags: 3
+      combinedTags: 3,
+      localCollections: 1,
+      remoteCollections: 2,
+      combinedCollections: 3
     },
     connect: vi.fn(),
     disconnect: vi.fn(),
@@ -48,9 +51,9 @@ describe('AccountSyncSection', () => {
     )
 
     expect(screen.getByText('Conflicto')).toBeInTheDocument()
-    expect(screen.getByText('2 series · 1 etiquetas')).toBeInTheDocument()
-    expect(screen.getByText('3 series · 2 etiquetas')).toBeInTheDocument()
-    expect(screen.getByText('4 series · 3 etiquetas')).toBeInTheDocument()
+    expect(screen.getByText(/2 series · 1 etiquetas · 1 colecciones/)).toBeInTheDocument()
+    expect(screen.getByText(/3 series · 2 etiquetas · 2 colecciones/)).toBeInTheDocument()
+    expect(screen.getByText(/4 series · 3 etiquetas · 3 colecciones/)).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Combinar cambios' }))
     await user.click(screen.getByRole('button', { name: 'Mantener este dispositivo' }))

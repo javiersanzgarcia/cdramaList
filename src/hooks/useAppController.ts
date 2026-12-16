@@ -30,6 +30,8 @@ export function useAppController() {
   const series = useMemo(() => storedSeries.filter((item) => !item.deletedAt), [storedSeries])
   const storedTags = useAppStore((state) => state.tags)
   const setTags = useAppStore((state) => state.setTags)
+  const collections = useAppStore((state) => state.collections)
+  const setCollections = useAppStore((state) => state.setCollections)
   const tags = useMemo(() => storedTags.filter((tag) => !tag.deletedAt), [storedTags])
   const googleUser = useAppStore((state) => state.googleUser)
   const setGoogleUser = useAppStore((state) => state.setGoogleUser)
@@ -39,6 +41,8 @@ export function useAppController() {
     setSeries,
     tags: storedTags,
     setTags,
+    collections,
+    setCollections,
     onUser: setGoogleUser
   })
   const { canInstall, promptInstall } = useInstallPrompt()
@@ -178,8 +182,10 @@ export function useAppController() {
   } = useAppPersistence({
     allSeries: storedSeries,
     allTags: storedTags,
+    collections,
     updateSeries,
     setTags,
+    setCollections,
     setTagFilter: library.setTagFilter,
     setListFilter: library.setListFilter,
     setListQuery: library.setListQuery,

@@ -1,10 +1,12 @@
 import type {
   Filter,
+  SeriesOriginCountry,
   Series,
   SeriesSort,
   SeriesStatus,
   SeriesSuggestion
 } from '@/features/series/types'
+import type { AdvancedSearchFilters } from '@/features/library/types'
 import { statusOrder } from '@/features/series/services/status'
 
 export function watchedCount(series: Series): number {
@@ -64,6 +66,49 @@ export function filterSeries(series: Series[], query: string, filter: Filter): S
               : seriesStatus(item) === filter
 
     return matchesQuery && matchesFilter
+  })
+}
+
+function seriesYear(series: Series): number | undefined {
+  const dates = series.parts
+    .map((part) => part.publishedAt)
+    .filter((value): value is string => Boolean(value))
+    .map((value) => Number(new Date(value).getFullYear()))
+    .filter(Number.isFinite)
+  return dates.length > 0 ? Math.min(...dates) : undefined
+}
+
+function seriesDuration(series: Series): number {
+  return series.parts.reduce((total, part) => total + (part.durationSeconds ?? 0), 0)
+}
+
+export function filterSeriesAdvanced(
+  series: Series[],
+  query: string,
+  filter: Filter,
+  advanced: AdvancedSearchFilters
+): Series[] {
+  const channel = advanced.channel.trim().toLowerCase()
+  const yearFrom = Number(advanced.yearFrom)
+  const yearTo = Number(advanced.yearTo)
+  const minDuration = Number(advanced.minDuration)
+  const maxDuration = Number(advanced.maxDuration)
+  const rating = Number(advanced.rating)
+
+  return filterSeries(series, query, filter).filter((item) => {
+    const year = seriesYear(item)
+    const duration = seriesDuration(item)
+    const country: SeriesOriginCountry | undefined = item.originCountry
+
+    return (
+      (!channel || item.channelTitle.toLowerCase().includes(channel)) &&
+      (advanced.country === 'all' || country === advanced.country) &&
+      (!yearFrom || (year !== undefined && year >= yearFrom)) &&
+      (!yearTo || (year !== undefined && year <= yearTo)) &&
+      (!minDuration || duration >= minDuration) &&
+      (!maxDuration || duration <= maxDuration) &&
+      (!rating || item.rating === rating)
+    )
   })
 }
 

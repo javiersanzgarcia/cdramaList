@@ -1,5 +1,7 @@
 import type { Series } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
+import type { SeriesCollection } from '@/features/library/types'
+import { normalizeCollections } from '@/features/library/services/collections'
 import type { DriveErrorCode, DriveSnapshot, SnapshotPayload } from '@/features/sync/types'
 import { isSeries, normalizeSeries } from '@/features/series/services/series'
 import { normalizeTags, pruneDeletedTags } from '@/features/tags/services/tags'
@@ -109,22 +111,26 @@ async function findDriveFile(token: string): Promise<DriveFile | null> {
 
 export async function buildSnapshot(
   series: Series[],
-  tags: Tag[] = []
+  tags: Tag[] = [],
+  collections: SeriesCollection[] = []
 ): Promise<SnapshotPayload> {
   const payload: SnapshotPayload = {
     app: APP_NAME,
     version: DRIVE_SNAPSHOT_VERSION,
     exportedAt: new Date().toISOString(),
     series,
-    tags
+    tags,
+    collections
   }
-  const canonical = JSON.stringify({
+  const canonicalRecord = {
     app: payload.app,
     version: payload.version,
     exportedAt: payload.exportedAt,
     series: payload.series,
-    tags: payload.tags
-  })
+    tags: payload.tags,
+    ...(payload.collections ? { collections: payload.collections } : {})
+  }
+  const canonical = JSON.stringify(canonicalRecord)
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonical))
   payload.integrity = {
     algorithm: 'sha256',
@@ -146,7 +152,8 @@ export async function snapshotIntegrityMatches(
     version: payload.version,
     exportedAt: payload.exportedAt,
     series: payload.series,
-    tags: payload.tags
+    tags: payload.tags,
+    collections: payload.collections
   })
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonical))
   const hash = Array.from(new Uint8Array(digest), (byte) =>
@@ -157,7 +164,7 @@ export async function snapshotIntegrityMatches(
 
 export async function parseSnapshot(
   value: unknown
-): Promise<{ series: Series[]; tags: Tag[]; exportedAt?: string } | null> {
+): Promise<{ series: Series[]; tags: Tag[]; collections: SeriesCollection[]; exportedAt?: string } | null> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null
 
   const record = value as Record<string, unknown>
@@ -184,6 +191,7 @@ export async function parseSnapshot(
   return {
     series: record.series.filter(isSeries).map(normalizeSeries),
     tags: pruneDeletedTags(normalizeTags(record.tags)),
+    collections: normalizeCollections(record.collections),
     exportedAt: typeof record.exportedAt === 'string' ? record.exportedAt : undefined
   }
 }
@@ -223,6 +231,7 @@ export async function pullFromDrive(token: string): Promise<DriveSnapshot | null
     fileId: file.id,
     series: parsed.series,
     tags: parsed.tags,
+    collections: parsed.collections,
     exportedAt: parsed.exportedAt
   }
 }
@@ -232,6 +241,7 @@ export async function pushToDrive(
   series: Series[],
   tags: Tag[] = [],
   fileId?: string | null,
+  collections: SeriesCollection[] = [],
   retried = false
 ): Promise<string> {
   let id = fileId ?? null
@@ -264,11 +274,11 @@ export async function pushToDrive(
     await driveFetch(`${DRIVE_UPLOAD_API_BASE}/files/${id}?uploadType=media`, token, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(await buildSnapshot(series, tags))
+      body: JSON.stringify(await buildSnapshot(series, tags, collections))
     })
   } catch (error) {
     if (error instanceof DriveError && error.code === 'notfound' && !retried) {
-      return pushToDrive(token, series, tags, null, true)
+      return pushToDrive(token, series, tags, null, collections, true)
     }
     throw error
   }
@@ -347,9 +357,27 @@ function canonicalTag(tag: Tag) {
   }
 }
 
-export function syncSignature(series: Series[], tags: Tag[] = []): string {
+function canonicalCollection(collection: SeriesCollection) {
+  return {
+    id: collection.id,
+    name: collection.name,
+    seriesIds: [...collection.seriesIds].sort(),
+    createdAt: collection.createdAt,
+    updatedAt: collection.updatedAt,
+    deletedAt: collection.deletedAt ?? null
+  }
+}
+
+export function syncSignature(
+  series: Series[],
+  tags: Tag[] = [],
+  collections: SeriesCollection[] = []
+): string {
   return JSON.stringify({
     series: series.map(canonicalSeries).sort((left, right) => left.id.localeCompare(right.id)),
-    tags: tags.map(canonicalTag).sort((left, right) => left.id.localeCompare(right.id))
+    tags: tags.map(canonicalTag).sort((left, right) => left.id.localeCompare(right.id)),
+    collections: collections
+      .map(canonicalCollection)
+      .sort((left, right) => left.id.localeCompare(right.id))
   })
 }

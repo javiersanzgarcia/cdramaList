@@ -4,6 +4,15 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.28.0
+
+- **Búsqueda avanzada.** La lista permite filtrar por canal, país, año, duración y valoración.
+- **Tres modos de vista.** Tarjetas, lista compacta y tabla, con preferencia guardada en el dispositivo.
+- **Colecciones personales.** Puedes crear grupos de series, asignarlas y filtrarlas; también se sincronizan con Google Drive.
+- **Estadísticas personales.** Ajustes muestra series completadas, partes y tiempo visto, países y valoración media.
+- **Próximos capítulos.** Inicio muestra las fechas futuras conocidas de los capítulos de tus series.
+- **Recomendaciones por similitud.** La ficha propone series relacionadas por fingerprint semántico, etiquetas, país y título.
+
 ## Novedades de la 1.27.0
 
 - **Diagnóstico exportable.** Los últimos errores de YouTube y Google Drive se guardan localmente con versión, estado del proxy/sync y código HTTP/razón; desde Ajustes se puede exportar un JSON sin claves, tokens ni URLs completas.

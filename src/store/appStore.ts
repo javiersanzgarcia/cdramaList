@@ -13,6 +13,7 @@ import type { SynonymCacheEntry } from '@/features/discovery/types'
 import type { Series } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
 import type { DrivePersistenceState } from '@/features/sync/types'
+import type { LibraryViewMode, SeriesCollection } from '@/features/library/types'
 import type { AppStore, PersistedAppState } from '@/types/store'
 
 const DEFAULT_DRIVE_STATE: DrivePersistenceState = {
@@ -42,6 +43,37 @@ function sanitizeDriveState(value: unknown): DrivePersistenceState {
     lastSyncedAt: typeof record.lastSyncedAt === 'number' ? record.lastSyncedAt : undefined,
     lastCleanupAt: typeof record.lastCleanupAt === 'number' ? record.lastCleanupAt : undefined
   }
+}
+
+function sanitizeLibraryViewMode(value: unknown): LibraryViewMode {
+  return value === 'compact' || value === 'table' ? value : 'cards'
+}
+
+function sanitizeCollections(value: unknown): SeriesCollection[] {
+  if (!Array.isArray(value)) return []
+  return value.flatMap((item) => {
+    if (!item || typeof item !== 'object') return []
+    const record = item as Record<string, unknown>
+    if (
+      typeof record.id !== 'string' ||
+      typeof record.name !== 'string' ||
+      !Array.isArray(record.seriesIds)
+    ) {
+      return []
+    }
+    return [
+      {
+        id: record.id,
+        name: record.name.trim(),
+        seriesIds: record.seriesIds.filter(
+          (seriesId): seriesId is string => typeof seriesId === 'string'
+        ),
+        createdAt: typeof record.createdAt === 'number' ? record.createdAt : Date.now(),
+        updatedAt: typeof record.updatedAt === 'number' ? record.updatedAt : Date.now(),
+        deletedAt: typeof record.deletedAt === 'number' ? record.deletedAt : undefined
+      }
+    ]
+  })
 }
 
 function sanitizeSynonymCache(value: unknown): Record<string, SynonymCacheEntry> {
@@ -103,7 +135,9 @@ function migrateLegacyStorage(): PersistedAppState | undefined {
     googleUser: sanitizeGoogleUser(readLegacyValue(LEGACY_STORAGE.googleUser)),
     drive: sanitizeDriveState(readLegacyValue(LEGACY_STORAGE.drive)),
     synonymCache: sanitizeSynonymCache(readLegacyValue(LEGACY_STORAGE.synonyms)),
-    autoNext: true
+    autoNext: true,
+    libraryViewMode: 'cards',
+    collections: []
   }
 }
 
@@ -154,6 +188,8 @@ export const useAppStore = create<AppStore>()(
       drive: DEFAULT_DRIVE_STATE,
       synonymCache: {},
       autoNext: true,
+      libraryViewMode: 'cards',
+      collections: [],
       setSeries: (next) =>
         set((state) => ({
           series:
@@ -178,7 +214,12 @@ export const useAppStore = create<AppStore>()(
               : next
         })),
       setSynonymCache: (synonymCache) => set({ synonymCache }),
-      setAutoNext: (autoNext) => set({ autoNext })
+      setAutoNext: (autoNext) => set({ autoNext }),
+      setLibraryViewMode: (libraryViewMode) => set({ libraryViewMode }),
+      setCollections: (next) =>
+        set((state) => ({
+          collections: typeof next === 'function' ? next(state.collections) : next
+        }))
     }),
     {
       name: STORE_KEY,
@@ -191,7 +232,9 @@ export const useAppStore = create<AppStore>()(
         googleUser,
         drive,
         synonymCache,
-        autoNext
+        autoNext,
+        libraryViewMode,
+        collections
       }) => ({
         series,
         tags,
@@ -199,7 +242,9 @@ export const useAppStore = create<AppStore>()(
         googleUser,
         drive,
         synonymCache,
-        autoNext
+        autoNext,
+        libraryViewMode,
+        collections
       }),
       merge: (persisted, current) => {
         const saved = (persisted ?? {}) as Partial<PersistedAppState>
@@ -215,7 +260,9 @@ export const useAppStore = create<AppStore>()(
             'googleUser' in saved ? sanitizeGoogleUser(saved.googleUser) : current.googleUser,
           drive: sanitizeDriveState(saved.drive ?? current.drive),
           synonymCache: sanitizeSynonymCache(saved.synonymCache ?? current.synonymCache),
-          autoNext: typeof saved.autoNext === 'boolean' ? saved.autoNext : current.autoNext
+          autoNext: typeof saved.autoNext === 'boolean' ? saved.autoNext : current.autoNext,
+          libraryViewMode: sanitizeLibraryViewMode(saved.libraryViewMode),
+          collections: sanitizeCollections(saved.collections)
         }
       }
     }

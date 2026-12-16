@@ -150,18 +150,24 @@ export const AccountSyncSection: React.FC<AccountSyncSectionProps> = ({
                   <p className="font-semibold text-ink-strong">Local</p>
                   <p className="text-ink-subtle">
                     {drive.conflict.localSeries} series · {drive.conflict.localTags} etiquetas
+                    {' · '}
+                    {drive.conflict.localCollections} colecciones
                   </p>
                 </div>
                 <div className="rounded-xl bg-canvas/60 p-2">
                   <p className="font-semibold text-ink-strong">Drive</p>
                   <p className="text-ink-subtle">
                     {drive.conflict.remoteSeries} series · {drive.conflict.remoteTags} etiquetas
+                    {' · '}
+                    {drive.conflict.remoteCollections} colecciones
                   </p>
                 </div>
                 <div className="rounded-xl bg-canvas/60 p-2">
                   <p className="font-semibold text-ink-strong">Combinado</p>
                   <p className="text-ink-subtle">
                     {drive.conflict.combinedSeries} series · {drive.conflict.combinedTags} etiquetas
+                    {' · '}
+                    {drive.conflict.combinedCollections} colecciones
                   </p>
                 </div>
               </div>
