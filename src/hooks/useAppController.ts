@@ -143,6 +143,7 @@ export function useAppController() {
     addTarget,
     watchedParts,
     favoriteCount,
+    similarSeries,
     showFloatingActions
   } = useAppDerivedData({
     series,
@@ -251,7 +252,8 @@ export function useAppController() {
       filtered,
       tagCounts,
       watchedParts,
-      favoriteCount
+      favoriteCount,
+      similarSeries
     },
     account: { googleUser, drive },
     seriesActions: {

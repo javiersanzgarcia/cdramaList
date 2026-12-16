@@ -168,7 +168,11 @@ export function useAppPersistence({
         typeof parsed === 'object' &&
         Array.isArray((parsed as { series?: unknown }).series)
       ) {
-        const record = parsed as { series: unknown[]; tags?: unknown }
+        const record = parsed as {
+          series: unknown[]
+          tags?: unknown
+          collections?: unknown
+        }
         raw = record.series
         rawTags = Array.isArray(record.tags) ? record.tags : []
         rawCollections = Array.isArray(record.collections) ? record.collections : []

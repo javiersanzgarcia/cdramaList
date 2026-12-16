@@ -9,6 +9,7 @@ export {
 export {
   continueWatching,
   filterSeries,
+  filterSeriesAdvanced,
   groupSeries,
   isSeriesComplete,
   progressLabel,

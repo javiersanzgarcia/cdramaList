@@ -223,10 +223,10 @@ export function useDriveSync({
                 localTags,
                 remote.series,
                 remote.tags,
-                localCollections,
-                remote.collections ?? [],
                 mergedPreview,
                 mergedTags,
+                localCollections,
+                remote.collections ?? [],
                 mergedCollections
               )
             )

@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 import type { Series } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
+import type { SeriesCollection } from '@/features/library/types'
 import { useAppStore } from '@/store/appStore'
 import { useDriveSync } from '@/features/sync/hooks/useDriveSync'
 import {
@@ -85,7 +86,7 @@ describe('useDriveSync', () => {
     })
     const setTags = vi.fn()
     const tags: Tag[] = []
-    const collections = []
+    const collections: SeriesCollection[] = []
     const setCollections = vi.fn()
 
     vi.mocked(pullFromDrive)

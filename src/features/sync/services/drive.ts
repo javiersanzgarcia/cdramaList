@@ -183,6 +183,7 @@ export async function parseSnapshot(
       exportedAt: record.exportedAt,
       series: record.series,
       tags: record.tags,
+      collections: record.collections,
       integrity
     } as SnapshotPayload
     if (!(await snapshotIntegrityMatches(hashed))) return null
