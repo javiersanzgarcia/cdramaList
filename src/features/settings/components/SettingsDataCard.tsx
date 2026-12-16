@@ -8,6 +8,7 @@ import {
   type LocalSnapshot
 } from '@/features/sync/services/localSnapshot'
 import { UI_LABELS } from '@/utils/constants'
+import { exportDiagnosticLog } from '@/features/diagnostics/services/diagnostics'
 
 interface SettingsDataCardProps {
   seriesCount: number
@@ -195,6 +196,15 @@ export const SettingsDataCard: React.FC<SettingsDataCardProps> = ({
       <p className="mt-2 text-[11px] leading-relaxed text-ink-faint">
         Exporta una copia antes de borrar los datos del navegador o cambiar de dispositivo.
       </p>
+
+      <button
+        type="button"
+        onClick={exportDiagnosticLog}
+        className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl border border-line px-4 py-2.5 text-xs font-semibold text-ink-soft transition hover:border-line-strong hover:text-ink-bright active:scale-[0.99]"
+      >
+        <Icon.Info className="size-4" />
+        Exportar diagnóstico
+      </button>
 
       <button
         type="button"

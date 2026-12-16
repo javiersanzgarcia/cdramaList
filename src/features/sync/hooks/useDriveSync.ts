@@ -38,6 +38,7 @@ import {
   hasDriveConflict,
   summarizeDriveConflict
 } from '@/features/sync/services/driveConflict'
+import { recordDiagnostic } from '@/features/diagnostics/services/diagnostics'
 
 type DriveState = DrivePersistenceState
 
@@ -117,8 +118,15 @@ export function useDriveSync({
 
       setStatus('error')
       setMessage({ kind: 'error', text: errorMessage(cause) })
+      recordDiagnostic({
+        source: 'sync',
+        message: errorMessage(cause),
+        code: cause instanceof DriveError ? cause.code : 'unknown',
+        syncConnected: connectedRef.current,
+        syncStatus: 'error'
+      })
     },
-    [clearAuthentication, saveState]
+    [clearAuthentication, connectedRef, saveState]
   )
 
   const syncWithToken = useCallback(

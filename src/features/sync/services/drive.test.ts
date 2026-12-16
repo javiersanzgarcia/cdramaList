@@ -88,4 +88,35 @@ describe('legacy snapshot', () => {
     delete legacy.integrity
     await expect(parseSnapshot(legacy)).resolves.not.toBeNull()
   })
+
+  it('migra una copia v3 sin integridad a datos normalizados de v4', async () => {
+    const payload = await buildSnapshot(
+      [
+        makeSeries({
+          title: '  Serie migrada  ',
+          aliases: [' Alias ', 'Alias', ''],
+          parts: [
+            {
+              videoId: 'video',
+              title: '',
+              addedAt: Number.NaN
+            }
+          ]
+        })
+      ],
+      []
+    )
+    const legacy = {
+      ...payload,
+      version: DRIVE_LEGACY_SNAPSHOT_VERSION
+    }
+    delete legacy.integrity
+
+    const parsed = await parseSnapshot(legacy)
+
+    expect(parsed?.series[0]?.title).toBe('Serie migrada')
+    expect(parsed?.series[0]?.aliases).toEqual(['Alias'])
+    expect(parsed?.series[0]?.parts[0]?.title).toBe('Vídeo de YouTube')
+    expect(parsed?.series[0]?.parts[0]?.addedAt).toEqual(expect.any(Number))
+  })
 })

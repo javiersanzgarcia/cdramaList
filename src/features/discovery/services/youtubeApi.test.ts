@@ -52,6 +52,7 @@ describe('fetchJson', () => {
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
     setYouTubeProxyUrl('')
+    window.localStorage.clear()
   })
 
   it('reconoce el agotamiento diario de la cuota de búsquedas', async () => {
@@ -118,6 +119,17 @@ describe('fetchJson', () => {
     } catch (cause) {
       expect((cause as YouTubeError).message).toContain('Worker')
       expect((cause as YouTubeError).message).not.toContain('Ajustes')
+      const diagnostics = Object.values(window.localStorage)
+        .map((value) => JSON.parse(value) as unknown[])
+        .flat()
+      expect(diagnostics).toContainEqual(
+        expect.objectContaining({
+          source: 'youtube',
+          code: 'forbidden',
+          httpStatus: 403,
+          proxyConfigured: true
+        })
+      )
     }
   })
 

@@ -23,6 +23,7 @@ import type {
   VideoAvailability,
   VideoMeta
 } from '@/features/discovery/types'
+import { recordDiagnostic } from '@/features/diagnostics/services/diagnostics'
 
 export type { ParsedYouTubeUrl, Thumbnails, VideoMeta } from '@/features/discovery/types'
 
@@ -67,11 +68,13 @@ interface GoogleErrorBody {
 
 export class YouTubeError extends Error {
   reason?: string
+  httpStatus?: number
 
-  constructor(message: string, reason?: string) {
+  constructor(message: string, reason?: string, httpStatus?: number) {
     super(message)
     this.name = 'YouTubeError'
     this.reason = reason
+    this.httpStatus = httpStatus
   }
 }
 
@@ -153,6 +156,13 @@ export async function fetchJson<T>(
     })
   } catch (error) {
     console.warn('[cdramalist]', error)
+    recordDiagnostic({
+      source: 'youtube',
+      message: controller.signal.aborted
+        ? 'YouTube tardó demasiado en responder.'
+        : 'No se pudo conectar con YouTube.',
+      code: controller.signal.aborted ? 'timeout' : 'network'
+    })
     throw new YouTubeError(
       controller.signal.aborted
         ? 'YouTube tardó demasiado en responder. Inténtalo de nuevo.'
@@ -179,27 +189,57 @@ export async function fetchJson<T>(
       reason === 'quotaExceeded' ||
       (reason === 'rateLimitExceeded' && /per day|daily/i.test(detail))
     if (dailyQuotaExceeded) {
+      recordDiagnostic({
+        source: 'youtube',
+        message: 'Se agotó la cuota diaria de YouTube.',
+        code: 'quotaExceeded',
+        httpStatus: response.status
+      })
       throw new YouTubeError(
         'Se ha agotado la cuota diaria de búsquedas de YouTube. Se reinicia sobre las 09:00 (hora peninsular española).',
-        'quotaExceeded'
+        'quotaExceeded',
+        response.status
       )
     }
 
     if (response.status === 400 || response.status === 403) {
       console.warn('[cdramalist]', detail)
+      recordDiagnostic({
+        source: 'youtube',
+        message: 'YouTube rechazó la petición.',
+        code: reason ?? 'http_error',
+        httpStatus: response.status
+      })
       throw new YouTubeError(
         useProxy
           ? 'La clave del Worker no tiene acceso a YouTube Data API v3. Comprueba el secreto YOUTUBE_API_KEY y que la API esté habilitada en Google Cloud.'
           : 'La clave de API no es válida o no tiene permiso para YouTube Data API v3. Revísala en Ajustes.',
-        reason
+        reason,
+        response.status
       )
     }
 
     if (response.status === 404) {
-      throw new YouTubeError('No se encontró el vídeo o la lista de reproducción.', reason)
+      recordDiagnostic({
+        source: 'youtube',
+        message: 'No se encontró el vídeo o la lista de reproducción.',
+        code: reason ?? 'not_found',
+        httpStatus: response.status
+      })
+      throw new YouTubeError(
+        'No se encontró el vídeo o la lista de reproducción.',
+        reason,
+        response.status
+      )
     }
 
-    throw new YouTubeError(detail, reason)
+    recordDiagnostic({
+      source: 'youtube',
+      message: 'YouTube respondió con un error.',
+      code: reason ?? 'http_error',
+      httpStatus: response.status
+    })
+    throw new YouTubeError(detail, reason, response.status)
   }
 
   return (await response.json()) as T

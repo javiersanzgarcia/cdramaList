@@ -4,6 +4,14 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.27.0
+
+- **Diagnóstico exportable.** Los últimos errores de YouTube y Google Drive se guardan localmente con versión, estado del proxy/sync y código HTTP/razón; desde Ajustes se puede exportar un JSON sin claves, tokens ni URLs completas.
+
+## Novedades de la 1.26.1
+
+- **Flujos críticos cubiertos por tests.** Se verifican conflictos de Drive y su resolución, cifrado y migración v3→v4, parada de actualización masiva por cuota agotada, y el recorrido añadir → reproducir → guardar progreso.
+
 ## Novedades de la 1.26.0
 
 - **Duplicados detectados al añadir.** La app reconoce coincidencias por vídeo, canal y título, permite añadir partes a la serie existente y bloquea la creación accidental de otra serie; solo se permite crear duplicado cuando se elige explícitamente.
