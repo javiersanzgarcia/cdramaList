@@ -15,21 +15,38 @@ import {
   isSeries
 } from '@/features/series/services/series'
 import { mergeTagCollections, normalizeTags } from '@/features/tags/services/tags'
-import type { Series } from '@/features/series/types'
+import type { Series, SeriesHistoryEntry } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
 import type { PlayerState } from '@/types/app'
 import type { Filter, SeriesSort } from '@/features/series/types'
 import type { ChapterCandidate } from '@/features/discovery/types'
 import { mergeCollections, normalizeCollections } from '@/features/library/services/collections'
 import type { SeriesCollection } from '@/features/library/types'
+import { parseExternalLinks } from '@/features/discovery/services/externalImport'
+import {
+  discoverChannel,
+  discoverPlaylist,
+  discoverVideoSeries,
+  fetchManualVideo
+} from '@/features/discovery/services/youtubeDrafts'
+import { parseYouTubeUrl, YouTubeError } from '@/features/discovery/services/youtube'
+import { useYouTubeConfiguration } from '@/features/discovery/hooks/useYouTubeConfiguration'
+import {
+  createSeries,
+  mergeSeries,
+  resolveSeriesForSave
+} from '@/features/series/services/series'
+import { autoTagIdsForTitle } from '@/features/tags/services/tags'
 
 interface UseAppPersistenceOptions {
   allSeries: Series[]
   allTags: Tag[]
   collections: SeriesCollection[]
+  history: SeriesHistoryEntry[]
   updateSeries: (updater: (current: Series[]) => Series[]) => void
   setTags: Dispatch<SetStateAction<Tag[]>>
   setCollections: Dispatch<SetStateAction<SeriesCollection[]>>
+  setHistory: Dispatch<SetStateAction<SeriesHistoryEntry[]>>
   setTagFilter: Dispatch<SetStateAction<string>>
   setListFilter: Dispatch<SetStateAction<Filter>>
   setListQuery: Dispatch<SetStateAction<string>>
@@ -60,9 +77,11 @@ export function useAppPersistence({
   allSeries,
   allTags,
   collections,
+  history,
   updateSeries,
   setTags,
   setCollections,
+  setHistory,
   setTagFilter,
   setListFilter,
   setListQuery,
@@ -76,6 +95,7 @@ export function useAppPersistence({
   setAddOpen,
   setAddTargetId
 }: UseAppPersistenceOptions) {
+  const { apiKey, youtubeConfigured } = useYouTubeConfiguration()
   const [lastSnapshot, setLastSnapshot] = useState<LocalSnapshot | null>(null)
 
   useEffect(() => {
@@ -93,7 +113,8 @@ export function useAppPersistence({
         createdAt: Date.now(),
         series: allSeries,
         tags: allTags,
-        collections
+        collections,
+        history
       }
       try {
         await saveLocalSnapshot(snapshot)
@@ -102,7 +123,7 @@ export function useAppPersistence({
         console.warn('[cdramalist]', cause)
       }
     },
-    [allSeries, allTags, collections]
+    [allSeries, allTags, collections, history]
   )
 
   const reset = useCallback(async () => {
@@ -110,6 +131,7 @@ export function useAppPersistence({
     updateSeries(() => [])
     setTags([])
     setCollections([])
+    setHistory([])
     setTagFilter('all')
     setListFilter('all')
     setListQuery('')
@@ -138,6 +160,7 @@ export function useAppPersistence({
     setTagManagerOpen,
     setTags,
     setCollections,
+    setHistory,
     updateSeries
   ])
 
@@ -231,6 +254,56 @@ export function useAppPersistence({
     [applyImported]
   )
 
+  const importLinks = useCallback(
+    async (text: string): Promise<number> => {
+      const links = parseExternalLinks(text)
+      if (links.length === 0) throw new Error('Añade al menos un enlace de YouTube.')
+
+      let imported = 0
+      for (const link of links) {
+        const parsed = parseYouTubeUrl(link)
+        if (!parsed) throw new YouTubeError('Hay un enlace de YouTube no válido.')
+
+        let draft
+        if (parsed.videoId) {
+          draft = youtubeConfigured
+            ? await discoverVideoSeries(parsed.videoId, apiKey)
+            : await fetchManualVideo(parsed.videoId)
+        } else if (parsed.playlistId) {
+          if (!youtubeConfigured) {
+            throw new YouTubeError('Necesitas el proxy de YouTube para importar listas.')
+          }
+          draft = await discoverPlaylist(parsed.playlistId, apiKey)
+        } else if (parsed.channelId || parsed.channelHandle || parsed.channelUser) {
+          if (!youtubeConfigured) {
+            throw new YouTubeError('Necesitas el proxy de YouTube para importar canales.')
+          }
+          draft = await discoverChannel(parsed, apiKey)
+        } else {
+          throw new YouTubeError('No se ha reconocido el enlace.')
+        }
+
+        const title = draft.title
+        const parts = draft.parts
+        updateSeries((current) => {
+          const existing = resolveSeriesForSave(current, draft, title)
+          if (existing) {
+            return current.map((item) =>
+              item.id === existing.id ? mergeSeries(item, draft, title, parts) : item
+            )
+          }
+          const created = createSeries(draft, title, parts)
+          const tagIds = autoTagIdsForTitle(created.title, allTags)
+          return [{ ...created, ...(tagIds.length > 0 ? { tagIds } : {}) }, ...current]
+        })
+        imported += 1
+      }
+
+      return imported
+    },
+    [allTags, apiKey, updateSeries, youtubeConfigured]
+  )
+
   const undoLastChange = useCallback(async () => {
     const snapshot =
       lastSnapshot ??
@@ -243,6 +316,7 @@ export function useAppPersistence({
     updateSeries(() => snapshot.series)
     setTags(snapshot.tags)
     setCollections(snapshot.collections ?? [])
+    setHistory(snapshot.history ?? [])
     setSelectedSeriesId(null)
     setPlayer(null)
     setReviewQueue([])
@@ -268,6 +342,7 @@ export function useAppPersistence({
     setReviewQueue,
     setSelectedSeriesId,
     setCollections,
+    setHistory,
     setTags,
     updateSeries
   ])
@@ -278,6 +353,7 @@ export function useAppPersistence({
     exportEncryptedData,
     importData,
     importEncryptedData,
+    importLinks,
     undoLastChange,
     lastSnapshot
   }

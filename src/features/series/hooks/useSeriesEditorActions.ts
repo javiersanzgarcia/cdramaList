@@ -19,8 +19,10 @@ import {
   resolveSeriesForSave,
   setPlaybackPosition
 } from '@/features/series/services/series'
-import { reorderParts } from '@/features/series/services/parts'
+import { reorderParts, reorderPartsByIds } from '@/features/series/services/parts'
 import { autoTagIdsForTitle } from '@/features/tags/services/tags'
+import { useAppStore } from '@/store/appStore'
+import { appendHistory, createHistoryEntry } from '@/features/series/services/history'
 
 interface UseSeriesEditorActionsOptions {
   series: Series[]
@@ -41,6 +43,8 @@ export function useSeriesEditorActions({
   setAddTargetId,
   setAddOpen
 }: UseSeriesEditorActionsOptions) {
+  const setHistory = useAppStore((state) => state.setHistory)
+
   function updateSeries(updater: (current: Series[]) => Series[]) {
     setSeries((current) => updater(current))
   }
@@ -60,9 +64,21 @@ export function useSeriesEditorActions({
           : existing
       )
     )
+    setHistory((current) =>
+      appendHistory(
+        current,
+        createHistoryEntry(
+          item.id,
+          item.title,
+          'progress',
+          `Reproducción iniciada en la parte ${index + 1}.`
+        )
+      )
+    )
   }
 
   function savePosition(seriesId: string, videoId: string, seconds: number) {
+    const item = series.find((seriesItem) => seriesItem.id === seriesId)
     updateSeries((current) =>
       current.map((item) => {
         if (item.id !== seriesId || item.watched.includes(videoId) || item.deletedAt)
@@ -72,6 +88,19 @@ export function useSeriesEditorActions({
         return { ...next, lastWatchedAt: Date.now() }
       })
     )
+    if (item) {
+      setHistory((current) =>
+        appendHistory(
+          current,
+          createHistoryEntry(
+            seriesId,
+            item.title,
+            'progress',
+            `Posición guardada en ${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}.`
+          )
+        )
+      )
+    }
   }
 
   function toggleFavorite(id: string) {
@@ -202,6 +231,7 @@ export function useSeriesEditorActions({
   }
 
   function setWatched(seriesId: string, videoId: string, watched: boolean) {
+    const item = series.find((seriesItem) => seriesItem.id === seriesId)
     updateSeries((current) =>
       current.map((item) => {
         if (item.id !== seriesId) return item
@@ -224,9 +254,23 @@ export function useSeriesEditorActions({
         return watched ? clearPlaybackPositions(changed, [videoId]) : changed
       })
     )
+    if (item) {
+      setHistory((current) =>
+        appendHistory(
+          current,
+          createHistoryEntry(
+            seriesId,
+            item.title,
+            'progress',
+            watched ? 'Parte marcada como vista.' : 'Parte marcada como no vista.'
+          )
+        )
+      )
+    }
   }
 
   function movePart(seriesId: string, fromIndex: number, toIndex: number) {
+    const item = series.find((seriesItem) => seriesItem.id === seriesId)
     updateSeries((current) =>
       current.map((item) =>
         item.id === seriesId
@@ -238,9 +282,51 @@ export function useSeriesEditorActions({
           : item
       )
     )
+    if (item) {
+      setHistory((current) =>
+        appendHistory(
+          current,
+          createHistoryEntry(
+            seriesId,
+            item.title,
+            'moved',
+            `Parte movida de la posición ${fromIndex + 1} a ${toIndex + 1}.`
+          )
+        )
+      )
+    }
+  }
+
+  function reorderPartsBulk(seriesId: string, orderedIds: string[]) {
+    updateSeries((current) =>
+      current.map((item) =>
+        item.id === seriesId
+          ? {
+              ...item,
+              parts: reorderPartsByIds(item.parts, orderedIds),
+              updatedAt: Date.now()
+            }
+          : item
+      )
+    )
+    const item = series.find((seriesItem) => seriesItem.id === seriesId)
+    if (item) {
+      setHistory((current) =>
+        appendHistory(
+          current,
+          createHistoryEntry(
+            seriesId,
+            item.title,
+            'moved',
+            `Se reordenaron ${orderedIds.length} partes.`
+          )
+        )
+      )
+    }
   }
 
   function removePart(seriesId: string, videoId: string) {
+    const item = series.find((seriesItem) => seriesItem.id === seriesId)
     updateSeries((current) =>
       current.map((item) => {
         if (item.id !== seriesId) return item
@@ -261,9 +347,18 @@ export function useSeriesEditorActions({
         }
       })
     )
+    if (item) {
+      setHistory((current) =>
+        appendHistory(
+          current,
+          createHistoryEntry(seriesId, item.title, 'removed', 'Una parte fue eliminada.')
+        )
+      )
+    }
   }
 
   function removeUnavailableParts(seriesId: string) {
+    const item = series.find((seriesItem) => seriesItem.id === seriesId)
     updateSeries((current) =>
       current.map((item) => {
         if (item.id !== seriesId) return item
@@ -292,6 +387,19 @@ export function useSeriesEditorActions({
         }
       })
     )
+    if (item) {
+      setHistory((current) =>
+        appendHistory(
+          current,
+          createHistoryEntry(
+            seriesId,
+            item.title,
+            'removed',
+            'Se quitaron las partes no disponibles.'
+          )
+        )
+      )
+    }
   }
 
   function handleSave(draft: SeriesDraft, title: string, parts: Part[]) {
@@ -304,12 +412,29 @@ export function useSeriesEditorActions({
         )
       )
       setSelectedSeriesId(existing.id)
+      setHistory((current) =>
+        appendHistory(
+          current,
+          createHistoryEntry(
+            existing.id,
+            existing.title,
+            'added',
+            `Se añadieron ${parts.length} ${parts.length === 1 ? 'parte' : 'partes'}.`
+          )
+        )
+      )
     } else {
       const created = createSeries(draft, title, parts)
       const tagIds = autoTagIdsForTitle(created.title, tags)
       const seriesToAdd = tagIds.length > 0 ? { ...created, tagIds } : created
       updateSeries((current) => [seriesToAdd, ...current])
       setSelectedSeriesId(created.id)
+      setHistory((current) =>
+        appendHistory(
+          current,
+          createHistoryEntry(created.id, created.title, 'created', 'Serie creada.')
+        )
+      )
     }
 
     setAddOpen(false)
@@ -317,6 +442,7 @@ export function useSeriesEditorActions({
   }
 
   function deleteSeries(id: string) {
+    const item = series.find((seriesItem) => seriesItem.id === id)
     updateSeries((current) =>
       current.map((item) =>
         item.id === id ? { ...item, deletedAt: Date.now(), updatedAt: Date.now() } : item
@@ -326,6 +452,14 @@ export function useSeriesEditorActions({
     setPlayer((current) => (current?.seriesId === id ? null : current))
     setAddTargetId((current) => (current === id ? null : current))
     setAddOpen(false)
+    if (item) {
+      setHistory((current) =>
+        appendHistory(
+          current,
+          createHistoryEntry(id, item.title, 'removed', 'La serie fue eliminada.')
+        )
+      )
+    }
   }
 
   function handleAddParts(item: Series) {
@@ -351,6 +485,7 @@ export function useSeriesEditorActions({
     updatePartMeta,
     setWatched,
     movePart,
+    reorderPartsBulk,
     removePart,
     removeUnavailableParts,
     handleSave,

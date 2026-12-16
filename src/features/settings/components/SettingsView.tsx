@@ -8,6 +8,8 @@ import { SettingsInstallCard } from '@/features/settings/components/SettingsInst
 import { SettingsPartsCard } from '@/features/settings/components/SettingsPartsCard'
 import { SettingsStatisticsCard } from '@/features/settings/components/SettingsStatisticsCard'
 import { SettingsPlaybackCard } from '@/features/settings/components/SettingsPlaybackCard'
+import { SettingsOfflineCard } from '@/features/settings/components/SettingsOfflineCard'
+import { SettingsHistoryCard } from '@/features/settings/components/SettingsHistoryCard'
 import { TopBar } from '@/components/TopBar'
 
 interface SettingsViewProps {
@@ -26,6 +28,9 @@ interface SettingsViewProps {
   onImport: (file: File) => void
   onImportEncrypted: (file: File, passphrase: string) => Promise<void>
   onUndoLastChange: () => Promise<boolean>
+  onImportLinks: (text: string) => Promise<number>
+  onOpenLibrary: () => void
+  onExportData: () => void
   onOpenAccount: () => void
 }
 
@@ -45,6 +50,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onImport,
   onImportEncrypted,
   onUndoLastChange,
+  onImportLinks,
+  onOpenLibrary,
+  onExportData,
   onOpenAccount
 }) => {
   return (
@@ -74,7 +82,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
         <SettingsPlaybackCard />
 
+        <SettingsOfflineCard
+          onOpenLibrary={onOpenLibrary}
+          onExportData={onExportData}
+        />
+
         <SettingsStatisticsCard />
+
+        <SettingsHistoryCard />
 
         <SettingsDataCard
           seriesCount={seriesCount}
@@ -87,6 +102,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           onImport={onImport}
           onImportEncrypted={onImportEncrypted}
           onUndoLastChange={onUndoLastChange}
+          onImportLinks={onImportLinks}
         />
 
         <SettingsInstallCard canInstall={canInstall} onInstall={onInstall} />

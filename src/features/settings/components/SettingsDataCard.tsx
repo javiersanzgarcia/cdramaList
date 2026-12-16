@@ -21,6 +21,7 @@ interface SettingsDataCardProps {
   onImport: (file: File) => void | Promise<void>
   onImportEncrypted: (file: File, passphrase: string) => Promise<void>
   onUndoLastChange: () => Promise<boolean>
+  onImportLinks: (text: string) => Promise<number>
 }
 
 function snapshotLabel(label: LocalSnapshot['label']): string {
@@ -39,12 +40,15 @@ export const SettingsDataCard: React.FC<SettingsDataCardProps> = ({
   onExportEncrypted,
   onImport,
   onImportEncrypted,
-  onUndoLastChange
+  onUndoLastChange,
+  onImportLinks
 }) => {
   const [passphraseMode, setPassphraseMode] = useState<'export' | 'import' | null>(null)
   const [busy, setBusy] = useState(false)
   const [pendingFile, setPendingFile] = useState<File | null>(null)
   const [lastSnapshot, setLastSnapshot] = useState<LocalSnapshot | null>(null)
+  const [linksOpen, setLinksOpen] = useState(false)
+  const [linksText, setLinksText] = useState('')
 
   async function refreshSnapshot() {
     try {
@@ -117,6 +121,25 @@ export const SettingsDataCard: React.FC<SettingsDataCardProps> = ({
     } catch (error) {
       console.warn('[cdramalist]', error)
       onImport(file)
+    }
+  }
+
+  async function handleImportLinks() {
+    setBusy(true)
+    try {
+      const imported = await onImportLinks(linksText)
+      window.alert(
+        `${imported} ${imported === 1 ? 'enlace importado' : 'enlaces importados'}.`
+      )
+      setLinksOpen(false)
+      setLinksText('')
+    } catch (error) {
+      console.warn('[cdramalist]', error)
+      window.alert(
+        error instanceof Error ? error.message : 'No se pudieron importar los enlaces.'
+      )
+    } finally {
+      setBusy(false)
     }
   }
 
@@ -196,6 +219,38 @@ export const SettingsDataCard: React.FC<SettingsDataCardProps> = ({
       <p className="mt-2 text-[11px] leading-relaxed text-ink-faint">
         Exporta una copia antes de borrar los datos del navegador o cambiar de dispositivo.
       </p>
+
+      <button
+        type="button"
+        onClick={() => setLinksOpen((current) => !current)}
+        className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl border border-line px-4 py-2.5 text-xs font-semibold text-ink-soft"
+      >
+        <Icon.LinkIcon className="size-4" />
+        Importar enlaces
+      </button>
+
+      {linksOpen && (
+        <div className="mt-3 rounded-2xl border border-line bg-canvas/60 p-3">
+          <label className="text-[11px] font-medium text-ink-muted">
+            Enlaces de YouTube
+            <textarea
+              value={linksText}
+              onChange={(event) => setLinksText(event.target.value)}
+              placeholder={'https://youtube.com/watch?v=...\nhttps://youtube.com/playlist?list=...'}
+              rows={4}
+              className="mt-1 w-full resize-y rounded-xl border border-line bg-surface px-3 py-2 text-xs text-ink"
+            />
+          </label>
+          <button
+            type="button"
+            onClick={() => void handleImportLinks()}
+            disabled={busy || !linksText.trim()}
+            className="mt-2 w-full rounded-xl bg-brand px-3 py-2 text-xs font-semibold text-ink-bright disabled:opacity-40"
+          >
+            {busy ? 'Importando…' : 'Importar enlaces'}
+          </button>
+        </div>
+      )}
 
       <button
         type="button"

@@ -32,6 +32,8 @@ export function useAppController() {
   const setTags = useAppStore((state) => state.setTags)
   const collections = useAppStore((state) => state.collections)
   const setCollections = useAppStore((state) => state.setCollections)
+  const history = useAppStore((state) => state.history)
+  const setHistory = useAppStore((state) => state.setHistory)
   const tags = useMemo(() => storedTags.filter((tag) => !tag.deletedAt), [storedTags])
   const googleUser = useAppStore((state) => state.googleUser)
   const setGoogleUser = useAppStore((state) => state.setGoogleUser)
@@ -64,6 +66,7 @@ export function useAppController() {
     fillMissingDurations,
     setWatched,
     movePart,
+    reorderPartsBulk,
     removePart,
     removeUnavailableParts,
     checkPartsAvailability,
@@ -179,14 +182,17 @@ export function useAppController() {
     exportEncryptedData: handleExportEncrypted,
     importData: handleImport,
     importEncryptedData: handleImportEncrypted,
+    importLinks,
     undoLastChange: handleUndoLastChange
   } = useAppPersistence({
     allSeries: storedSeries,
     allTags: storedTags,
     collections,
+    history,
     updateSeries,
     setTags,
     setCollections,
+    setHistory,
     setTagFilter: library.setTagFilter,
     setListFilter: library.setListFilter,
     setListQuery: library.setListQuery,
@@ -266,6 +272,7 @@ export function useAppController() {
       setSeriesStatus,
       setWatched,
       movePart,
+      reorderPartsBulk,
       removePart,
       removeUnavailableParts,
       checkPartsAvailability,
@@ -309,6 +316,7 @@ export function useAppController() {
       handleExportEncrypted,
       handleImport,
       handleImportEncrypted,
+      importLinks,
       handleUndoLastChange
     },
     showFloatingActions

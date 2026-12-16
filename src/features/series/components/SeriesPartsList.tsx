@@ -10,6 +10,7 @@ interface SeriesPartsListProps {
   onPlay: (series: Series, index: number) => void
   onSetWatched: (seriesId: string, videoId: string, watched: boolean) => void
   onMovePart: (seriesId: string, fromIndex: number, toIndex: number) => void
+  onReorderPartsBulk: (seriesId: string, orderedIds: string[]) => void
   onRemovePart: (seriesId: string, videoId: string) => void
   onRemoveUnavailableParts: (seriesId: string) => void
   onCheckAvailability: (
@@ -23,6 +24,7 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
   onPlay,
   onSetWatched,
   onMovePart,
+  onReorderPartsBulk,
   onRemovePart,
   onRemoveUnavailableParts,
   onCheckAvailability,
@@ -32,6 +34,8 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
   const [confirmingBulk, setConfirmingBulk] = useState(false)
   const [checkingAvailability, setCheckingAvailability] = useState(false)
   const [availabilityMessage, setAvailabilityMessage] = useState<string | null>(null)
+  const [bulkOrderOpen, setBulkOrderOpen] = useState(false)
+  const [bulkOrder, setBulkOrder] = useState<Record<string, string>>({})
   const total = series.parts.length
   const pendingIndex = series.parts.findIndex((part) => part.videoId === pendingVideoId)
   const pendingPart = pendingIndex >= 0 ? series.parts[pendingIndex] : undefined
@@ -81,6 +85,25 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
     }
   }
 
+  function openBulkOrder() {
+    setBulkOrder(
+      Object.fromEntries(
+        series.parts.map((part, index) => [part.videoId, String(index + 1)])
+      )
+    )
+    setBulkOrderOpen(true)
+  }
+
+  function applyBulkOrder() {
+    const orderedIds = series.parts
+      .map((part) => ({ videoId: part.videoId, position: Number(bulkOrder[part.videoId]) }))
+      .filter(({ position }) => Number.isInteger(position) && position > 0)
+      .sort((a, b) => a.position - b.position)
+      .map(({ videoId }) => videoId)
+    onReorderPartsBulk(series.id, orderedIds)
+    setBulkOrderOpen(false)
+  }
+
   return (
     <>
       <div className="mt-4 flex items-center justify-between gap-3">
@@ -101,6 +124,16 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
               {checkingAvailability ? 'Comprobando…' : 'Comprobar disponibilidad'}
             </button>
           )}
+          {total > 1 && (
+            <button
+              type="button"
+              onClick={openBulkOrder}
+              className="inline-flex items-center gap-1.5 rounded-full bg-surface-raised px-3 py-1.5 text-[11px] font-semibold text-ink-soft"
+            >
+              <Icon.Pencil className="size-3.5" />
+              Ordenar
+            </button>
+          )}
           <button
             type="button"
             onClick={() => onAddParts(series)}
@@ -116,6 +149,51 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
         <p className="mt-2 rounded-2xl border border-line bg-canvas/70 px-3 py-2 text-[11px] leading-relaxed text-ink-muted">
           {availabilityMessage}
         </p>
+      )}
+
+      {bulkOrderOpen && (
+        <div className="mt-3 rounded-2xl border border-line bg-canvas/70 p-3">
+          <p className="text-xs font-semibold text-ink-strong">Ordenar partes</p>
+          <p className="mt-1 text-[11px] text-ink-muted">
+            Asigna la posición deseada a cada parte.
+          </p>
+          <div className="mt-3 max-h-64 space-y-2 overflow-y-auto">
+            {series.parts.map((part, index) => (
+              <label key={part.videoId} className="flex items-center gap-2 text-[11px] text-ink-soft">
+                <input
+                  type="number"
+                  min="1"
+                  max={series.parts.length}
+                  value={bulkOrder[part.videoId] ?? index + 1}
+                  onChange={(event) =>
+                    setBulkOrder((current) => ({
+                      ...current,
+                      [part.videoId]: event.target.value
+                    }))
+                  }
+                  className="w-14 rounded-lg border border-line bg-surface px-2 py-1 text-center text-ink"
+                />
+                <span className="truncate">{part.title}</span>
+              </label>
+            ))}
+          </div>
+          <div className="mt-3 flex gap-2">
+            <button
+              type="button"
+              onClick={() => setBulkOrderOpen(false)}
+              className="flex-1 rounded-xl border border-line px-3 py-2 text-xs font-semibold text-ink-muted"
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              onClick={applyBulkOrder}
+              className="flex-1 rounded-xl bg-brand px-3 py-2 text-xs font-semibold text-ink-bright"
+            >
+              Aplicar orden
+            </button>
+          </div>
+        </div>
       )}
 
       {total > 0 ? (

@@ -17,6 +17,8 @@ import {
 import type { Series } from '@/features/series/types'
 import type { DriveSync } from '@/features/sync/types'
 import type { PlayerState } from '@/types/app'
+import { useAppStore } from '@/store/appStore'
+import { appendHistory, createHistoryEntry } from '@/features/series/services/history'
 
 interface UseSeriesPartActionsOptions {
   series: Series[]
@@ -38,6 +40,7 @@ export function useSeriesPartActions({
   setAddOpen
 }: UseSeriesPartActionsOptions) {
   const { apiKey, youtubeConfigured } = useYouTubeConfiguration()
+  const setHistory = useAppStore((state) => state.setHistory)
   const durationAttemptsRef = useRef(new Set<string>())
 
   function updateSeries(updater: (current: Series[]) => Series[]) {
@@ -114,6 +117,17 @@ export function useSeriesPartActions({
     })
 
     const synced = drive.connected ? await drive.syncNow(nextSeries) : false
+    setHistory((current) =>
+      appendHistory(
+        current,
+        createHistoryEntry(
+          item.id,
+          item.title,
+          'added',
+          `Se añadió «${candidate.title}».`
+        )
+      )
+    )
     return { synced }
   }
 

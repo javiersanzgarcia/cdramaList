@@ -10,7 +10,7 @@ import { normalizeTags, pruneDeletedTags } from '@/features/tags/services/tags'
 import { STORE_KEY } from '@/utils/constants'
 import { LEGACY_STORAGE, LEGACY_STORAGE_KEYS, STORE_VERSION } from '@/store/constants'
 import type { SynonymCacheEntry } from '@/features/discovery/types'
-import type { Series } from '@/features/series/types'
+import type { Series, SeriesHistoryEntry } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
 import type { DrivePersistenceState } from '@/features/sync/types'
 import type { LibraryViewMode, SeriesCollection } from '@/features/library/types'
@@ -61,6 +61,7 @@ function sanitizeCollections(value: unknown): SeriesCollection[] {
     ) {
       return []
     }
+
     return [
       {
         id: record.id,
@@ -71,6 +72,43 @@ function sanitizeCollections(value: unknown): SeriesCollection[] {
         createdAt: typeof record.createdAt === 'number' ? record.createdAt : Date.now(),
         updatedAt: typeof record.updatedAt === 'number' ? record.updatedAt : Date.now(),
         deletedAt: typeof record.deletedAt === 'number' ? record.deletedAt : undefined
+      }
+    ]
+  })
+}
+
+function sanitizeHistory(value: unknown): SeriesHistoryEntry[] {
+  if (!Array.isArray(value)) return []
+  return value.flatMap((item) => {
+    if (!item || typeof item !== 'object') return []
+    const record = item as Record<string, unknown>
+    if (
+      typeof record.id !== 'string' ||
+      typeof record.seriesId !== 'string' ||
+      typeof record.seriesTitle !== 'string' ||
+      typeof record.detail !== 'string' ||
+      typeof record.createdAt !== 'number'
+    ) {
+      return []
+    }
+    const action = record.action
+    if (
+      action !== 'created' &&
+      action !== 'added' &&
+      action !== 'progress' &&
+      action !== 'moved' &&
+      action !== 'removed'
+    ) {
+      return []
+    }
+    return [
+      {
+        id: record.id,
+        seriesId: record.seriesId,
+        seriesTitle: record.seriesTitle,
+        action,
+        detail: record.detail,
+        createdAt: record.createdAt
       }
     ]
   })
@@ -137,7 +175,8 @@ function migrateLegacyStorage(): PersistedAppState | undefined {
     synonymCache: sanitizeSynonymCache(readLegacyValue(LEGACY_STORAGE.synonyms)),
     autoNext: true,
     libraryViewMode: 'cards',
-    collections: []
+    collections: [],
+    history: []
   }
 }
 
@@ -190,6 +229,7 @@ export const useAppStore = create<AppStore>()(
       autoNext: true,
       libraryViewMode: 'cards',
       collections: [],
+      history: [],
       setSeries: (next) =>
         set((state) => ({
           series:
@@ -219,6 +259,10 @@ export const useAppStore = create<AppStore>()(
       setCollections: (next) =>
         set((state) => ({
           collections: typeof next === 'function' ? next(state.collections) : next
+        })),
+      setHistory: (next) =>
+        set((state) => ({
+          history: typeof next === 'function' ? next(state.history) : next
         }))
     }),
     {
@@ -234,7 +278,8 @@ export const useAppStore = create<AppStore>()(
         synonymCache,
         autoNext,
         libraryViewMode,
-        collections
+        collections,
+        history
       }) => ({
         series,
         tags,
@@ -244,7 +289,8 @@ export const useAppStore = create<AppStore>()(
         synonymCache,
         autoNext,
         libraryViewMode,
-        collections
+        collections,
+        history
       }),
       merge: (persisted, current) => {
         const saved = (persisted ?? {}) as Partial<PersistedAppState>
@@ -262,7 +308,8 @@ export const useAppStore = create<AppStore>()(
           synonymCache: sanitizeSynonymCache(saved.synonymCache ?? current.synonymCache),
           autoNext: typeof saved.autoNext === 'boolean' ? saved.autoNext : current.autoNext,
           libraryViewMode: sanitizeLibraryViewMode(saved.libraryViewMode),
-          collections: sanitizeCollections(saved.collections)
+          collections: sanitizeCollections(saved.collections),
+          history: sanitizeHistory(saved.history)
         }
       }
     }

@@ -4,6 +4,15 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.29.0
+
+- **Modo sin conexión visible.** Ajustes muestra el estado de conexión y permite abrir la biblioteca o exportar datos sin Internet.
+- **Compartir una serie.** Desde la ficha puedes compartir un archivo con título, canal y partes sin progreso, valoración ni notas personales.
+- **Historial reciente.** Se registran altas, progreso, movimientos y eliminaciones en este dispositivo.
+- **Reordenación masiva.** Puedes asignar posiciones a varias partes y aplicar el orden de una vez.
+- **Importación externa.** Ajustes permite pegar varios enlaces de vídeos, listas o canales; los JSON compatibles siguen importándose desde Mis datos.
+- **Continuar desde la tarjeta.** Las tarjetas muestran un acceso directo a la primera parte pendiente.
+
 ## Novedades de la 1.28.0
 
 - **Búsqueda avanzada.** La lista permite filtrar por canal, país, año, duración y valoración.

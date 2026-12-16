@@ -520,7 +520,8 @@ export function useDriveSync({
           createdAt: Date.now(),
           series: seriesRef.current,
           tags: tagsRef.current,
-          collections: collectionsRef.current
+          collections: collectionsRef.current,
+          history: []
         })
       } catch (cause) {
         console.warn('[cdramalist]', cause)
@@ -705,7 +706,8 @@ export function useDriveSync({
             createdAt: Date.now(),
             series: pending.localSeries,
             tags: pending.localTags,
-            collections: pending.localCollections
+            collections: pending.localCollections,
+            history: []
           })
         }
 

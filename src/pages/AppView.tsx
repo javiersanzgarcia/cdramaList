@@ -119,6 +119,7 @@ export const AppView: React.FC<AppViewProps> = ({ controller }) => {
             onListFilterChange={navigation.setListFilter}
             onManageTags={() => setTagManagerOpen(true)}
             onOpen={seriesActions.openSeriesFromLibrary}
+            onPlay={seriesActions.playSeries}
             onToggleFavorite={seriesActions.toggleFavorite}
             onAdd={navigationActions.openAdd}
             newChapterSeriesIds={review.queue}
@@ -142,6 +143,9 @@ export const AppView: React.FC<AppViewProps> = ({ controller }) => {
             onImport={persistence.handleImport}
             onImportEncrypted={persistence.handleImportEncrypted}
             onUndoLastChange={persistence.handleUndoLastChange}
+            onImportLinks={persistence.importLinks}
+            onOpenLibrary={() => setTab('list')}
+            onExportData={persistence.handleExport}
             onOpenAccount={() => setAccountOpen(true)}
           />
         )}
@@ -179,6 +183,7 @@ export const AppView: React.FC<AppViewProps> = ({ controller }) => {
                   onSetStatus: seriesActions.setSeriesStatus,
                   onSetWatched: seriesActions.setWatched,
                   onMovePart: seriesActions.movePart,
+                  onReorderPartsBulk: seriesActions.reorderPartsBulk,
                   onRemovePart: seriesActions.removePart,
                   onRemoveUnavailableParts: seriesActions.removeUnavailableParts,
                   onCheckAvailability: seriesActions.checkPartsAvailability,

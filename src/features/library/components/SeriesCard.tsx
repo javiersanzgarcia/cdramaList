@@ -31,6 +31,7 @@ interface SeriesCardProps {
   series: Series
   tags?: Tag[]
   onOpen: (series: Series) => void
+  onContinue: (series: Series) => void
   onToggleFavorite: (id: string) => void
 }
 
@@ -38,12 +39,16 @@ export const SeriesCard = memo(function SeriesCard({
   series,
   tags = [],
   onOpen,
+  onContinue,
   onToggleFavorite
 }: SeriesCardProps) {
   const complete = isSeriesComplete(series)
   const progress = progressPercent(series)
   const total = series.parts.length
   const seriesTags = resolveSeriesTags(series, tags)
+  const nextIndex = series.parts.findIndex(
+    (part) => !series.watched.includes(part.videoId)
+  )
 
   return (
     <article className="relative">
@@ -105,6 +110,17 @@ export const SeriesCard = memo(function SeriesCard({
           </p>
         </div>
       </button>
+
+      {nextIndex >= 0 && (
+        <button
+          type="button"
+          onClick={() => onContinue(series)}
+          aria-label={`Continuar ${series.title}`}
+          className="absolute bottom-14 left-2 z-10 grid size-8 place-items-center rounded-full bg-brand text-ink-bright shadow-lg transition active:scale-90"
+        >
+          <Icon.Play className="size-4" />
+        </button>
+      )}
 
       <TagChips tags={seriesTags} max={2} className="mt-1.5 px-0.5" />
 

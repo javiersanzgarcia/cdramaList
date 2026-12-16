@@ -27,6 +27,7 @@ import { SeriesTitleEditor } from '@/features/series/components/SeriesTitleEdito
 import { SimilarSeriesSection } from '@/features/series/components/SimilarSeriesSection'
 import { UI_LABELS } from '@/utils/constants'
 import { APP_CONFIGURATION } from '@/config/appConfiguration'
+import { shareSeries } from '@/features/series/services/shareSeries'
 
 interface SeriesSheetUiProps {
   refreshing: boolean
@@ -42,6 +43,7 @@ interface SeriesSheetActionsProps {
   onSetStatus: (id: string, status: SeriesStatus) => void
   onSetWatched: (seriesId: string, videoId: string, watched: boolean) => void
   onMovePart: (seriesId: string, fromIndex: number, toIndex: number) => void
+  onReorderPartsBulk: (seriesId: string, orderedIds: string[]) => void
   onRemovePart: (seriesId: string, videoId: string) => void
   onRemoveUnavailableParts: (seriesId: string) => void
   onCheckAvailability: (
@@ -100,6 +102,7 @@ export const SeriesSheet: React.FC<SeriesSheetProps> = ({
     onSetStatus,
     onSetWatched,
     onMovePart,
+    onReorderPartsBulk,
     onRemovePart,
     onRemoveUnavailableParts,
     onCheckAvailability,
@@ -273,6 +276,7 @@ export const SeriesSheet: React.FC<SeriesSheetProps> = ({
             onPlay={onPlay}
             onSetWatched={onSetWatched}
             onMovePart={onMovePart}
+            onReorderPartsBulk={onReorderPartsBulk}
             onRemovePart={onRemovePart}
             onRemoveUnavailableParts={onRemoveUnavailableParts}
             onCheckAvailability={onCheckAvailability}
@@ -295,6 +299,7 @@ export const SeriesSheet: React.FC<SeriesSheetProps> = ({
             series={similarSeries}
             tags={tags}
             onOpen={onOpenSeries}
+            onPlay={onPlay}
             onToggleFavorite={onToggleFavorite}
           />
 
@@ -302,6 +307,11 @@ export const SeriesSheet: React.FC<SeriesSheetProps> = ({
             confirmingDelete={confirmingDelete}
             onAddParts={() => onAddParts(series)}
             onDelete={handleDelete}
+            onShare={() =>
+              void shareSeries(series).catch((error) => {
+                console.warn('[cdramalist]', error)
+              })
+            }
           />
         </div>
       </div>

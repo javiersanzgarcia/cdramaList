@@ -127,3 +127,19 @@ export interface RefreshFavoritesResult {
   skipped: number
   remaining: number
 }
+
+export type SeriesHistoryAction =
+  | 'created'
+  | 'added'
+  | 'progress'
+  | 'moved'
+  | 'removed'
+
+export interface SeriesHistoryEntry {
+  id: string
+  seriesId: string
+  seriesTitle: string
+  action: SeriesHistoryAction
+  detail: string
+  createdAt: number
+}

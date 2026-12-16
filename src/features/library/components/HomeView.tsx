@@ -115,6 +115,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 series={item}
                 tags={tags}
                 onOpen={onOpen}
+                onContinue={(item) => {
+                  const index = item.parts.findIndex(
+                    (part) => !item.watched.includes(part.videoId)
+                  )
+                  if (index >= 0) onPlay(item, index)
+                }}
                 onToggleFavorite={onToggleFavorite}
               />
             ))}

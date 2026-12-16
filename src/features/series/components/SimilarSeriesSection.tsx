@@ -7,6 +7,7 @@ interface SimilarSeriesSectionProps {
   series: Series[]
   tags: Tag[]
   onOpen: (series: Series) => void
+  onPlay: (series: Series, index: number) => void
   onToggleFavorite: (id: string) => void
 }
 
@@ -14,6 +15,7 @@ export const SimilarSeriesSection: React.FC<SimilarSeriesSectionProps> = ({
   series,
   tags,
   onOpen,
+  onPlay,
   onToggleFavorite
 }) => {
   if (series.length === 0) return null
@@ -31,6 +33,12 @@ export const SimilarSeriesSection: React.FC<SimilarSeriesSectionProps> = ({
             series={item}
             tags={tags}
             onOpen={onOpen}
+            onContinue={(item) => {
+              const index = item.parts.findIndex(
+                (part) => !item.watched.includes(part.videoId)
+              )
+              if (index >= 0) onPlay(item, index)
+            }}
             onToggleFavorite={onToggleFavorite}
           />
         ))}

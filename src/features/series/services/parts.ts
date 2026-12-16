@@ -378,6 +378,24 @@ export function reorderParts(parts: Part[], fromIndex: number, toIndex: number):
   )
 }
 
+export function reorderPartsByIds(parts: Part[], orderedIds: string[]): Part[] {
+  const byId = new Map(parts.map((part) => [part.videoId, part]))
+  const ordered = orderedIds.flatMap((videoId) => {
+    const part = byId.get(videoId)
+    if (!part) return []
+    byId.delete(videoId)
+    return [part]
+  })
+  const remaining = parts.filter((part) => byId.has(part.videoId))
+  return keepOnlyLastFinal(
+    [...ordered, ...remaining].map((part, index) => ({
+      ...part,
+      partNumber: index + 1,
+      sortOrder: index
+    }))
+  )
+}
+
 export function partLabel(part: Part, index: number): string {
   if (part.isFinal) return 'Final'
   if (part.partNumber != null) return `Parte ${part.partNumber}`

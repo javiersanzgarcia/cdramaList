@@ -2,6 +2,7 @@ import { APP_NAME } from '@/utils/constants'
 import type { Series } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
 import type { SeriesCollection } from '@/features/library/types'
+import type { SeriesHistoryEntry } from '@/features/series/types'
 
 export type LocalSnapshotLabel = 'import' | 'restore' | 'reset'
 
@@ -11,6 +12,7 @@ export interface LocalSnapshot {
   series: Series[]
   tags: Tag[]
   collections: SeriesCollection[]
+  history: SeriesHistoryEntry[]
 }
 
 const DB_NAME = `${APP_NAME}-snapshots`
@@ -71,7 +73,8 @@ export async function getLastLocalSnapshot(): Promise<LocalSnapshot | null> {
   if (!Array.isArray(value.series) || !Array.isArray(value.tags)) return null
   return {
     ...value,
-    collections: Array.isArray(value.collections) ? value.collections : []
+    collections: Array.isArray(value.collections) ? value.collections : [],
+    history: Array.isArray(value.history) ? (value.history as SeriesHistoryEntry[]) : []
   }
 }
 

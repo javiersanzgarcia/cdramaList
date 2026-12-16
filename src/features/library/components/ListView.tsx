@@ -37,6 +37,7 @@ interface ListViewProps {
   onListFilterChange: (filter: Filter) => void
   onManageTags: () => void
   onOpen: (series: Series) => void
+  onPlay: (series: Series, index: number) => void
   onToggleFavorite: (id: string) => void
   onAdd: () => void
   newChapterSeriesIds: string[]
@@ -56,6 +57,7 @@ export const ListView: React.FC<ListViewProps> = ({
   onListFilterChange,
   onManageTags,
   onOpen,
+  onPlay,
   onToggleFavorite,
   onAdd,
   newChapterSeriesIds
@@ -316,6 +318,12 @@ export const ListView: React.FC<ListViewProps> = ({
                             series={suggestion.series}
                             tags={tags}
                             onOpen={onOpen}
+                            onContinue={(item) => {
+                              const index = item.parts.findIndex(
+                                (part) => !item.watched.includes(part.videoId)
+                              )
+                              if (index >= 0) onPlay(item, index)
+                            }}
                             onToggleFavorite={onToggleFavorite}
                           />
                           {reason && (
@@ -338,6 +346,12 @@ export const ListView: React.FC<ListViewProps> = ({
                       series={item}
                       tags={tags}
                       onOpen={onOpen}
+                      onContinue={(item) => {
+                        const index = item.parts.findIndex(
+                          (part) => !item.watched.includes(part.videoId)
+                        )
+                        if (index >= 0) onPlay(item, index)
+                      }}
                       onToggleFavorite={onToggleFavorite}
                     />
                   ))}

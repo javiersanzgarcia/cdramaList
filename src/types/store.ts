@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react'
 import type { SynonymCacheEntry } from '@/features/discovery/types'
-import type { Series } from '@/features/series/types'
+import type { Series, SeriesHistoryEntry } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
 import type { DrivePersistenceState, GoogleUser } from '@/features/sync/types'
 import type { LibraryViewMode, SeriesCollection } from '@/features/library/types'
@@ -15,6 +15,7 @@ export interface PersistedAppState {
   autoNext: boolean
   libraryViewMode: LibraryViewMode
   collections: SeriesCollection[]
+  history: SeriesHistoryEntry[]
 }
 
 export interface AppStore extends PersistedAppState {
@@ -27,4 +28,5 @@ export interface AppStore extends PersistedAppState {
   setAutoNext: (value: boolean) => void
   setLibraryViewMode: (value: LibraryViewMode) => void
   setCollections: Dispatch<SetStateAction<SeriesCollection[]>>
+  setHistory: Dispatch<SetStateAction<SeriesHistoryEntry[]>>
 }
