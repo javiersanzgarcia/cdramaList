@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.23.1
+
+- **Ajuste de valoración personal.** Se aclara que la nota/puntuación también se guarda en Google Drive cuando la sincronización está conectada, y se compacta el espaciado del bloque.
+
 ## Novedades de la 1.23.0
 
 - **Valoración personal por serie.** Puedes guardar una puntuación (1-5) y una nota corta en la ficha de cada serie; se mantiene en local y en la copia de seguridad.
