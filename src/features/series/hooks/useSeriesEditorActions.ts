@@ -16,6 +16,7 @@ import {
   mergeAliasesWithParts,
   mergeSeries,
   reconcileCompletedStatus,
+  resolveSeriesForSave,
   setPlaybackPosition
 } from '@/features/series/services/series'
 import { reorderParts } from '@/features/series/services/parts'
@@ -294,9 +295,7 @@ export function useSeriesEditorActions({
   }
 
   function handleSave(draft: SeriesDraft, title: string, parts: Part[]) {
-    const existing = draft.existingSeriesId
-      ? series.find((item) => item.id === draft.existingSeriesId)
-      : undefined
+    const existing = resolveSeriesForSave(series, draft, title)
 
     if (existing) {
       updateSeries((current) =>

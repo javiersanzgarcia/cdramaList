@@ -104,6 +104,7 @@ export interface SeriesDraft {
   existingSeriesId?: string
   warnings: string[]
   selectedIds: string[]
+  allowDuplicate?: boolean
 }
 
 export interface CandidateMessage {

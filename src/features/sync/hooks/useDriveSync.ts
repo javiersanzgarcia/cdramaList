@@ -20,6 +20,8 @@ import {
   DRIVE_CLEANUP_INTERVAL_MS
 } from '@/features/sync/services/constants'
 import type {
+  DriveConflictChoice,
+  DriveConflictSummary,
   DrivePersistenceState,
   DriveSync,
   DriveSyncStatus,
@@ -32,6 +34,10 @@ import { useAppStore } from '@/store/appStore'
 import { useDriveAuth } from '@/features/sync/hooks/useDriveAuth'
 import { saveLocalSnapshot } from '@/features/sync/services/localSnapshot'
 import { useYouTubeConfiguration } from '@/features/discovery/hooks/useYouTubeConfiguration'
+import {
+  hasDriveConflict,
+  summarizeDriveConflict
+} from '@/features/sync/services/driveConflict'
 
 type DriveState = DrivePersistenceState
 
@@ -57,6 +63,17 @@ export function useDriveSync({
   const [message, setMessage] = useState<SyncMessage | null>(null)
   const [busy, setBusy] = useState(false)
   const [lastSyncedSignature, setLastSyncedSignature] = useState<string | null>(null)
+  const [conflict, setConflict] = useState<DriveConflictSummary | null>(null)
+  const pendingConflictRef = useRef<{
+    token: string
+    fileId: string | null
+    mergedSeries: Series[]
+    mergedTags: Tag[]
+    localSeries: Series[]
+    localTags: Tag[]
+    remoteSeries: Series[]
+    remoteTags: Tag[]
+  } | null>(null)
   const lastAutoSyncAttemptRef = useRef<string | null>(null)
 
   const seriesRef = useRef(series)
@@ -92,6 +109,8 @@ export function useDriveSync({
     (cause: unknown) => {
       if (cause instanceof DriveError && cause.code === 'auth') {
         clearAuthentication()
+        pendingConflictRef.current = null
+        setConflict(null)
         setConnected(false)
         saveState({ enabled: false, email: undefined })
       }
@@ -133,6 +152,57 @@ export function useDriveSync({
             : local,
           mergedTags
         )
+
+        const baseSeries = lastSyncedSeriesRef.current
+        const baseTags = lastSyncedTagsRef.current
+        if (remote && baseSeries) {
+          if (
+            hasDriveConflict(
+              local,
+              localTags,
+              remote.series,
+              remote.tags,
+              baseSeries,
+              baseTags ?? []
+            )
+          ) {
+            const mergedPreview = pruneSeriesTags(
+              mergeSeriesCollections(local, remote.series, baseSeries),
+              mergedTags
+            )
+            pendingConflictRef.current = {
+              token,
+              fileId: remote.fileId,
+              mergedSeries: mergedPreview,
+              mergedTags,
+              localSeries: local,
+              localTags,
+              remoteSeries: remote.series,
+              remoteTags: remote.tags
+            }
+            setConflict(
+              summarizeDriveConflict(
+                local,
+                localTags,
+                remote.series,
+                remote.tags,
+                mergedPreview,
+                mergedTags
+              )
+            )
+            connectedRef.current = true
+            setConnected(true)
+            setStatus('synced')
+            setMessage({
+              kind: 'info',
+              text: 'Hay cambios en este dispositivo y en Google Drive. Elige cómo resolverlos.'
+            })
+            return false
+          }
+        }
+
+        pendingConflictRef.current = null
+        setConflict(null)
 
         let autoTaggedCount = 0
         merged = merged.map((item) => {
@@ -449,6 +519,8 @@ export function useDriveSync({
     fileIdRef.current = null
     lastSyncedSeriesRef.current = null
     lastSyncedTagsRef.current = null
+    pendingConflictRef.current = null
+    setConflict(null)
     setConnected(false)
     setLastSyncedSignature(null)
     setStatus('disconnected')
@@ -485,7 +557,7 @@ export function useDriveSync({
   }, [clientId, state.enabled, authenticate, syncWithToken, handleDriveError, connectedRef])
 
   useEffect(() => {
-    if (!connected || !state.auto || busy) return
+    if (!connected || !state.auto || busy || conflict) return
     if (lastSyncedSignature !== null && signature === lastSyncedSignature) return
 
     if (
@@ -502,7 +574,7 @@ export function useDriveSync({
     }, AUTO_SYNC_DEBOUNCE_MS)
 
     return () => window.clearTimeout(timer)
-  }, [connected, state.auto, busy, status, lastSyncedSignature, signature, pullAndPush])
+  }, [connected, state.auto, busy, conflict, status, lastSyncedSignature, signature, pullAndPush])
 
   useEffect(() => {
     if (!clientId || !state.enabled) return
@@ -539,6 +611,71 @@ export function useDriveSync({
     connectedRef
   ])
 
+  const resolveConflict = useCallback(
+    async (choice: DriveConflictChoice) => {
+      const pending = pendingConflictRef.current
+      if (!pending || runningRef.current) return
+
+      runningRef.current = true
+      setBusy(true)
+      setStatus('syncing')
+      setMessage(null)
+
+      try {
+        const chosenSeries =
+          choice === 'local'
+            ? pending.localSeries
+            : choice === 'remote'
+              ? pending.remoteSeries
+              : pending.mergedSeries
+        const chosenTags =
+          choice === 'local'
+            ? pending.localTags
+            : choice === 'remote'
+              ? pending.remoteTags
+              : pending.mergedTags
+
+        if (choice === 'remote') {
+          await saveLocalSnapshot({
+            label: 'restore',
+            createdAt: Date.now(),
+            series: pending.localSeries,
+            tags: pending.localTags
+          })
+        }
+
+        const fileId = await pushToDrive(pending.token, chosenSeries, chosenTags, pending.fileId)
+        fileIdRef.current = fileId
+        lastSyncedSeriesRef.current = chosenSeries
+        lastSyncedTagsRef.current = chosenTags
+        setLastSyncedSignature(syncSignature(chosenSeries, chosenTags))
+        setSeries(pruneSeriesTags(chosenSeries, chosenTags))
+        setTags(chosenTags)
+        saveState({ fileId: fileId ?? undefined, lastSyncedAt: Date.now(), enabled: true })
+        pendingConflictRef.current = null
+        setConflict(null)
+        connectedRef.current = true
+        setConnected(true)
+        setStatus('synced')
+        setMessage({
+          kind: 'ok',
+          text:
+            choice === 'merge'
+              ? 'Conflicto resuelto combinando los cambios.'
+              : choice === 'local'
+                ? 'Conflicto resuelto manteniendo los datos de este dispositivo.'
+                : 'Conflicto resuelto usando los datos de Google Drive.'
+        })
+      } catch (cause) {
+        handleDriveError(cause)
+      } finally {
+        runningRef.current = false
+        setBusy(false)
+      }
+    },
+    [handleDriveError, saveState, setSeries, setTags, connectedRef]
+  )
+
   return {
     configured: Boolean(clientId),
     connected,
@@ -551,11 +688,13 @@ export function useDriveSync({
     lastCleanupAt: state.lastCleanupAt ?? null,
     lastCleanupResult: state.lastCleanupResult ?? null,
     message,
+    conflict,
     connect,
     disconnect,
     syncNow,
     upload,
     download,
+    resolveConflict,
     setAuto
   }
 }

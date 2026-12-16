@@ -6,11 +6,13 @@ import {
   combineSeries,
   continueWatching,
   filterSeries,
+  findExistingSeries,
   mergeParts,
   normalizePlaybackPosition,
   normalizeSeries,
   pickPlaybackPosition,
   progressPercent,
+  resolveSeriesForSave,
   selectFavoritesForRefresh,
   seriesStatus,
   cleanupUnavailableVideos,
@@ -42,6 +44,62 @@ function makeSeries(overrides: Partial<Series> = {}): Series {
 }
 
 describe('series model', () => {
+  it('detecta una serie existente por parte compartida', () => {
+    const existing = makeSeries({ id: 'existing', parts: [makePart('shared')] })
+    const draft = {
+      title: 'Otra serie',
+      channelTitle: 'Otro canal',
+      parts: [makePart('shared')],
+      source: 'manual' as const,
+      warnings: [],
+      selectedIds: ['shared']
+    }
+
+    expect(findExistingSeries([existing], draft)?.id).toBe('existing')
+  })
+
+  it('detecta una serie existente por canal y título', () => {
+    const existing = makeSeries({
+      id: 'existing',
+      title: 'La princesa del reino',
+      channelId: 'channel-1',
+      channelTitle: 'Canal oficial'
+    })
+    const draft = {
+      title: 'Princesa del reino',
+      channelId: 'channel-1',
+      channelTitle: 'Canal oficial',
+      parts: [makePart('new-part')],
+      source: 'playlist' as const,
+      warnings: [],
+      selectedIds: ['new-part']
+    }
+
+    expect(findExistingSeries([existing], draft)?.id).toBe('existing')
+  })
+
+  it('bloquea guardar como nueva serie cuando ya existe una coincidencia', () => {
+    const existing = makeSeries({
+      id: 'existing',
+      title: 'La princesa del reino',
+      channelId: 'channel-1'
+    })
+    const draft = {
+      title: 'La princesa del reino',
+      channelId: 'channel-1',
+      channelTitle: 'Canal oficial',
+      parts: [makePart('new-part')],
+      source: 'playlist' as const,
+      warnings: [],
+      selectedIds: ['new-part']
+    }
+
+    expect(resolveSeriesForSave([existing], draft, draft.title)?.id).toBe('existing')
+    expect(
+      resolveSeriesForSave([existing], { ...draft, allowDuplicate: true }, draft.title)
+    ).toBeUndefined()
+  })
+
   it('calcula partes vistas y progreso', () => {
     const series = makeSeries({ watched: ['a'] })
     expect(watchedCount(series)).toBe(1)

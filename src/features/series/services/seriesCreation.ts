@@ -75,6 +75,18 @@ export function findExistingSeries(series: Series[], draft: SeriesDraft): Series
   return matches[0]
 }
 
+export function resolveSeriesForSave(
+  series: Series[],
+  draft: SeriesDraft,
+  title: string
+): Series | undefined {
+  if (draft.existingSeriesId) {
+    return series.find((item) => item.id === draft.existingSeriesId)
+  }
+  if (draft.allowDuplicate) return undefined
+  return findExistingSeries(series, { ...draft, title })
+}
+
 export function createSeries(draft: SeriesDraft, title: string, parts: Part[]): Series {
   const now = Date.now()
   const id =

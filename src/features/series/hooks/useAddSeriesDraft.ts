@@ -167,7 +167,7 @@ export function useAddSeriesDraft({ series, targetSeries, onSave }: UseAddSeries
       ...suggestedSeries.parts
     ])
 
-    setDraft({ ...draft, existingSeriesId: suggestedSeries.id })
+    setDraft({ ...draft, existingSeriesId: suggestedSeries.id, allowDuplicate: false })
     setTitle(suggestedSeries.title)
     setSelected((current) => {
       const next = new Set(current)
@@ -182,7 +182,7 @@ export function useAddSeriesDraft({ series, targetSeries, onSave }: UseAddSeries
     if (!draft || targetSeries) return
 
     const candidateState = buildCandidateState(candidates, draft.parts)
-    setDraft({ ...draft, existingSeriesId: undefined })
+    setDraft({ ...draft, existingSeriesId: undefined, allowDuplicate: true })
     setTitle(draft.title)
     setSuggestedSeries(null)
     if (suggestedSeries) {

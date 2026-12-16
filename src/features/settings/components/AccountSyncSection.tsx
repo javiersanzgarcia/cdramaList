@@ -30,6 +30,8 @@ export const AccountSyncSection: React.FC<AccountSyncSectionProps> = ({
 
   const statusLabel = busy
     ? 'Sincronizando…'
+    : drive.conflict
+      ? 'Conflicto'
     : drive.status === 'error'
       ? 'Error'
       : drive.dirty
@@ -40,7 +42,7 @@ export const AccountSyncSection: React.FC<AccountSyncSectionProps> = ({
 
   const statusClass = busy
     ? 'bg-warning/15 text-warning-soft'
-    : drive.status === 'error' || drive.dirty
+    : drive.conflict || drive.status === 'error' || drive.dirty
       ? 'bg-brand/15 text-brand-soft'
       : drive.connected
         ? 'bg-success/15 text-success-soft'
@@ -134,21 +136,88 @@ export const AccountSyncSection: React.FC<AccountSyncSectionProps> = ({
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={() => void drive.syncNow()}
-            disabled={busy}
-            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand px-4 py-3 text-sm font-semibold text-ink-bright shadow-lg shadow-brand/25 transition hover:bg-brand-bright active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            <Icon.RefreshCw className={`size-4 ${busy ? 'animate-spin' : ''}`} />
-            {busy ? 'Sincronizando…' : 'Sincronizar y combinar'}
-          </button>
+          {drive.conflict ? (
+            <div className="rounded-2xl border border-warning/30 bg-warning/10 p-3">
+              <p className="text-xs font-semibold text-ink-strong">
+                Cambios diferentes en este dispositivo y en Google Drive
+              </p>
+              <p className="mt-1 text-[11px] leading-relaxed text-ink-muted">
+                Se han detectado cambios por ambos lados desde la última sincronización.
+                Elige qué datos conservar; no se sobrescribirá nada sin tu decisión.
+              </p>
+              <div className="mt-2 grid grid-cols-3 gap-2 text-center text-[11px]">
+                <div className="rounded-xl bg-canvas/60 p-2">
+                  <p className="font-semibold text-ink-strong">Local</p>
+                  <p className="text-ink-subtle">
+                    {drive.conflict.localSeries} series · {drive.conflict.localTags} etiquetas
+                  </p>
+                </div>
+                <div className="rounded-xl bg-canvas/60 p-2">
+                  <p className="font-semibold text-ink-strong">Drive</p>
+                  <p className="text-ink-subtle">
+                    {drive.conflict.remoteSeries} series · {drive.conflict.remoteTags} etiquetas
+                  </p>
+                </div>
+                <div className="rounded-xl bg-canvas/60 p-2">
+                  <p className="font-semibold text-ink-strong">Combinado</p>
+                  <p className="text-ink-subtle">
+                    {drive.conflict.combinedSeries} series · {drive.conflict.combinedTags} etiquetas
+                  </p>
+                </div>
+              </div>
+              <div className="mt-3 space-y-2">
+                <button
+                  type="button"
+                  onClick={() => void drive.resolveConflict('merge')}
+                  disabled={busy}
+                  className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand px-4 py-2.5 text-xs font-semibold text-ink-bright shadow-lg shadow-brand/25 transition hover:bg-brand-bright active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <Icon.RefreshCw className="size-4" />
+                  Combinar cambios
+                </button>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void drive.resolveConflict('local')}
+                    disabled={busy}
+                    className="flex items-center justify-center gap-2 rounded-2xl border border-line px-3 py-2.5 text-xs font-semibold text-ink-soft transition hover:border-line-strong hover:text-ink-bright active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <Icon.Upload className="size-4" />
+                    Mantener este dispositivo
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void drive.resolveConflict('remote')}
+                    disabled={busy}
+                    className="flex items-center justify-center gap-2 rounded-2xl border border-line px-3 py-2.5 text-xs font-semibold text-ink-soft transition hover:border-line-strong hover:text-ink-bright active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    <Icon.Download className="size-4" />
+                    Usar Google Drive
+                  </button>
+                </div>
+              </div>
+              <p className="mt-2 text-[11px] leading-relaxed text-ink-faint">
+                “Usar Google Drive” guarda antes una copia local que podrás deshacer desde
+                Ajustes → Mis datos.
+              </p>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => void drive.syncNow()}
+              disabled={busy}
+              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand px-4 py-3 text-sm font-semibold text-ink-bright shadow-lg shadow-brand/25 transition hover:bg-brand-bright active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <Icon.RefreshCw className={`size-4 ${busy ? 'animate-spin' : ''}`} />
+              {busy ? 'Sincronizando…' : 'Sincronizar y combinar'}
+            </button>
+          )}
 
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
               onClick={() => void drive.upload()}
-              disabled={busy}
+              disabled={busy || Boolean(drive.conflict)}
               className="flex items-center justify-center gap-2 rounded-2xl border border-line px-3 py-2.5 text-xs font-semibold text-ink-soft transition hover:border-line-strong hover:text-ink-bright active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Icon.Upload className="size-4" />
@@ -157,7 +226,7 @@ export const AccountSyncSection: React.FC<AccountSyncSectionProps> = ({
             <button
               type="button"
               onClick={() => void drive.download()}
-              disabled={busy}
+              disabled={busy || Boolean(drive.conflict)}
               className="flex items-center justify-center gap-2 rounded-2xl border border-line px-3 py-2.5 text-xs font-semibold text-ink-soft transition hover:border-line-strong hover:text-ink-bright active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Icon.Download className="size-4" />

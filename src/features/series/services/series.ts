@@ -22,7 +22,8 @@ export {
 export {
   createSeries,
   findExistingSeries,
-  mergeSeries
+  mergeSeries,
+  resolveSeriesForSave
 } from '@/features/series/services/seriesCreation'
 export {
   applyPartDurations,

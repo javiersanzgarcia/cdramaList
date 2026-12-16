@@ -4,6 +4,14 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.26.0
+
+- **Duplicados detectados al añadir.** La app reconoce coincidencias por vídeo, canal y título, permite añadir partes a la serie existente y bloquea la creación accidental de otra serie; solo se permite crear duplicado cuando se elige explícitamente.
+
+## Novedades de la 1.25.0
+
+- **Conflictos de Drive explícitos.** Cuando local y Google Drive cambian desde la última sincronización, la app muestra un resumen de series y etiquetas en cada versión y permite combinar, conservar el dispositivo o usar Drive; antes de reemplazar datos locales se guarda una copia de seguridad.
+
 ## Novedades de la 1.24.0
 
 - **Copia local antes de cambios destructivos.** Se guarda automáticamente un snapshot en IndexedDB antes de importar una copia, restaurar desde Google Drive o borrar los datos; desde Ajustes puedes “Deshacer” la última acción.

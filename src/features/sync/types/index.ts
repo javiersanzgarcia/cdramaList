@@ -69,6 +69,17 @@ export interface EncryptedBackup {
 
 export type DriveSyncStatus = 'disconnected' | 'connecting' | 'syncing' | 'synced' | 'error'
 
+export type DriveConflictChoice = 'merge' | 'local' | 'remote'
+
+export interface DriveConflictSummary {
+  localSeries: number
+  remoteSeries: number
+  combinedSeries: number
+  localTags: number
+  remoteTags: number
+  combinedTags: number
+}
+
 export interface DriveSync {
   configured: boolean
   connected: boolean
@@ -81,11 +92,13 @@ export interface DriveSync {
   lastCleanupAt: number | null
   lastCleanupResult: DriveCleanupResult | null
   message: SyncMessage | null
+  conflict: DriveConflictSummary | null
   connect: () => Promise<boolean>
   disconnect: () => void
   syncNow: (seriesOverride?: Series[], tagsOverride?: Tag[]) => Promise<boolean>
   upload: () => Promise<void>
   download: () => Promise<void>
+  resolveConflict: (choice: DriveConflictChoice) => Promise<void>
   setAuto: (auto: boolean) => void
 }
 
