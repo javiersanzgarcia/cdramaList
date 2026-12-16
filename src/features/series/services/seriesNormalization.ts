@@ -139,13 +139,15 @@ export function pruneDeletedSeries(
 }
 
 export async function cleanupUnavailableVideos(
-  series: Series[]
+  series: Series[],
+  apiKey: string
 ): Promise<{ series: Series[]; removedIds: string[]; markedParts: number }> {
   const active = series.filter((item) => !item.deletedAt)
   if (active.length === 0) return { series, removedIds: [], markedParts: 0 }
 
   const ids = active.flatMap((item) => item.parts.map((part) => part.videoId))
-  const availability = ids.length > 0 ? await getVideoAvailability(ids) : new Map()
+  const availability =
+    ids.length > 0 ? await getVideoAvailability(ids, apiKey) : new Map()
   const hasRelevant = [...availability.values()].some(
     (status) => status === 'unavailable' || status === 'available'
   )

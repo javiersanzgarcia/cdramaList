@@ -311,15 +311,15 @@ describe('series model', () => {
 
   it('marca como eliminada una serie cuando todos sus vídeos ya no existen', async () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue({
-      ok: false,
-      status: 404,
-      json: async () => ({})
+      ok: true,
+      status: 200,
+      json: async () => ({ items: [] })
     } as Response)
 
     const series = makeSeries({
       parts: [makePart('abcdefghijk'), makePart('bcdefghijkl')]
     })
-    const result = await cleanupUnavailableVideos([series])
+    const result = await cleanupUnavailableVideos([series], 'clave')
 
     expect(result.removedIds).toEqual(['s1'])
     expect(result.series[0]?.deletedAt).toEqual(expect.any(Number))
@@ -333,7 +333,7 @@ describe('series model', () => {
 
     const completed = makeSeries({ parts: [], status: 'completed' })
     const watching = makeSeries({ id: 's2', parts: [], status: 'watching' })
-    const result = await cleanupUnavailableVideos([completed, watching])
+    const result = await cleanupUnavailableVideos([completed, watching], 'clave')
 
     expect(result.removedIds).toEqual(['s1', 's2'])
     expect(result.series[0]?.deletedAt).toEqual(expect.any(Number))
@@ -345,20 +345,27 @@ describe('series model', () => {
   it('no elimina la serie si queda algún vídeo disponible', async () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
       const url = String(input)
-      if (url.includes('abcdefghijk')) {
+      if (url.includes('googleapis.com')) {
         return {
           ok: true,
           status: 200,
-          json: async () => ({ title: 'Disponible' })
+          json: async () => ({
+            items: [
+              {
+                id: 'abcdefghijk',
+                status: { embeddable: true, privacyStatus: 'public', uploadStatus: 'processed' }
+              }
+            ]
+          })
         } as Response
       }
-      return { ok: false, status: 404, json: async () => ({}) } as Response
+      return { ok: true, status: 200, json: async () => ({ items: [] }) } as Response
     })
 
     const original = makeSeries({
       parts: [makePart('abcdefghijk'), makePart('bcdefghijkl')]
     })
-    const result = await cleanupUnavailableVideos([original])
+    const result = await cleanupUnavailableVideos([original], 'clave')
 
     expect(result.removedIds).toEqual([])
     expect(result.series[0]?.deletedAt).toBeUndefined()
@@ -374,7 +381,7 @@ describe('series model', () => {
     const original = makeSeries({
       parts: [makePart('abcdefghijk'), makePart('bcdefghijkl')]
     })
-    const result = await cleanupUnavailableVideos([original])
+    const result = await cleanupUnavailableVideos([original], 'clave')
 
     expect(result.removedIds).toEqual([])
     expect(result.series[0]).toBe(original)
@@ -408,20 +415,35 @@ describe('series model', () => {
   it('marca como no disponibles solo las partes eliminadas cuando quedan otras', async () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
       const url = String(input)
-      if (url.includes('bcdefghijkl')) {
-        return { ok: false, status: 404, json: async () => ({}) } as Response
+      if (url.includes('googleapis.com')) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({
+            items: [
+              {
+                id: 'abcdefghijk',
+                status: {
+                  embeddable: true,
+                  privacyStatus: 'public',
+                  uploadStatus: 'processed'
+                }
+              }
+            ]
+          })
+        } as Response
       }
       return {
         ok: true,
         status: 200,
-        json: async () => ({ title: 'Disponible' })
+        json: async () => ({ items: [] })
       } as Response
     })
 
     const original = makeSeries({
       parts: [makePart('abcdefghijk'), makePart('bcdefghijkl')]
     })
-    const result = await cleanupUnavailableVideos([original])
+    const result = await cleanupUnavailableVideos([original], 'clave')
 
     expect(result.removedIds).toEqual([])
     expect(result.markedParts).toBe(1)

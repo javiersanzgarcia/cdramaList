@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.22.3
+
+- **Vídeos eliminados detectados con `videos.list`.** La disponibilidad usa primero la API de YouTube: si el vídeo no aparece, se marca como no disponible aunque oEmbed responda `200` con metadatos de respaldo.
+
 ## Novedades de la 1.22.2
 
 - **Detección de no disponibles más fiable.** La comprobación manual reconoce también los vídeos que YouTube marca como no disponibles aunque oEmbed responda con error genérico.

@@ -44,6 +44,15 @@ interface VideoItem {
   contentDetails?: { duration?: string }
 }
 
+interface VideoAvailabilityItem {
+  id: string
+  status?: {
+    embeddable?: boolean
+    privacyStatus?: string
+    uploadStatus?: string
+  }
+}
+
 interface SearchItem {
   id: { videoId?: string; playlistId?: string }
   snippet: VideoSnippet
@@ -395,14 +404,52 @@ async function checkVideoAvailability(videoId: string): Promise<VideoAvailabilit
   return 'unknown'
 }
 
+async function checkVideoAvailabilityFromApi(
+  ids: string[],
+  apiKey: string
+): Promise<Map<string, VideoAvailability>> {
+  const data = await fetchJson<{ items?: VideoAvailabilityItem[] }>('videos', {
+    part: 'status',
+    id: ids.join(','),
+    maxResults: String(ids.length)
+  }, apiKey)
+  const byId = new Map((data.items ?? []).map((item) => [item.id, item]))
+
+  return new Map(
+    ids.map((id) => {
+      const item = byId.get(id)
+      const unavailable =
+        !item ||
+        item.status?.embeddable === false ||
+        item.status?.privacyStatus === 'private' ||
+        item.status?.uploadStatus === 'deleted'
+      return [id, unavailable ? 'unavailable' : 'available']
+    })
+  )
+}
+
 export async function getVideoAvailability(
-  ids: string[]
+  ids: string[],
+  apiKey: string
 ): Promise<Map<string, VideoAvailability>> {
   const unique = [...new Set(ids.filter((id) => VIDEO_ID.test(id)))]
-  const entries = await Promise.all(
-    unique.map(async (id) => [id, await checkVideoAvailability(id)] as const)
-  )
-  return new Map(entries)
+  const result = new Map<string, VideoAvailability>()
+
+  for (let index = 0; index < unique.length; index += YOUTUBE_MAX_VIDEOS_PER_REQUEST) {
+    const chunk = unique.slice(index, index + YOUTUBE_MAX_VIDEOS_PER_REQUEST)
+    try {
+      const availability = await checkVideoAvailabilityFromApi(chunk, apiKey)
+      for (const [id, status] of availability) result.set(id, status)
+    } catch (error) {
+      console.warn('[cdramalist]', error)
+      const entries = await Promise.all(
+        chunk.map(async (id) => [id, await checkVideoAvailability(id)] as const)
+      )
+      for (const [id, status] of entries) result.set(id, status)
+    }
+  }
+
+  return result
 }
 
 /** Cada consulta cuesta 100 unidades de cuota. */

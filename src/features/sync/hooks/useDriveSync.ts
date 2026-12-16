@@ -30,6 +30,7 @@ import type { Series } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
 import { useAppStore } from '@/store/appStore'
 import { useDriveAuth } from '@/features/sync/hooks/useDriveAuth'
+import { useYouTubeConfiguration } from '@/features/discovery/hooks/useYouTubeConfiguration'
 
 type DriveState = DrivePersistenceState
 
@@ -47,6 +48,7 @@ export function useDriveSync({
   setTags,
   onUser
 }: UseDriveSyncOptions): DriveSync {
+  const { apiKey } = useYouTubeConfiguration()
   const state = useAppStore((store) => store.drive)
   const setState = useAppStore((store) => store.setDrive)
   const [connected, setConnected] = useState(false)
@@ -154,7 +156,7 @@ export function useDriveSync({
           !lastCleanupAt || Date.now() - lastCleanupAt >= DRIVE_CLEANUP_INTERVAL_MS
         if (shouldCleanup) {
           try {
-            const result = await cleanupUnavailableVideos(merged)
+            const result = await cleanupUnavailableVideos(merged, apiKey)
             merged = result.series
             removedUnavailable = result.removedIds.length
             markedUnavailableParts = result.markedParts
@@ -231,7 +233,7 @@ export function useDriveSync({
         setBusy(false)
       }
     },
-    [handleDriveError, saveState, setSeries, setTags, connectedRef]
+    [apiKey, handleDriveError, saveState, setSeries, setTags, connectedRef]
   )
 
   const connect = useCallback(async (): Promise<boolean> => {

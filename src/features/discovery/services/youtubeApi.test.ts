@@ -218,20 +218,44 @@ describe('getVideoAvailability', () => {
     vi.restoreAllMocks()
   })
 
-  it('marca como no disponible cuando oembed responde con error', async () => {
+  it('marca como no disponible cuando videos.list omite el vídeo', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue(
-        new Response(JSON.stringify({ error: 'Video unavailable' }), {
+        new Response(JSON.stringify({ items: [] }), {
           status: 200,
           headers: { 'content-type': 'application/json' }
         })
       )
     )
 
-    const result = await getVideoAvailability(['dQw4w9WgXcQ'])
+    const result = await getVideoAvailability(['dQw4w9WgXcQ'], 'clave')
 
     expect(result.get('dQw4w9WgXcQ')).toBe('unavailable')
+  })
+
+  it('usa videos.list aunque oembed responda con metadatos', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ items: [] }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' }
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ title: 'Metadatos de respaldo' }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' }
+        })
+      )
+
+    vi.stubGlobal('fetch', fetchMock)
+
+    const result = await getVideoAvailability(['dQw4w9WgXcQ'], 'clave')
+
+    expect(result.get('dQw4w9WgXcQ')).toBe('unavailable')
+    expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 })
 

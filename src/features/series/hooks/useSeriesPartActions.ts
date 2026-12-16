@@ -123,7 +123,7 @@ export function useSeriesPartActions({
     const ids = item.parts.map((part) => part.videoId)
     if (ids.length === 0) return { checked: 0, removed: 0, deleted: false }
 
-    const availability = await getVideoAvailability(ids)
+    const availability = await getVideoAvailability(ids, apiKey)
     const unavailableIds = ids.filter((id) => availability.get(id) === 'unavailable')
     const removedSet = new Set(unavailableIds)
     const removed = unavailableIds.length
