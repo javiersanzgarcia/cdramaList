@@ -234,6 +234,37 @@ export function useSeriesEditorActions({
     )
   }
 
+  function removeUnavailableParts(seriesId: string) {
+    updateSeries((current) =>
+      current.map((item) => {
+        if (item.id !== seriesId) return item
+        const unavailableIds = item.parts
+          .filter((part) => part.unavailable)
+          .map((part) => part.videoId)
+        if (unavailableIds.length === 0) return item
+
+        const removedSet = new Set(unavailableIds)
+        const parts = item.parts.filter((part) => !removedSet.has(part.videoId))
+        const watched = item.watched.filter((id) => !removedSet.has(id))
+        const removedAt = Date.now()
+        const removedParts = { ...(item.removedParts ?? {}) }
+        for (const videoId of unavailableIds) removedParts[videoId] = removedAt
+
+        return {
+          ...item,
+          parts,
+          watched,
+          removedParts,
+          discardedCandidates: [
+            ...new Set([...(item.discardedCandidates ?? []), ...unavailableIds])
+          ],
+          status: reconcileCompletedStatus(item.status, watched, parts),
+          updatedAt: removedAt
+        }
+      })
+    )
+  }
+
   function handleSave(draft: SeriesDraft, title: string, parts: Part[]) {
     const existing = draft.existingSeriesId
       ? series.find((item) => item.id === draft.existingSeriesId)
@@ -292,6 +323,7 @@ export function useSeriesEditorActions({
     setWatched,
     movePart,
     removePart,
+    removeUnavailableParts,
     handleSave,
     deleteSeries,
     handleAddParts

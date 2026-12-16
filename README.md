@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.21.2
+
+- **Quitar partes no disponibles en lote.** En la ficha de la serie, cuando hay partes caídas en YouTube, se pueden eliminar todas a la vez tras confirmación.
+
 ## Novedades de la 1.21.1
 
 - **Lint sin supresiones.** El barrel de iconos usa exportaciones nombradas explícitas y `oxlint` pasa sin avisos ni desactivaciones.

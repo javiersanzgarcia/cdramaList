@@ -11,6 +11,7 @@ interface SeriesPartsListProps {
   onSetWatched: (seriesId: string, videoId: string, watched: boolean) => void
   onMovePart: (seriesId: string, fromIndex: number, toIndex: number) => void
   onRemovePart: (seriesId: string, videoId: string) => void
+  onRemoveUnavailableParts: (seriesId: string) => void
   onAddParts: (series: Series) => void
 }
 
@@ -20,9 +21,11 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
   onSetWatched,
   onMovePart,
   onRemovePart,
+  onRemoveUnavailableParts,
   onAddParts
 }) => {
   const [pendingVideoId, setPendingVideoId] = useState<string | null>(null)
+  const [confirmingBulk, setConfirmingBulk] = useState(false)
   const total = series.parts.length
   const pendingIndex = series.parts.findIndex((part) => part.videoId === pendingVideoId)
   const pendingPart = pendingIndex >= 0 ? series.parts[pendingIndex] : undefined
@@ -36,6 +39,16 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
 
     setPendingVideoId(null)
     onRemovePart(series.id, videoId)
+  }
+
+  function handleRemoveUnavailable() {
+    if (!confirmingBulk) {
+      setConfirmingBulk(true)
+      return
+    }
+
+    setConfirmingBulk(false)
+    onRemoveUnavailableParts(series.id)
   }
 
   return (
@@ -57,12 +70,42 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
       {total > 0 ? (
         <>
           {unavailableCount > 0 && (
-            <p className="mt-2 rounded-2xl border border-danger/30 bg-danger/10 px-3 py-2 text-[11px] leading-relaxed text-danger-soft">
-              {unavailableCount === 1
-                ? 'Hay 1 parte no disponible en YouTube.'
-                : `Hay ${unavailableCount} partes no disponibles en YouTube.`}{' '}
-              Puedes quitarla o refrescar la serie para buscar reemplazos.
-            </p>
+            <div className="mt-2 rounded-2xl border border-danger/30 bg-danger/10 px-3 py-2.5 text-[11px] leading-relaxed text-danger-soft">
+              <p>
+                {unavailableCount === 1
+                  ? 'Hay 1 parte no disponible en YouTube.'
+                  : `Hay ${unavailableCount} partes no disponibles en YouTube.`}{' '}
+                Puedes quitarlas o refrescar la serie para buscar reemplazos.
+              </p>
+              <div className="mt-2 flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleRemoveUnavailable}
+                  className={`rounded-full px-3 py-1.5 text-[11px] font-semibold transition active:scale-95 ${
+                    confirmingBulk
+                      ? 'bg-danger text-ink-bright'
+                      : 'bg-danger/15 text-danger-soft hover:bg-danger/25'
+                  }`}
+                >
+                  {confirmingBulk
+                    ? unavailableCount === 1
+                      ? 'Confirmar quitar 1 parte'
+                      : `Confirmar quitar ${unavailableCount} partes`
+                    : unavailableCount === 1
+                      ? 'Quitar parte no disponible'
+                      : 'Quitar partes no disponibles'}
+                </button>
+                {confirmingBulk && (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmingBulk(false)}
+                    className="rounded-full px-3 py-1.5 text-[11px] font-semibold text-ink-subtle transition hover:bg-surface-raised hover:text-ink-soft active:scale-95"
+                  >
+                    Cancelar
+                  </button>
+                )}
+              </div>
+            </div>
           )}
           <ul className="mt-2 space-y-1">
             {series.parts.map((part, index) => {
