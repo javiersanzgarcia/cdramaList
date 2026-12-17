@@ -115,7 +115,7 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
               type="button"
               onClick={() => void handleCheckAvailability()}
               disabled={checkingAvailability}
-              className="flex min-h-10 min-w-0 items-center justify-center gap-1.5 rounded-xl bg-surface-raised px-2 py-2 text-center text-[11px] font-semibold leading-tight text-ink-soft transition hover:bg-surface-strong hover:text-ink-bright active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex min-h-8 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-surface-raised px-2 py-1.5 text-center text-[11px] font-semibold leading-tight text-ink-soft transition hover:bg-surface-strong hover:text-ink-bright active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Icon.RefreshCw
                 className={`size-3.5 ${checkingAvailability ? 'animate-spin' : ''}`}
@@ -129,7 +129,7 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
             <button
               type="button"
               onClick={openBulkOrder}
-              className="flex min-h-10 min-w-0 items-center justify-center gap-1.5 rounded-xl bg-surface-raised px-2 py-2 text-center text-[11px] font-semibold leading-tight text-ink-soft"
+              className="flex min-h-8 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-surface-raised px-2 py-1.5 text-center text-[11px] font-semibold leading-tight text-ink-soft"
             >
               <Icon.Pencil className="size-3.5" />
               {t('series.parts.reorder')}
@@ -138,7 +138,7 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
           <button
             type="button"
             onClick={() => onAddParts(series)}
-            className="flex min-h-10 min-w-0 items-center justify-center gap-1.5 rounded-xl bg-surface-raised px-2 py-2 text-center text-[11px] font-semibold leading-tight text-ink-soft transition hover:bg-surface-strong hover:text-ink-bright active:scale-95"
+            className="flex min-h-8 min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-surface-raised px-2 py-1.5 text-center text-[11px] font-semibold leading-tight text-ink-soft transition hover:bg-surface-strong hover:text-ink-bright active:scale-95"
           >
             <Icon.Plus className="size-3.5" />
             {t('series.add_header.eyebrow_add')}
