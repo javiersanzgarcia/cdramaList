@@ -113,7 +113,7 @@ describe('SeriesPartsList', () => {
       />
     )
 
-    await user.click(screen.getByRole('button', { name: 'Comprobar disponibilidad' }))
+    await user.click(screen.getByRole('button', { name: 'Disponibilidad' }))
 
     expect(onCheckAvailability).toHaveBeenCalledWith(series)
     expect(await screen.findByText('Se quitó 1 parte no disponible.')).toBeInTheDocument()

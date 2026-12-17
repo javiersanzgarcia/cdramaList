@@ -252,6 +252,22 @@ describe('series model', () => {
     ).toBe(true)
   })
 
+  it('no pierde una superfavorita si solo cambió el otro dispositivo', () => {
+    const base = makeSeries({ favorite: true, superFavorite: false, updatedAt: 1 })
+    const local = makeSeries({ favorite: true, superFavorite: true, updatedAt: 2 })
+    const incoming = makeSeries({ favorite: true, superFavorite: false, updatedAt: 1 })
+
+    expect(combineSeries(local, incoming, base).superFavorite).toBe(true)
+  })
+
+  it('permite conservar una eliminación de superfavorita realizada en un lado', () => {
+    const base = makeSeries({ favorite: true, superFavorite: true, updatedAt: 1 })
+    const local = makeSeries({ favorite: true, superFavorite: true, updatedAt: 2 })
+    const incoming = makeSeries({ favorite: true, superFavorite: false, updatedAt: 3 })
+
+    expect(combineSeries(local, incoming, base).superFavorite).toBe(false)
+  })
+
   it('conserva la marca del lote de favoritas al normalizar y sincronizar', () => {
     const markedAt = 987_654
     const local = makeSeries({ lastFavoritesRefreshAt: markedAt, updatedAt: 10 })

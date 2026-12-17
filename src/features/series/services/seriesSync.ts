@@ -80,6 +80,25 @@ function mergeTagIds(
   )
 }
 
+function mergeSuperFavorite(
+  base: Series | undefined,
+  current: Series,
+  incoming: Series,
+  newer: Series
+): boolean {
+  if (!base) {
+    return Boolean(current.superFavorite || incoming.superFavorite)
+  }
+
+  const baseValue = base.superFavorite === true
+  const currentValue = current.superFavorite === true
+  const incomingValue = incoming.superFavorite === true
+
+  if (currentValue === baseValue) return incomingValue
+  if (incomingValue === baseValue) return currentValue
+  return newer.superFavorite === true
+}
+
 function mergePartsForSync(
   current: Part[],
   incoming: Part[],
@@ -130,9 +149,9 @@ export function combineSeries(current: Series, incoming: Series, base?: Series):
   )
   const title = mergeField(base, current, incoming, newer, (item) => item.title)
   const favorite = mergeField(base, current, incoming, newer, (item) => item.favorite)
-  const superFavorite =
-    favorite &&
-    mergeField(base, current, incoming, newer, (item) => item.superFavorite === true)
+  const superFavorite = favorite
+    ? mergeSuperFavorite(base, current, incoming, newer)
+    : false
   const tagIds = mergeTagIds(base, current, incoming, newer)
   const mergedStatus = mergeStatus(base, current, incoming, newer)
   const thumbnail =

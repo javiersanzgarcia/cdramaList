@@ -76,6 +76,11 @@ describe('snapshot integrity', () => {
       parseSnapshot({ ...payload, version: DRIVE_SNAPSHOT_VERSION + 1 })
     ).resolves.toBeNull()
   })
+
+  it('acepta un snapshot v4 con colecciones', async () => {
+    const payload = await buildSnapshot([makeSeries()], [], [])
+    await expect(parseSnapshot(payload)).resolves.not.toBeNull()
+  })
 })
 
 describe('legacy snapshot', () => {

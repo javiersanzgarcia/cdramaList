@@ -117,7 +117,7 @@ export async function buildSnapshot(
     exportedAt: payload.exportedAt,
     series: payload.series,
     tags: payload.tags,
-    ...(payload.collections ? { collections: payload.collections } : {})
+    collections: payload.collections ?? []
   }
   const canonical = JSON.stringify(canonicalRecord)
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonical))
@@ -142,7 +142,7 @@ export async function snapshotIntegrityMatches(
     exportedAt: payload.exportedAt,
     series: payload.series,
     tags: payload.tags,
-    collections: payload.collections
+    collections: payload.collections ?? []
   })
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonical))
   const hash = Array.from(new Uint8Array(digest), (byte) =>
@@ -175,7 +175,7 @@ export async function parseSnapshot(value: unknown): Promise<{
       exportedAt: record.exportedAt,
       series: record.series,
       tags: record.tags,
-      collections: record.collections,
+      collections: record.collections ?? [],
       integrity
     } as SnapshotPayload
     if (!(await snapshotIntegrityMatches(hashed))) return null

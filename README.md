@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.29.3
+
+- **Superfavoritas protegidas en la sincronización.** El merge tridireccional conserva la marca superfavorita al mezclar dispositivos y los snapshots v4 validan correctamente sus colecciones.
+
 ## Novedades de la 1.29.2
 
 - **Catálogo de literales.** `src/i18n/es.json` reúne todos los textos visibles de la aplicación con claves estables, marcadores `{{...}}` y variantes `_one`/`_other`, preparado para aplicar multidioma en el futuro.
