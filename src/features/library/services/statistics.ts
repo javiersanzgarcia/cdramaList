@@ -22,8 +22,7 @@ export function calculateLibraryStatistics(series: Series[]): LibraryStatistics 
       total +
       item.parts.reduce(
         (sum, part) =>
-          sum +
-          (item.watched.includes(part.videoId) ? (part.durationSeconds ?? 0) : 0),
+          sum + (item.watched.includes(part.videoId) ? (part.durationSeconds ?? 0) : 0),
         0
       ),
     0
@@ -37,7 +36,9 @@ export function calculateLibraryStatistics(series: Series[]): LibraryStatistics 
     watchedSeconds,
     favoriteSeries: active.filter((item) => item.favorite).length,
     countries: new Set(
-      active.map((item) => item.originCountry).filter((country) => country && country !== 'unknown')
+      active
+        .map((item) => item.originCountry)
+        .filter((country) => country && country !== 'unknown')
     ).size,
     averageRating:
       ratings.length > 0

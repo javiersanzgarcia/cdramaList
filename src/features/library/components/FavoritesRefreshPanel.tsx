@@ -1,6 +1,7 @@
 import type React from 'react'
 import type { FavoritesMessage } from '@/features/library/types'
 import * as Icon from '@/components/Icons'
+import { t } from '@/i18n'
 
 interface FavoritesRefreshPanelProps {
   busy: boolean
@@ -32,19 +33,21 @@ export const FavoritesRefreshPanel: React.FC<FavoritesRefreshPanelProps> = ({
         className="flex w-full items-center justify-center gap-2 rounded-2xl border border-brand/30 bg-brand/10 px-4 py-3 text-sm font-semibold text-brand-softer transition hover:border-brand/50 hover:bg-brand/15 hover:text-ink-bright active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
       >
         <Icon.RefreshCw className={`size-4 ${busy ? 'animate-spin' : ''}`} />
-        {busy ? 'Buscando novedades…' : 'Actualizar todas las favoritas'}
+        {busy
+          ? t('library.favorites_refresh.refresh_busy')
+          : t('library.favorites_refresh.refresh_button')}
       </button>
 
       {hasSuperFavorites && (
         <p className="flex items-start gap-1.5 px-1 text-[11px] leading-relaxed text-ink-subtle">
           <Icon.Star className="mt-0.5 size-3.5 shrink-0 text-warning-soft" />
-          Las superfavoritas se revisan siempre, aunque se hayan revisado hace poco.
+          {t('library.favorites_refresh.superfavorites_hint')}
         </p>
       )}
 
       {lastRefreshLabel && (
         <p className="px-1 text-[11px] leading-relaxed text-ink-faint">
-          Última revisión de favoritas: {lastRefreshLabel}.
+          {t('library.favorites_refresh.last_refresh', { datetime: lastRefreshLabel })}
         </p>
       )}
 

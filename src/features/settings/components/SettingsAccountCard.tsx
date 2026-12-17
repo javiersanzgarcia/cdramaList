@@ -1,6 +1,7 @@
 import type React from 'react'
 import type { GoogleUser } from '@/features/sync/types'
 import * as Icon from '@/components/Icons'
+import { t } from '@/i18n'
 
 interface SettingsAccountCardProps {
   googleUser: GoogleUser | null
@@ -35,9 +36,11 @@ export const SettingsAccountCard: React.FC<SettingsAccountCardProps> = ({
           </div>
         )}
         <div className="min-w-0 flex-1">
-          <h2 className="text-sm font-semibold text-ink-strong">Cuenta y sincronización</h2>
+          <h2 className="text-sm font-semibold text-ink-strong">
+            {t('settings.account.title')}
+          </h2>
           <p className="truncate text-xs text-ink-subtle">
-            {googleUser ? googleUser.email : 'Inicia sesión con Google'}
+            {googleUser ? googleUser.email : t('settings.account.sign_in_google')}
           </p>
           <p
             className={`mt-0.5 text-[11px] ${
@@ -50,9 +53,9 @@ export const SettingsAccountCard: React.FC<SettingsAccountCardProps> = ({
           >
             {syncEnabled
               ? syncDirty
-                ? 'Cambios pendientes de subir'
-                : 'Sincronización activa'
-              : 'Solo en este dispositivo'}
+                ? t('settings.account.status.pending_upload')
+                : t('settings.account.status.active')
+              : t('settings.account.status.local_only')}
           </p>
         </div>
         <Icon.ChevronRight className="size-5 shrink-0 text-ink-subtle" />

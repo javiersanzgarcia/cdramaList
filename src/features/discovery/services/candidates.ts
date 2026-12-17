@@ -1,5 +1,6 @@
 import type { CandidateState, ChapterCandidate } from '@/features/discovery/types'
 import type { Part } from '@/features/series/types'
+import { t } from '@/i18n'
 
 export function buildCandidateState(
   candidates: ChapterCandidate[],
@@ -45,7 +46,7 @@ export function validateCandidateNumber(
   if (partNumber == null) return undefined
 
   if (!Number.isInteger(partNumber) || partNumber <= 0) {
-    return 'Escribe un número de capítulo válido.'
+    return t('discovery.candidates.invalid_number')
   }
 
   if (parts.some((part) => part.partNumber === partNumber)) {

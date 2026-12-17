@@ -50,7 +50,7 @@ describe('diagnostics', () => {
     exportDiagnosticLog()
 
     expect(captured.blob).toBeInstanceOf(Blob)
-    const exported = JSON.parse(await captured.blob?.text() ?? '{}') as {
+    const exported = JSON.parse((await captured.blob?.text()) ?? '{}') as {
       appVersion: string
       generatedAt: string
       entries: unknown[]

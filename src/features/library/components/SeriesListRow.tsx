@@ -6,6 +6,7 @@ import {
   seriesStatus
 } from '@/features/series/services/series'
 import * as Icon from '@/components/Icons'
+import { t } from '@/i18n'
 
 interface SeriesListRowProps {
   series: Series
@@ -34,9 +35,7 @@ export const SeriesListRow: React.FC<SeriesListRowProps> = ({
         type="button"
         onClick={() => onOpen(series)}
         className={
-          table
-            ? 'min-w-0 text-left'
-            : 'flex min-w-0 flex-1 items-center gap-3 text-left'
+          table ? 'min-w-0 text-left' : 'flex min-w-0 flex-1 items-center gap-3 text-left'
         }
       >
         {!table && (
@@ -72,10 +71,10 @@ export const SeriesListRow: React.FC<SeriesListRowProps> = ({
       {table && (
         <span className="text-[9px] font-semibold uppercase text-ink-faint">
           {seriesStatus(series) === 'completed'
-            ? 'Fin'
+            ? t('library.series_row.status_completed')
             : seriesStatus(series) === 'watching'
-              ? 'Viendo'
-              : 'Pendiente'}
+              ? t('library.series_row.status_watching')
+              : t('library.series_row.status_planned')}
         </span>
       )}
       {table && (
@@ -93,9 +92,7 @@ export const SeriesListRow: React.FC<SeriesListRowProps> = ({
         }
         aria-pressed={series.favorite}
         className={`grid size-8 shrink-0 place-items-center rounded-full ${
-          series.favorite
-            ? 'bg-brand/15 text-brand-soft'
-            : 'bg-surface-raised text-ink-muted'
+          series.favorite ? 'bg-brand/15 text-brand-soft' : 'bg-surface-raised text-ink-muted'
         }`}
       >
         <Icon.Heart filled={series.favorite} className="size-4" />

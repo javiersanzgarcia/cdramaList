@@ -1,6 +1,7 @@
 import type React from 'react'
 import * as Icon from '@/components/Icons'
 import { UI_LABELS } from '@/utils/constants'
+import { t } from '@/i18n'
 
 interface SeriesSheetHeaderProps {
   title: string
@@ -17,7 +18,9 @@ export const SeriesSheetHeader: React.FC<SeriesSheetHeaderProps> = ({
     <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line/80 bg-surface/95 px-4 py-3 backdrop-blur-xl">
       <div className="min-w-0">
         <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-bright">
-          {complete ? 'Completada' : 'Tu serie'}
+          {complete
+            ? t('series.sheet_header.eyebrow_complete')
+            : t('series.sheet_header.eyebrow_default')}
         </p>
         <h2 id="series-sheet-title" className="break-words text-lg font-bold leading-snug">
           {title}

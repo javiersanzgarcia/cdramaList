@@ -16,11 +16,9 @@ import {
   selectFavoritesForRefresh
 } from '@/features/series/services/series'
 import { shouldRedetectOriginCountry } from '@/features/series/services/origin'
-import type {
-  RefreshFavoritesResult,
-  Series
-} from '@/features/series/types'
+import type { RefreshFavoritesResult, Series } from '@/features/series/types'
 import type { DriveSync } from '@/features/sync/types'
+import { t } from '@/i18n'
 
 interface UseSeriesRefreshActionsOptions {
   series: Series[]
@@ -43,7 +41,7 @@ export function useSeriesRefreshActions({
 
   async function handleRefreshSeries(item: Series): Promise<SeriesRefreshResult> {
     if (!youtubeConfigured) {
-      throw new Error('Configura la clave de YouTube en Ajustes para buscar capítulos nuevos.')
+      throw new Error(t('series.refresh_actions.youtube_not_configured'))
     }
 
     const update = await discoverSeriesUpdates(item, apiKey, semanticEndpoint)
@@ -147,9 +145,7 @@ export function useSeriesRefreshActions({
 
     try {
       if (!youtubeConfigured) {
-        throw new Error(
-          'Configura la clave de YouTube en Ajustes para buscar capítulos nuevos.'
-        )
+        throw new Error(t('series.refresh_actions.youtube_not_configured'))
       }
 
       const favorites = series.filter((item) => item.favorite && !item.deletedAt)
@@ -254,9 +250,7 @@ export function useSeriesRefreshActions({
           failed += 1
           if (caught instanceof YouTubeError && caught.reason === 'quotaExceeded') {
             quotaReached = true
-            warnings.add(
-              'Cuota diaria de búsquedas de YouTube agotada; se reinicia sobre las 09:00 (hora peninsular española).'
-            )
+            warnings.add(t('series.refresh_actions.quota_exceeded'))
           }
         }
 

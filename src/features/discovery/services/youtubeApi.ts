@@ -24,6 +24,7 @@ import type {
   VideoMeta
 } from '@/features/discovery/types'
 import { recordDiagnostic } from '@/features/diagnostics/services/diagnostics'
+import { t } from '@/i18n'
 
 export type { ParsedYouTubeUrl, Thumbnails, VideoMeta } from '@/features/discovery/types'
 
@@ -159,14 +160,14 @@ export async function fetchJson<T>(
     recordDiagnostic({
       source: 'youtube',
       message: controller.signal.aborted
-        ? 'YouTube tardó demasiado en responder.'
-        : 'No se pudo conectar con YouTube.',
+        ? t('discovery.youtube.timeout_diagnostic')
+        : t('discovery.youtube.network_diagnostic'),
       code: controller.signal.aborted ? 'timeout' : 'network'
     })
     throw new YouTubeError(
       controller.signal.aborted
-        ? 'YouTube tardó demasiado en responder. Inténtalo de nuevo.'
-        : 'No se pudo conectar con YouTube. Revisa tu conexión.'
+        ? t('discovery.youtube.timeout_error')
+        : t('discovery.youtube.network_error')
     )
   } finally {
     clearTimeout(timeout)
@@ -191,12 +192,12 @@ export async function fetchJson<T>(
     if (dailyQuotaExceeded) {
       recordDiagnostic({
         source: 'youtube',
-        message: 'Se agotó la cuota diaria de YouTube.',
+        message: t('discovery.youtube.quota_diagnostic'),
         code: 'quotaExceeded',
         httpStatus: response.status
       })
       throw new YouTubeError(
-        'Se ha agotado la cuota diaria de búsquedas de YouTube. Se reinicia sobre las 09:00 (hora peninsular española).',
+        t('discovery.youtube.quota_exceeded'),
         'quotaExceeded',
         response.status
       )
@@ -206,14 +207,14 @@ export async function fetchJson<T>(
       console.warn('[cdramalist]', detail)
       recordDiagnostic({
         source: 'youtube',
-        message: 'YouTube rechazó la petición.',
+        message: t('discovery.youtube.request_rejected_diagnostic'),
         code: reason ?? 'http_error',
         httpStatus: response.status
       })
       throw new YouTubeError(
         useProxy
-          ? 'La clave del Worker no tiene acceso a YouTube Data API v3. Comprueba el secreto YOUTUBE_API_KEY y que la API esté habilitada en Google Cloud.'
-          : 'La clave de API no es válida o no tiene permiso para YouTube Data API v3. Revísala en Ajustes.',
+          ? t('discovery.youtube.bad_key_worker')
+          : t('discovery.youtube.bad_key_local'),
         reason,
         response.status
       )
@@ -222,12 +223,12 @@ export async function fetchJson<T>(
     if (response.status === 404) {
       recordDiagnostic({
         source: 'youtube',
-        message: 'No se encontró el vídeo o la lista de reproducción.',
+        message: t('discovery.youtube.not_found_diagnostic'),
         code: reason ?? 'not_found',
         httpStatus: response.status
       })
       throw new YouTubeError(
-        'No se encontró el vídeo o la lista de reproducción.',
+        t('discovery.youtube.not_found_diagnostic'),
         reason,
         response.status
       )
@@ -235,7 +236,7 @@ export async function fetchJson<T>(
 
     recordDiagnostic({
       source: 'youtube',
-      message: 'YouTube respondió con un error.',
+      message: t('discovery.youtube.generic_error_diagnostic'),
       code: reason ?? 'http_error',
       httpStatus: response.status
     })
@@ -309,9 +310,7 @@ export async function fetchVideoMeta(videoId: string, apiKey: string): Promise<V
   const item = data.items?.[0]
 
   if (!item) {
-    throw new YouTubeError(
-      'No se encontró el vídeo. Puede ser privado o haber sido eliminado.'
-    )
+    throw new YouTubeError(t('discovery.youtube.video_not_found'))
   }
 
   return toVideoMeta(item)
@@ -347,7 +346,7 @@ export async function resolveChannel(
   } else if (ref.channelUser) {
     params.forUsername = ref.channelUser
   } else {
-    throw new YouTubeError('No se ha reconocido el canal de YouTube.')
+    throw new YouTubeError(t('discovery.youtube.channel_unrecognized'))
   }
 
   let data = await fetchJson<{ items?: ChannelMetaResource[] }>('channels', params, apiKey)
@@ -364,15 +363,13 @@ export async function resolveChannel(
   }
 
   if (!item) {
-    throw new YouTubeError(
-      'No se encontró el canal. Comprueba el enlace o pega la URL del canal (youtube.com/channel/...).'
-    )
+    throw new YouTubeError(t('discovery.youtube.channel_not_found'))
   }
 
   const channelId = item.id
   return {
     channelId,
-    title: item.snippet?.title?.trim() || 'Canal de YouTube',
+    title: item.snippet?.title?.trim() || t('discovery.youtube.channel_title_fallback'),
     thumbnail: pickThumbnail(item.snippet?.thumbnails),
     channelUrl: channelUrlFor(channelId)
   }
@@ -448,11 +445,15 @@ async function checkVideoAvailabilityFromApi(
   ids: string[],
   apiKey: string
 ): Promise<Map<string, VideoAvailability>> {
-  const data = await fetchJson<{ items?: VideoAvailabilityItem[] }>('videos', {
-    part: 'status',
-    id: ids.join(','),
-    maxResults: String(ids.length)
-  }, apiKey)
+  const data = await fetchJson<{ items?: VideoAvailabilityItem[] }>(
+    'videos',
+    {
+      part: 'status',
+      id: ids.join(','),
+      maxResults: String(ids.length)
+    },
+    apiKey
+  )
   const byId = new Map((data.items ?? []).map((item) => [item.id, item]))
 
   return new Map(

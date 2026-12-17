@@ -1,5 +1,6 @@
 import type React from 'react'
 import * as Icon from '@/components/Icons'
+import { t } from '@/i18n'
 
 interface AddSeriesErrorProps {
   isAddMode: boolean
@@ -20,7 +21,7 @@ export const AddSeriesError: React.FC<AddSeriesErrorProps> = ({
         <Icon.Info className="size-6" />
       </div>
       <h3 className="mt-4 text-base font-semibold text-ink">
-        {isAddMode ? 'No se pudo añadir' : 'No se pudo crear la serie'}
+        {isAddMode ? t('series.add_error.title_add') : t('series.add_error.title_create')}
       </h3>
       <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{error}</p>
       <div className="mt-5 flex gap-2">
@@ -29,14 +30,14 @@ export const AddSeriesError: React.FC<AddSeriesErrorProps> = ({
           onClick={onBack}
           className="flex-1 rounded-2xl border border-line px-4 py-2.5 text-sm font-semibold text-ink-soft transition hover:border-line-strong hover:text-ink-bright active:scale-[0.99]"
         >
-          Volver
+          {t('series.add_error.back')}
         </button>
         <button
           type="button"
           onClick={onOpenSettings}
           className="flex-1 rounded-2xl bg-brand px-4 py-2.5 text-sm font-semibold text-ink-bright transition hover:bg-brand-bright active:scale-[0.99]"
         >
-          Abrir Ajustes
+          {t('series.add_error.open_settings')}
         </button>
       </div>
     </div>

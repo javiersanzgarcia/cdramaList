@@ -1,6 +1,7 @@
 import type { SemanticFingerprint, SeriesOriginCountry } from '@/features/series/types'
 import { normalizeOriginCountry } from '@/features/series/services/origin'
 import type { FingerprintInput } from '@/features/discovery/types'
+import { t } from '@/i18n'
 import {
   SEMANTIC_MAX_ENTRIES_PER_REQUEST,
   SEMANTIC_MAX_ERROR_LENGTH,
@@ -154,7 +155,7 @@ export async function analyzeSemanticEntries(
   if (results.size === 0) {
     throw firstError instanceof Error
       ? firstError
-      : new Error('El servicio semántico no devolvió fingerprints válidos.')
+      : new Error(t('discovery.semantic.no_valid_fingerprints'))
   }
 
   return results
@@ -202,7 +203,7 @@ async function requestFingerprintChunk(
   }
 
   if (!Array.isArray(body.items)) {
-    throw new Error('El servicio semántico devolvió un formato no válido.')
+    throw new Error(t('discovery.semantic.invalid_format'))
   }
 
   const originOnlyIds = new Set(
@@ -223,7 +224,7 @@ async function requestFingerprintChunk(
   }
 
   if (results.size === 0) {
-    throw new Error('El servicio semántico no devolvió fingerprints válidos.')
+    throw new Error(t('discovery.semantic.no_valid_fingerprints'))
   }
 
   return results

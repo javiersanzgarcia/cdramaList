@@ -1,10 +1,13 @@
 import { APP_NAME } from '@/utils/constants'
 import { getYouTubeProxyUrl } from '@/features/discovery/services/constants'
+import { t } from '@/i18n'
 
 const DIAGNOSTICS_STORAGE_KEY = `${APP_NAME}:diagnostics:v1`
 const MAX_DIAGNOSTIC_ENTRIES = 20
 const APP_VERSION =
-  typeof __APP_VERSION__ === 'undefined' ? 'test' : __APP_VERSION__
+  typeof __APP_VERSION__ === 'undefined'
+    ? t('diagnostics.export.version_fallback')
+    : __APP_VERSION__
 
 export type DiagnosticSource = 'youtube' | 'sync'
 

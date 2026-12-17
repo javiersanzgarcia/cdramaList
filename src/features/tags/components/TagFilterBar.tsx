@@ -1,6 +1,7 @@
 import type React from 'react'
 import type { Tag } from '@/features/tags/types'
 import * as Icon from '@/components/Icons'
+import { t } from '@/i18n'
 
 interface TagFilterBarProps {
   tags: Tag[]
@@ -30,7 +31,7 @@ export const TagFilterBar: React.FC<TagFilterBarProps> = ({
               : 'border-line text-ink-muted hover:border-line-strong hover:text-ink-bright'
           }`}
         >
-          Todas
+          {t('tags.filter.all')}
         </button>
 
         {activeTags.map((tag) => {
@@ -60,7 +61,7 @@ export const TagFilterBar: React.FC<TagFilterBarProps> = ({
           className="inline-flex shrink-0 items-center gap-1 rounded-full border border-line/70 border-dashed px-3 py-1.5 text-xs font-semibold text-ink-subtle transition hover:border-line-strong hover:text-ink-bright active:scale-95"
         >
           <Icon.Pencil className="size-3" />
-          Gestionar
+          {t('tags.filter.manage')}
         </button>
       </div>
     </div>

@@ -7,6 +7,7 @@ import { useSheet } from '@/hooks/useSheet'
 import type { Tag } from '@/features/tags/types'
 import * as Icon from '@/components/Icons'
 import { UI_LABELS } from '@/utils/constants'
+import { t } from '@/i18n'
 
 interface TagManagerSheetProps {
   tags: Tag[]
@@ -39,7 +40,7 @@ export const TagManagerSheet: React.FC<TagManagerSheetProps> = ({
 
     const name = normalizeTagName(draft)
     if (!name) {
-      setMessage('Escribe un nombre para la etiqueta.')
+      setMessage(t('tags.validation.name_required'))
       return
     }
 
@@ -47,12 +48,12 @@ export const TagManagerSheet: React.FC<TagManagerSheetProps> = ({
       (tag) => tag.name.toLocaleLowerCase() === name.toLocaleLowerCase()
     )
     if (duplicate) {
-      setMessage('Ya existe una etiqueta con ese nombre.')
+      setMessage(t('tags.validation.duplicate_name'))
       return
     }
 
     if (!onCreate(name)) {
-      setMessage('No se pudo crear la etiqueta.')
+      setMessage(t('tags.error.create_failed'))
       return
     }
 
@@ -72,12 +73,12 @@ export const TagManagerSheet: React.FC<TagManagerSheetProps> = ({
 
     const name = normalizeTagName(editDraft)
     if (!name) {
-      setMessage('Escribe un nombre para la etiqueta.')
+      setMessage(t('tags.validation.name_required'))
       return
     }
 
     if (!onRename(id, name)) {
-      setMessage('Ya existe una etiqueta con ese nombre.')
+      setMessage(t('tags.validation.duplicate_name'))
       return
     }
 
@@ -103,10 +104,10 @@ export const TagManagerSheet: React.FC<TagManagerSheetProps> = ({
         <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line/80 bg-surface/95 px-4 py-3 backdrop-blur-xl">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-bright">
-              Organiza tu lista
+              {t('tags.manager.eyebrow')}
             </p>
             <h2 id="tag-manager-title" className="text-lg font-bold">
-              Etiquetas
+              {t('tags.manager.title')}
             </h2>
           </div>
           <button
@@ -139,7 +140,7 @@ export const TagManagerSheet: React.FC<TagManagerSheetProps> = ({
               className="inline-flex shrink-0 items-center gap-1.5 rounded-2xl bg-brand px-3.5 py-2.5 text-sm font-semibold text-ink-bright transition hover:bg-brand-bright active:scale-95 disabled:opacity-40"
             >
               <Icon.Plus className="size-4" />
-              Crear
+              {t('tags.manager.create_button')}
             </button>
           </form>
 
@@ -147,8 +148,7 @@ export const TagManagerSheet: React.FC<TagManagerSheetProps> = ({
 
           {activeTags.length === 0 ? (
             <p className="mt-6 rounded-2xl border border-line border-dashed px-4 py-6 text-center text-sm text-ink-subtle">
-              Aún no hay etiquetas. Crea una para agrupar series por temática, género o lo que
-              prefieras.
+              {t('tags.manager.empty')}
             </p>
           ) : (
             <ul className="mt-4 space-y-2">
@@ -170,12 +170,12 @@ export const TagManagerSheet: React.FC<TagManagerSheetProps> = ({
                           maxLength={MAX_TAG_NAME_LENGTH}
                           autoFocus
                           onChange={(event) => setEditDraft(event.target.value)}
-                          aria-label={`Nuevo nombre para ${tag.name}`}
+                          aria-label={t('tags.manager.rename_aria_label', { name: tag.name })}
                           className="min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink outline-none focus:border-brand/60 focus:ring-2 focus:ring-brand/25"
                         />
                         <button
                           type="submit"
-                          aria-label="Guardar nombre"
+                          aria-label={t('tags.manager.save_name_aria_label')}
                           className="grid size-8 shrink-0 place-items-center rounded-full bg-brand text-ink-bright transition hover:bg-brand-bright active:scale-90"
                         >
                           <Icon.Check className="size-4" />
@@ -186,7 +186,7 @@ export const TagManagerSheet: React.FC<TagManagerSheetProps> = ({
                             setEditingId(null)
                             setMessage(null)
                           }}
-                          aria-label="Cancelar"
+                          aria-label={t('tags.manager.cancel_aria_label')}
                           className="grid size-8 shrink-0 place-items-center rounded-full bg-surface-raised text-ink-soft transition hover:text-ink-bright active:scale-90"
                         >
                           <Icon.X className="size-4" />
@@ -201,9 +201,9 @@ export const TagManagerSheet: React.FC<TagManagerSheetProps> = ({
                           <p className="truncate text-sm font-semibold text-ink">{tag.name}</p>
                           <p className="text-[11px] text-ink-subtle">
                             {count === 0
-                              ? 'Sin series'
+                              ? t('tags.manager.series_count_zero')
                               : count === 1
-                                ? '1 serie'
+                                ? t('tags.manager.series_count_one')
                                 : `${count} series`}
                           </p>
                         </div>
@@ -244,8 +244,8 @@ export const TagManagerSheet: React.FC<TagManagerSheetProps> = ({
                     {confirming && !editing && (
                       <p className="mt-2 rounded-xl border border-brand/20 bg-brand/5 px-3 py-2 text-[11px] leading-relaxed text-brand-softest/80">
                         Se quitará la etiqueta «{tag.name}» de{' '}
-                        {count === 1 ? '1 serie' : `${count} series`}. Pulsa la papelera otra
-                        vez para confirmar.
+                        {count === 1 ? t('tags.manager.series_count_one') : `${count} series`}.
+                        Pulsa la papelera otra vez para confirmar.
                       </p>
                     )}
                   </li>

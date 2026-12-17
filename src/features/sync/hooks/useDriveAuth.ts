@@ -6,12 +6,9 @@ import {
   tokenIsValid
 } from '@/features/sync/services/google'
 import { DriveError } from '@/features/sync/services/drive'
-import type {
-  AccessToken,
-  DrivePersistenceState,
-  GoogleUser
-} from '@/features/sync/types'
+import type { AccessToken, DrivePersistenceState, GoogleUser } from '@/features/sync/types'
 import { useAppStore } from '@/store/appStore'
+import { t } from '@/i18n'
 
 interface UseDriveAuthOptions {
   clientId: string
@@ -19,11 +16,7 @@ interface UseDriveAuthOptions {
   saveState: (patch: Partial<DrivePersistenceState>) => void
 }
 
-export function useDriveAuth({
-  clientId,
-  onUser,
-  saveState
-}: UseDriveAuthOptions) {
+export function useDriveAuth({ clientId, onUser, saveState }: UseDriveAuthOptions) {
   const tokenRef = useRef<AccessToken | null>(null)
   const tokenPromiseRef = useRef<Promise<AccessToken> | null>(null)
   const connectedRef = useRef(false)
@@ -36,7 +29,7 @@ export function useDriveAuth({
   const getToken = useCallback(
     async (prompt: '' | 'none' | 'consent') => {
       if (!clientId) {
-        throw new Error('Falta configurar el Client ID de Google.')
+        throw new Error(t('sync.auth.missing_client_id'))
       }
 
       if (tokenRef.current && tokenIsValid(tokenRef.current)) {
@@ -68,10 +61,7 @@ export function useDriveAuth({
       const user = await fetchGoogleUserInfo(token)
       const expectedEmail = useAppStore.getState().drive.email
       if (expectedEmail && user.email && expectedEmail !== user.email) {
-        throw new DriveError(
-          'La cuenta de Google no coincide con la cuenta conectada. Vuelve a iniciar sesión con la cuenta correcta.',
-          'auth'
-        )
+        throw new DriveError(t('sync.auth.account_mismatch'), 'auth')
       }
 
       onUserRef.current(user)

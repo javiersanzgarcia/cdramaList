@@ -1,4 +1,5 @@
 import type { Part, PartInfo } from '@/features/series/types'
+import { t } from '@/i18n'
 import {
   MAX_ALIAS_LENGTH,
   MIN_SERIES_TITLE_LENGTH
@@ -397,7 +398,7 @@ export function reorderPartsByIds(parts: Part[], orderedIds: string[]): Part[] {
 }
 
 export function partLabel(part: Part, index: number): string {
-  if (part.isFinal) return 'Final'
+  if (part.isFinal) return t('series.candidate.final')
   if (part.partNumber != null) return `Parte ${part.partNumber}`
   return `Parte ${index + 1}`
 }

@@ -5,6 +5,7 @@ import { normalizeAliases } from '@/features/series/services/series'
 import { MAX_SERIES_ALIASES } from '@/features/series/services/constants'
 import type { Series } from '@/features/series/types'
 import * as Icon from '@/components/Icons'
+import { t } from '@/i18n'
 
 interface SeriesAliasesEditorProps {
   series: Series
@@ -27,12 +28,12 @@ export const SeriesAliasesEditor: React.FC<SeriesAliasesEditorProps> = ({
 
     const key = alias.toLowerCase()
     if (key === series.title.trim().toLowerCase()) {
-      setAliasMessage('El alias no puede ser igual al título principal.')
+      setAliasMessage(t('series.aliases.error_same_as_title'))
       return
     }
 
     if (aliases.some((item) => item.toLowerCase() === key)) {
-      setAliasMessage('Ese alias ya está añadido.')
+      setAliasMessage(t('series.aliases.error_duplicate'))
       return
     }
 
@@ -59,15 +60,14 @@ export const SeriesAliasesEditor: React.FC<SeriesAliasesEditorProps> = ({
       <div className="flex items-center gap-2">
         <Icon.Search className="size-4 text-brand-soft" />
         <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
-          Alias de búsqueda
+          {t('series.aliases.title')}
         </h3>
         <span className="ml-auto text-[10px] font-medium text-ink-faint">
           {aliases.length}/{MAX_SERIES_ALIASES}
         </span>
       </div>
       <p className="mt-1 text-[11px] leading-relaxed text-ink-subtle">
-        Otros títulos con los que se publica esta serie (traducciones o títulos alternativos).
-        Se buscarán junto al título principal al actualizar.
+        {t('series.aliases.description')}
       </p>
 
       {aliases.length > 0 && (
@@ -100,8 +100,8 @@ export const SeriesAliasesEditor: React.FC<SeriesAliasesEditorProps> = ({
             setAliasDraft(event.target.value)
             setAliasMessage(null)
           }}
-          placeholder="Ej. Black Rain Apocalypse"
-          aria-label="Nuevo alias"
+          placeholder={t('series.aliases.placeholder')}
+          aria-label={t('series.aliases.input_aria')}
           autoComplete="off"
           maxLength={120}
           className="min-w-0 flex-1 rounded-xl border border-line bg-surface px-3 py-2 text-xs text-ink outline-none transition placeholder:text-ink-faint focus:border-brand/60 focus:ring-2 focus:ring-brand/20"
@@ -112,7 +112,7 @@ export const SeriesAliasesEditor: React.FC<SeriesAliasesEditorProps> = ({
           className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-surface-raised px-3 py-2 text-[11px] font-semibold text-ink-strong transition hover:bg-surface-strong active:scale-95 disabled:opacity-40"
         >
           <Icon.Plus className="size-3.5" />
-          Añadir
+          {t('series.aliases.add')}
         </button>
       </form>
 

@@ -1,5 +1,6 @@
 import type React from 'react'
 import type { Series } from '@/features/series/types'
+import { t } from '@/i18n'
 
 interface AddSeriesAttachedCardProps {
   series: Series
@@ -24,7 +25,7 @@ export const AddSeriesAttachedCard: React.FC<AddSeriesAttachedCardProps> = ({ se
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-[10px] font-bold uppercase tracking-wide text-success-soft">
-          Añadiendo a una serie existente
+          {t('series.add_attached.badge')}
         </p>
         <p className="break-words text-sm font-semibold text-ink">{series.title}</p>
         <p className="mt-0.5 text-[11px] text-success-softer/70">

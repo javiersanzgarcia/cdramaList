@@ -16,9 +16,13 @@ export function normalizeCollections(value: unknown): SeriesCollection[] {
       {
         id: record.id,
         name: record.name.trim(),
-        seriesIds: [...new Set(record.seriesIds.filter(
-          (seriesId): seriesId is string => typeof seriesId === 'string'
-        ))],
+        seriesIds: [
+          ...new Set(
+            record.seriesIds.filter(
+              (seriesId): seriesId is string => typeof seriesId === 'string'
+            )
+          )
+        ],
         createdAt: typeof record.createdAt === 'number' ? record.createdAt : Date.now(),
         updatedAt: typeof record.updatedAt === 'number' ? record.updatedAt : Date.now(),
         deletedAt: typeof record.deletedAt === 'number' ? record.deletedAt : undefined

@@ -10,11 +10,7 @@ function tagSimilarity(first: Series, second: Series): number {
   return shared / new Set([...left, ...right]).size
 }
 
-export function recommendSimilarSeries(
-  series: Series[],
-  target: Series,
-  limit = 4
-): Series[] {
+export function recommendSimilarSeries(series: Series[], target: Series, limit = 4): Series[] {
   return series
     .filter((item) => !item.deletedAt && item.id !== target.id)
     .map((item) => {

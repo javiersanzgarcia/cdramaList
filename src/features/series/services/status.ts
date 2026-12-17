@@ -1,4 +1,5 @@
 import type { SeriesStatus } from '@/features/series/types'
+import { t } from '@/i18n'
 
 export const statusOrder: SeriesStatus[] = ['watching', 'planned', 'completed']
 
@@ -7,21 +8,21 @@ export const statusMeta: Record<
   { label: string; badge: string; dot: string; description: string }
 > = {
   planned: {
-    label: 'Pendientes',
+    label: t('series.status.planned.label'),
     badge: 'bg-warning/90 text-on-warning',
     dot: 'bg-warning',
-    description: 'Series guardadas para empezar'
+    description: t('series.status.planned.description')
   },
   watching: {
-    label: 'En curso',
+    label: t('series.status.watching.label'),
     badge: 'bg-brand/90 text-ink-bright',
     dot: 'bg-brand-bright',
-    description: 'Series que ya has empezado'
+    description: t('series.status.watching.description')
   },
   completed: {
-    label: 'Completadas',
+    label: t('series.status.completed.label'),
     badge: 'bg-success-strong/90 text-ink-bright',
     dot: 'bg-success',
-    description: 'Series que ya has terminado'
+    description: t('series.status.completed.description')
   }
 }

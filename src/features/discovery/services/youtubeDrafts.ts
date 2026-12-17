@@ -16,6 +16,7 @@ import {
 } from '@/features/discovery/services/youtubeApi'
 import type { VideoMeta } from '@/features/discovery/services/youtubeApi'
 import { toPart } from '@/features/discovery/services/seriesCandidateRanking'
+import { t } from '@/i18n'
 
 export function candidateToPart(
   candidate: ChapterCandidate,
@@ -49,9 +50,7 @@ export function buildManualDraft(video: VideoMeta): SeriesDraft {
     thumbnail: video.thumbnail ?? part.thumbnail,
     parts: [part],
     source: 'manual',
-    warnings: [
-      'Se ha añadido solo este vídeo. Puedes añadir más partes desde la serie o configurar la clave de YouTube para buscarlas automáticamente.'
-    ],
+    warnings: [t('discovery.youtube_drafts.manual_only_warning')],
     selectedIds: [video.videoId]
   }
 }
@@ -66,9 +65,9 @@ export function buildPlaylistDraft(playlist: PlaylistData): SeriesDraft {
   }
 
   if (playlist.parts.length === 0) {
-    warnings.push('La lista no contiene vídeos disponibles.')
+    warnings.push(t('discovery.youtube_drafts.playlist_empty_warning'))
   } else if (playlist.parts.length > 1) {
-    warnings.push('Revisa que todas las partes pertenezcan a la misma historia.')
+    warnings.push(t('discovery.youtube_drafts.playlist_review_warning'))
   }
 
   return {
@@ -110,13 +109,9 @@ export async function discoverVideoSeries(
   const warnings = [...update.warnings]
 
   if (update.parts.length === 1 && update.candidates.length === 0) {
-    warnings.push(
-      'No se han encontrado más capítulos en el canal ni en todo YouTube. Puedes añadirlos manualmente desde la serie.'
-    )
+    warnings.push(t('discovery.youtube_drafts.no_more_chapters_warning'))
   } else if (update.candidates.length > 0) {
-    warnings.push(
-      'Revisa los posibles capítulos: solo se guardarán los que añadas manualmente.'
-    )
+    warnings.push(t('discovery.youtube_drafts.review_candidates_warning'))
   }
 
   return {
@@ -169,9 +164,9 @@ export function buildChannelDraft(
 
   const warnings: string[] = []
   if (parts.length === 0) {
-    warnings.push('El canal no tiene vídeos públicos disponibles.')
+    warnings.push(t('discovery.youtube_drafts.channel_empty_warning'))
   } else {
-    warnings.push('Revisa que los vídeos pertenezcan a la misma historia antes de guardarlos.')
+    warnings.push(t('discovery.youtube_drafts.channel_review_warning'))
   }
   if (videos.length >= MAX_PLAYLIST_ITEMS) {
     warnings.push(`Se han importado los ${MAX_PLAYLIST_ITEMS} vídeos más recientes del canal.`)

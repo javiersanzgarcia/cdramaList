@@ -17,6 +17,7 @@ import {
   createIframeBridge,
   type IframeBridge
 } from '@/features/playback/services/iframeBridge'
+import { t } from '@/i18n'
 import {
   loadYouTubeApi,
   type PlaybackHandle,
@@ -236,7 +237,7 @@ export const YouTubePlayer = forwardRef<YouTubePlayerHandle, YouTubePlayerProps>
             ref={iframeRef}
             key={videoId}
             src={`${YOUTUBE_EMBED_BASE}/${videoId}?autoplay=0&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}${fallbackStart}`}
-            title="Reproductor de YouTube"
+            title={t('playback.youtube_player.iframe_title')}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             allowFullScreen
             className="absolute inset-0 size-full border-0"

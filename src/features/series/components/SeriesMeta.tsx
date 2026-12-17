@@ -10,6 +10,7 @@ import type {
 import { TagPicker } from '@/features/tags/components/TagPicker'
 import type { Tag } from '@/features/tags/types'
 import * as Icon from '@/components/Icons'
+import { t } from '@/i18n'
 
 interface SeriesMetaProps {
   series: Series
@@ -45,7 +46,9 @@ export const SeriesMeta: React.FC<SeriesMetaProps> = ({
       {channels.length > 0 && (
         <div className="mt-3">
           <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-subtle">
-            {channels.length === 1 ? 'Canal' : 'Canales'}
+            {channels.length === 1
+              ? t('series.meta.channel_label_one')
+              : t('series.meta.channel_label_other')}
           </p>
           <ul className="mt-1.5 space-y-1.5">
             {channels.map((channel) => (
@@ -86,7 +89,7 @@ export const SeriesMeta: React.FC<SeriesMetaProps> = ({
 
       <div className="mt-3">
         <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-subtle">
-          País de origen
+          {t('series.meta.origin_country_label')}
         </p>
         <div className="mt-2">
           <select
@@ -94,7 +97,7 @@ export const SeriesMeta: React.FC<SeriesMetaProps> = ({
             onChange={(event) =>
               onUpdateOriginCountry(series.id, event.target.value as SeriesOriginCountry)
             }
-            aria-label="País de origen de la serie"
+            aria-label={t('series.meta.origin_country_aria')}
             className="w-full rounded-2xl border border-line bg-canvas/60 px-3 py-2.5 text-sm text-ink-bright outline-none transition focus:border-brand/60"
           >
             {ORIGIN_COUNTRY_OPTIONS.map((option) => (
@@ -108,7 +111,7 @@ export const SeriesMeta: React.FC<SeriesMetaProps> = ({
 
       <div className="mt-3">
         <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-subtle">
-          Estado
+          {t('series.meta.status_label')}
         </p>
         <div className="mt-2 grid grid-cols-3 gap-2">
           {statusOrder.map((option) => {

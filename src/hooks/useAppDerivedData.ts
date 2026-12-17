@@ -32,10 +32,7 @@ export function useAppDerivedData({
   addOpen,
   reviewQueue
 }: UseAppDerivedDataOptions) {
-  const filtered = useMemo(
-    () => filterSeries(series, query, filter),
-    [series, query, filter]
-  )
+  const filtered = useMemo(() => filterSeries(series, query, filter), [series, query, filter])
   const activeTagFilter =
     tagFilter !== 'all' && tags.some((tag) => tag.id === tagFilter) ? tagFilter : 'all'
   const tagCounts = useMemo(() => {

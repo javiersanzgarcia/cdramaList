@@ -4,6 +4,7 @@ import { nextPartIndex, resumeSeconds, watchedCount } from '@/features/series/se
 import type { Series } from '@/features/series/types'
 import { formatDuration } from '@/utils/format'
 import * as Icon from '@/components/Icons'
+import { t } from '@/i18n'
 
 interface SeriesPlaybackBarProps {
   series: Series
@@ -23,14 +24,14 @@ export const SeriesPlaybackBar: React.FC<SeriesPlaybackBarProps> = ({
   const resume = formatDuration(resumeSeconds(series, nextIndex))
   const watched = watchedCount(series)
   const continueLabel = complete
-    ? 'Volver a ver desde el principio'
+    ? t('series.playback.restart')
     : nextPart && resume
       ? `Reanudar ${partLabel(nextPart, nextIndex)} en ${resume}`
       : watched === 0
-        ? 'Empezar la serie'
+        ? t('series.playback.start')
         : nextPart
           ? `Continuar en ${partLabel(nextPart, nextIndex)}`
-          : 'Empezar la serie'
+          : t('series.playback.start')
 
   return (
     <>

@@ -41,13 +41,12 @@ import {
   summarizeDriveConflict
 } from '@/features/sync/services/driveConflict'
 import { recordDiagnostic } from '@/features/diagnostics/services/diagnostics'
+import { t } from '@/i18n'
 
 type DriveState = DrivePersistenceState
 
 function errorMessage(cause: unknown): string {
-  return cause instanceof Error
-    ? cause.message
-    : 'No se pudo completar la sincronización con Google Drive.'
+  return cause instanceof Error ? cause.message : t('sync.error.unexpected')
 }
 
 export function useDriveSync({
@@ -235,7 +234,7 @@ export function useDriveSync({
             setStatus('synced')
             setMessage({
               kind: 'info',
-              text: 'Hay cambios en este dispositivo y en Google Drive. Elige cómo resolverlos.'
+              text: t('sync.conflict.detected')
             })
             return false
           }
@@ -350,7 +349,7 @@ export function useDriveSync({
       setStatus('error')
       setMessage({
         kind: 'error',
-        text: 'Falta configurar el Client ID de Google en la aplicación.'
+        text: t('sync.connect_missing_client_id')
       })
       return false
     }
@@ -451,7 +450,7 @@ export function useDriveSync({
       setStatus('synced')
       setMessage({
         kind: 'ok',
-        text: 'Google Drive actualizado con las series de este dispositivo.'
+        text: t('sync.upload_success')
       })
     } catch (cause) {
       handleDriveError(cause)
@@ -498,7 +497,7 @@ export function useDriveSync({
         setStatus('synced')
         setMessage({
           kind: 'info',
-          text: 'Todavía no hay datos en Google Drive.'
+          text: t('sync.download_no_data')
         })
         return
       }
@@ -534,7 +533,9 @@ export function useDriveSync({
       setSeries(pruneSeriesTags(remote.series, remote.tags))
       setTags(remote.tags)
       setCollections(remote.collections ?? [])
-      setLastSyncedSignature(syncSignature(remote.series, remote.tags, remote.collections ?? []))
+      setLastSyncedSignature(
+        syncSignature(remote.series, remote.tags, remote.collections ?? [])
+      )
       saveState({
         fileId: remote.fileId,
         lastSyncedAt: Date.now(),
@@ -574,9 +575,7 @@ export function useDriveSync({
   }, [getToken, handleDriveError, syncWithToken, connectedRef])
 
   const disconnect = useCallback(() => {
-    const confirmed = window.confirm(
-      'Se desconectará Google Drive en este dispositivo. El archivo de tu Drive no se borra. ¿Continuar?'
-    )
+    const confirmed = window.confirm(t('sync.disconnect_confirm'))
     if (!confirmed) return
 
     revokeCurrentToken()
@@ -591,7 +590,7 @@ export function useDriveSync({
     setStatus('disconnected')
     setMessage({
       kind: 'info',
-      text: 'Sincronización con Google Drive desconectada.'
+      text: t('sync.disconnect_success')
     })
     saveState({
       enabled: false,
@@ -639,7 +638,16 @@ export function useDriveSync({
     }, AUTO_SYNC_DEBOUNCE_MS)
 
     return () => window.clearTimeout(timer)
-  }, [connected, state.auto, busy, conflict, status, lastSyncedSignature, signature, pullAndPush])
+  }, [
+    connected,
+    state.auto,
+    busy,
+    conflict,
+    status,
+    lastSyncedSignature,
+    signature,
+    pullAndPush
+  ])
 
   useEffect(() => {
     if (!clientId || !state.enabled) return
@@ -742,10 +750,10 @@ export function useDriveSync({
           kind: 'ok',
           text:
             choice === 'merge'
-              ? 'Conflicto resuelto combinando los cambios.'
+              ? t('sync.conflict.resolved_merge')
               : choice === 'local'
-                ? 'Conflicto resuelto manteniendo los datos de este dispositivo.'
-                : 'Conflicto resuelto usando los datos de Google Drive.'
+                ? t('sync.conflict.resolved_local')
+                : t('sync.conflict.resolved_remote')
         })
       } catch (cause) {
         handleDriveError(cause)

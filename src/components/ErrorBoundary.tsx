@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
+import { t } from '@/i18n'
 
 interface ErrorBoundaryProps {
   children: ReactNode
@@ -32,21 +33,18 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
         <div className="flex min-h-dvh items-center justify-center bg-canvas px-6 text-ink">
           <div className="w-full max-w-sm rounded-3xl border border-line bg-surface p-6 text-center shadow-xl">
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-bright">
-              Algo ha fallado
+              {t('app.error_kicker')}
             </p>
-            <h1 className="mt-2 text-xl font-bold text-ink-bright">
-              La aplicación ha encontrado un error
-            </h1>
+            <h1 className="mt-2 text-xl font-bold text-ink-bright">{t('app.error_title')}</h1>
             <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-              Puedes recargar la página para intentarlo de nuevo. Tus datos guardados en el
-              dispositivo se mantienen.
+              {t('app.error_description')}
             </p>
             <button
               type="button"
               onClick={this.handleReload}
               className="mt-5 w-full rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-ink-bright transition hover:bg-brand-bright active:scale-95"
             >
-              Recargar
+              {t('app.error_reload_button')}
             </button>
           </div>
         </div>

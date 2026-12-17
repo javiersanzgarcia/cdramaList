@@ -1,6 +1,7 @@
 import type React from 'react'
 import * as Icon from '@/components/Icons'
 import { useAppStore } from '@/store/appStore'
+import { t } from '@/i18n'
 
 export const SettingsPlaybackCard: React.FC = () => {
   const autoNext = useAppStore((state) => state.autoNext)
@@ -13,18 +14,22 @@ export const SettingsPlaybackCard: React.FC = () => {
           <Icon.Play className="size-5" />
         </div>
         <div className="min-w-0 flex-1">
-          <h2 className="text-sm font-semibold text-ink-strong">Reproducción</h2>
+          <h2 className="text-sm font-semibold text-ink-strong">
+            {t('settings.playback.title')}
+          </h2>
           <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-            Controla qué pasa cuando termina una parte.
+            {t('settings.playback.description')}
           </p>
         </div>
       </div>
 
       <label className="mt-4 flex items-center justify-between gap-4 rounded-2xl border border-line bg-canvas/70 px-3 py-3">
         <div className="min-w-0">
-          <p className="text-sm font-medium text-ink-strong">Siguiente automáticamente</p>
+          <p className="text-sm font-medium text-ink-strong">
+            {t('settings.playback.auto_next')}
+          </p>
           <p className="mt-0.5 text-[11px] leading-relaxed text-ink-subtle">
-            Al terminar una parte, pasa a la siguiente.
+            {t('settings.playback.auto_next_description')}
           </p>
         </div>
         <button

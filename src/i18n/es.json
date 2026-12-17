@@ -1,0 +1,963 @@
+{
+  "_meta": {
+    "locale": "es",
+    "description": "Catálogo de literales visibles y auditables de CdramaList, preparado para multidioma.",
+    "placeholder_syntax": "{{name}}",
+    "plural_suffixes": ["_one", "_other"]
+  },
+  "account": {
+    "open_aria_label": "Abrir cuenta y sincronización. {{status}}"
+  },
+  "app": {
+    "brand_initial": "C",
+    "busy_favorites_message": "No cierres la app ni cambies de pantalla. Estamos buscando capítulos nuevos en todas tus favoritas; puede tardar varios minutos.",
+    "busy_favorites_title": "Actualizando favoritas…",
+    "busy_series_message": "No cierres la app ni cambies de pantalla. Estamos buscando capítulos y guardando los cambios; puede tardar hasta un minuto.",
+    "busy_series_title": "Actualizando serie…",
+    "document_title": "CdramaList · Tus series de YouTube, parte a parte",
+    "drive_snapshot_filename": "{{app_name}}.json",
+    "error_description": "Puedes recargar la página para intentarlo de nuevo. Tus datos guardados en el dispositivo se mantienen.",
+    "error_kicker": "Algo ha fallado",
+    "error_reload_button": "Recargar",
+    "error_title": "La aplicación ha encontrado un error",
+    "export_encrypted_filename_suffix": "-cifrado",
+    "export_filename": "{{app_name}}-{{date}}.json",
+    "import_invalid_format_error": "Formato no reconocido",
+    "import_no_valid_series_error": "Sin series válidas",
+    "install_aria_label": "Instalar aplicación",
+    "locale": "es",
+    "manifest_name": "CdramaList — tus series de YouTube",
+    "meta_description": "Encuentra todas las partes de tus historias de YouTube, guarda tu progreso y míralas dentro de la app.",
+    "name": "CdramaList",
+    "name_slug": "cdramalist",
+    "tagline": "Tus historias, parte a parte"
+  },
+  "common": {
+    "add_series": "Añadir serie",
+    "close": "Cerrar",
+    "empty_list": "Tu lista está vacía",
+    "favorites": "Favoritas",
+    "new_tag": "Nueva etiqueta",
+    "progress_fraction": "{{watched}}/{{total}}"
+  },
+  "diagnostics": {
+    "entry": {
+      "unknown_sync_status": "unknown"
+    },
+    "export": {
+      "filename": "cdramalist-diagnostico-{{date}}.json",
+      "version_fallback": "test"
+    }
+  },
+  "discovery": {
+    "candidates": {
+      "invalid_number": "Escribe un número de capítulo válido.",
+      "number_already_assigned": "El número {{number}} ya está asignado a otro candidato.",
+      "number_already_used": "El número {{number}} ya está ocupado por otra parte."
+    },
+    "semantic": {
+      "error_status": "El servicio semántico respondió con código {{status}}.",
+      "invalid_format": "El servicio semántico devolvió un formato no válido.",
+      "no_valid_fingerprints": "El servicio semántico no devolvió fingerprints válidos.",
+      "timeout": "El servicio semántico agotó el tiempo máximo de respuesta de {{seconds}} segundos."
+    },
+    "series_update_semantic": {
+      "analysis_failed_warning": "No se pudo analizar la similitud semántica ({{detail}}); se usarán las coincidencias habituales.",
+      "unknown_error": "Error desconocido al consultar el servicio semántico."
+    },
+    "series_updates": {
+      "candidates_truncated": "Se muestran los {{max}} candidatos más parecidos de {{total}}.",
+      "channel_identification_failed": "No se ha podido identificar el canal; se buscará solo en todo YouTube.",
+      "channel_uploads_failed": "No se han podido leer los vídeos recientes del canal.",
+      "full_search_failure_fallback": "No se han podido leer los vídeos del canal ni buscar en YouTube. Comprueba la clave de YouTube.",
+      "global_search_partial_failure": "No se ha podido completar alguna búsqueda en todo YouTube.",
+      "no_reference_parts": "Esta serie no tiene partes que sirvan de referencia para buscar capítulos nuevos.",
+      "quota_exceeded": "Cuota diaria de búsquedas de YouTube agotada; se reinicia sobre las 09:00 (hora peninsular española)."
+    },
+    "youtube": {
+      "bad_key_local": "La clave de API no es válida o no tiene permiso para YouTube Data API v3. Revísala en Ajustes.",
+      "bad_key_worker": "La clave del Worker no tiene acceso a YouTube Data API v3. Comprueba el secreto YOUTUBE_API_KEY y que la API esté habilitada en Google Cloud.",
+      "channel_fallback": "YouTube",
+      "channel_not_found": "No se encontró el canal. Comprueba el enlace o pega la URL del canal (youtube.com/channel/...).",
+      "channel_title_fallback": "Canal de YouTube",
+      "channel_unrecognized": "No se ha reconocido el canal de YouTube.",
+      "deleted_video_title": "Deleted video",
+      "generic_error_diagnostic": "YouTube respondió con un error.",
+      "http_status_fallback": "YouTube respondió con el código {{status}}.",
+      "network_diagnostic": "No se pudo conectar con YouTube.",
+      "network_error": "No se pudo conectar con YouTube. Revisa tu conexión.",
+      "not_found_diagnostic": "No se encontró el vídeo o la lista de reproducción.",
+      "not_found_error": "No se encontró el vídeo o la lista de reproducción.",
+      "private_video_title": "Private video",
+      "quota_diagnostic": "Se agotó la cuota diaria de YouTube.",
+      "quota_exceeded": "Se ha agotado la cuota diaria de búsquedas de YouTube. Se reinicia sobre las 09:00 (hora peninsular española).",
+      "request_rejected_diagnostic": "YouTube rechazó la petición.",
+      "timeout_diagnostic": "YouTube tardó demasiado en responder.",
+      "timeout_error": "YouTube tardó demasiado en responder. Inténtalo de nuevo.",
+      "video_fallback_title": "Vídeo de YouTube",
+      "video_not_found": "No se encontró el vídeo. Puede ser privado o haber sido eliminado."
+    },
+    "youtube_drafts": {
+      "channel_empty_warning": "El canal no tiene vídeos públicos disponibles.",
+      "channel_review_warning": "Revisa que los vídeos pertenezcan a la misma historia antes de guardarlos.",
+      "channel_truncated_warning": "Se han importado los {{max}} vídeos más recientes del canal.",
+      "manual_only_warning": "Se ha añadido solo este vídeo. Puedes añadir más partes desde la serie o configurar la clave de YouTube para buscarlas automáticamente.",
+      "no_more_chapters_warning": "No se han encontrado más capítulos en el canal ni en todo YouTube. Puedes añadirlos manualmente desde la serie.",
+      "playlist_empty_warning": "La lista no contiene vídeos disponibles.",
+      "playlist_review_warning": "Revisa que todas las partes pertenezcan a la misma historia.",
+      "playlist_truncated_warning": "La lista es muy larga. Se han importado las primeras {{max}} partes.",
+      "review_candidates_warning": "Revisa los posibles capítulos: solo se guardarán los que añadas manualmente."
+    },
+    "youtube_playlists": {
+      "playlist_not_found": "No se encontró la lista de reproducción. Puede ser privada o haber sido eliminada."
+    }
+  },
+  "library": {
+    "advanced_search": {
+      "channel_label": "Canal",
+      "channel_placeholder": "Nombre del canal",
+      "clear_button": "Limpiar filtros avanzados",
+      "country_all_option": "Todos",
+      "country_cn": "China",
+      "country_jp": "Japón",
+      "country_kr": "Corea del Sur",
+      "country_label": "País",
+      "country_other": "Otro",
+      "country_ph": "Filipinas",
+      "country_th": "Tailandia",
+      "country_tr": "Turquía",
+      "country_tw": "Taiwán",
+      "country_unknown": "Desconocido",
+      "duration_15_min": "15 min",
+      "duration_1_hour": "1 hora",
+      "duration_2_hours": "2 horas",
+      "duration_30_min": "30 min",
+      "duration_4_hours": "4 horas",
+      "max_duration_label": "Duración máxima",
+      "max_duration_none": "Sin máximo",
+      "min_duration_label": "Duración mínima",
+      "min_duration_none": "Sin mínimo",
+      "rating_any_option": "Cualquiera",
+      "rating_label": "Valoración",
+      "rating_option_one": "{{count}} estrella",
+      "rating_option_other": "{{count}} estrellas",
+      "title": "Búsqueda avanzada",
+      "year_from_label": "Desde año",
+      "year_from_placeholder": "2018",
+      "year_to_label": "Hasta año",
+      "year_to_placeholder": "2026"
+    },
+    "collection_manager": {
+      "collapse_aria": "Cerrar colección",
+      "create_button": "Crear",
+      "delete_aria": "Eliminar {{name}}",
+      "delete_confirm": "¿Eliminar la colección «{{name}}»?",
+      "edit_aria": "Editar colección",
+      "empty_hint": "Crea una colección para agrupar series relacionadas.",
+      "eyebrow": "Organización",
+      "name_input_aria": "Nombre de {{name}}",
+      "new_collection_placeholder": "Nueva colección",
+      "title": "Colecciones"
+    },
+    "common": {
+      "series_count_one": "{{count}} serie",
+      "series_count_other": "{{count}} series"
+    },
+    "continue_card": {
+      "play_aria": "Reproducir {{title}}",
+      "restart": "Volver a ver desde el principio",
+      "resume": "Reanudar {{part}} · {{time}}",
+      "start": "Empezar"
+    },
+    "continue_watching": {
+      "title": "Continuar viendo"
+    },
+    "favorite": {
+      "add_aria": "Añadir {{title}} a favoritas",
+      "remove_aria": "Quitar {{title}} de favoritas"
+    },
+    "favorites_refresh": {
+      "generic_error": "No se pudieron actualizar las favoritas. Inténtalo de nuevo.",
+      "last_refresh": "Última revisión de favoritas: {{datetime}}.",
+      "no_updates": "No hay capítulos nuevos ni candidatos en tus favoritas.",
+      "refresh_busy": "Buscando novedades…",
+      "refresh_button": "Actualizar todas las favoritas",
+      "remaining_one": "Queda {{count}} favorita pendiente para la próxima pulsación.",
+      "remaining_other": "Quedan {{count}} favoritas pendientes para la próxima pulsación.",
+      "review_failed_one": "No se pudo revisar {{count}} serie. Ninguna tiene novedades.",
+      "review_failed_other": "No se pudieron revisar {{count}} series. Ninguna tiene novedades.",
+      "skipped_one": "Se omitió {{count}} favorita ya revisada recientemente.",
+      "skipped_other": "Se omitieron {{count}} favoritas ya revisadas recientemente.",
+      "superfavorites_hint": "Las superfavoritas se revisan siempre, aunque se hayan revisado hace poco.",
+      "sync_failed": "No se pudo sincronizar con Google Drive.",
+      "updated_one": "Novedades en {{count}} serie.",
+      "updated_other": "Novedades en {{count}} series."
+    },
+    "filter": {
+      "all": "Todas",
+      "completed": "Completadas",
+      "planned": "Pendientes",
+      "select_aria": "Filtrar series",
+      "superfavorites": "Superfavoritas",
+      "untagged": "Sin etiquetar",
+      "watching": "En curso"
+    },
+    "home": {
+      "empty_list_description": "Añade una serie pegando un enlace de YouTube. La app buscará las partes y guardará tu progreso.",
+      "no_results_empty_section": "Todavía no tienes series en este apartado. Marca una como en curso, pendiente o completada.",
+      "no_results_query": "No encontramos series para «{{query}}». Prueba con otro título o canal.",
+      "no_results_title": "Sin resultados",
+      "section_all": "Tus series",
+      "section_favorites": "Tus favoritas",
+      "section_results": "Resultados",
+      "show_all_series": "Ver todas las series"
+    },
+    "home_intro": {
+      "api_key_hint": "Configura tu clave de YouTube para encontrar partes automáticamente.",
+      "create_subtitle": "Empieza una historia nueva desde un vídeo o una lista.",
+      "create_title": "Crear una serie nueva",
+      "subtitle": "Pega un enlace de YouTube y reúne todas las partes de tu historia.",
+      "title": "¿Qué vemos hoy?"
+    },
+    "import_channel_proxy_error": "Necesitas el proxy de YouTube para importar canales.",
+    "import_encrypted_error": "No se pudo importar la copia cifrada. Comprueba la contraseña y que el archivo es una copia cifrada de {{app_name}}.",
+    "import_file_error": "No se pudo importar el archivo. Asegúrate de que es una copia exportada por {{app_name}}.",
+    "import_link_invalid_error": "Hay un enlace de YouTube no válido.",
+    "import_links_empty_error": "Añade al menos un enlace de YouTube.",
+    "import_playlist_proxy_error": "Necesitas el proxy de YouTube para importar listas.",
+    "import_success_one": "Se ha importado {{count}} serie.",
+    "import_success_other": "Se han importado {{count}} series.",
+    "import_unrecognized_link_error": "No se ha reconocido el enlace.",
+    "list": {
+      "all_collections": "Todas las colecciones",
+      "empty_list_description": "Añade las series que estás viendo, las que quieres empezar o las que ya terminaste. Todo se guarda en tu dispositivo.",
+      "manage_collections": "Gestionar",
+      "new_chapters": "Con capítulos nuevos",
+      "no_match_generic": "No hay series que cumplan el filtro seleccionado.",
+      "no_match_new_chapters": "No hay favoritas con capítulos nuevos que cumplan los filtros seleccionados.",
+      "no_match_query": "No hay series que coincidan con «{{query}}» con los filtros seleccionados.",
+      "no_match_tag": "No hay series con la etiqueta «{{tag}}» que cumplan el filtro seleccionado.",
+      "no_match_title": "Ninguna serie coincide",
+      "show_all": "Ver todas",
+      "suggestion_reason": "Por {{tags}}",
+      "suggestions_description": "Pendientes con etiquetas parecidas a las series que ya completaste.",
+      "suggestions_title": "Sugeridas para ti"
+    },
+    "part_label": {
+      "final": "Final",
+      "number": "Parte {{number}}"
+    },
+    "saved_series_count_one": "{{count}} serie guardada",
+    "saved_series_count_other": "{{count}} series guardadas",
+    "search": {
+      "clear_aria": "Borrar búsqueda",
+      "input_aria": "Buscar series",
+      "placeholder": "Busca por título o canal…"
+    },
+    "series_card": {
+      "completed_badge": "Completada",
+      "continue_aria": "Continuar {{title}}",
+      "parts_total_one": "{{count}} parte",
+      "parts_total_other": "{{count}} partes",
+      "parts_unwatched_one": "{{count}} parte por ver",
+      "parts_unwatched_other": "{{count}} partes por ver",
+      "progress_badge": "{{progress}} partes",
+      "superfavorite_sr": "Superfavorita",
+      "watched_label": "{{progress}} vistas"
+    },
+    "series_row": {
+      "status_completed": "Fin",
+      "status_planned": "Pendiente",
+      "status_watching": "Viendo"
+    },
+    "sort": {
+      "created": "Creadas",
+      "progress": "Progreso",
+      "recent": "Recientes",
+      "select_aria": "Ordenar series",
+      "title": "Título A–Z"
+    },
+    "upcoming": {
+      "subtitle": "Fechas publicadas por YouTube.",
+      "title": "Próximos capítulos"
+    },
+    "view": {
+      "cards": "Tarjetas",
+      "compact": "Lista",
+      "table": "Tabla"
+    }
+  },
+  "nav": {
+    "home": "Inicio",
+    "main_aria_label": "Navegación principal",
+    "my_list": "Mi lista",
+    "settings": "Ajustes"
+  },
+  "playback": {
+    "controls": {
+      "last_part": "Última parte",
+      "mark_and_next": "Vista y siguiente",
+      "next": "Siguiente",
+      "previous": "Anterior"
+    },
+    "description": {
+      "collapse": "Ver menos",
+      "expand": "Ver más",
+      "title": "Descripción"
+    },
+    "header": {
+      "close_aria": "Cerrar reproductor",
+      "open_youtube_aria": "Abrir en YouTube",
+      "subtitle": "{{part}} · {{channel}}"
+    },
+    "parts_list": {
+      "part_with_duration": "{{part}} · {{duration}}"
+    },
+    "player": {
+      "all_completed": "Has completado todas las partes de esta serie.",
+      "dialog_aria": "Reproductor de {{title}}",
+      "duration_suffix": "· {{duration}}",
+      "ended_no_next": "Has llegado al final de la serie. No hay más partes.",
+      "error_playback": "Este vídeo no se puede reproducir aquí (puede tener restricciones).",
+      "mark_button": "Marcar",
+      "marked": "Vista",
+      "next_part": "Siguiente parte",
+      "open_in_youtube": "Ábrelo en YouTube",
+      "part_ended": "Parte terminada.",
+      "parts_title": "Partes de la serie",
+      "watched_count_one": "{{count}} vista",
+      "watched_count_other": "{{count}} vistas"
+    },
+    "youtube_api": {
+      "load_error": "No se pudo cargar el reproductor de YouTube.",
+      "timeout_error": "YouTube no ha respondido a tiempo.",
+      "unavailable_error": "La API de YouTube no está disponible."
+    },
+    "youtube_player": {
+      "iframe_title": "Reproductor de YouTube"
+    }
+  },
+  "review": {
+    "review_updates_button": "Revisar novedades ({{count}})"
+  },
+  "series": {
+    "add_attached": {
+      "badge": "Añadiendo a una serie existente",
+      "parts_count": "{{count}} {{parts_label}} en la serie"
+    },
+    "add_draft": {
+      "analyze_fallback_error": "No se pudo analizar el enlace. Inténtalo de nuevo.",
+      "candidate_added_pending_save": "«{{title}}» se añadirá al guardar la serie.",
+      "candidate_already_in_series": "Esa parte ya está en la serie.",
+      "channel_requires_key": "Para importar un canal necesitas configurar la clave de YouTube en Ajustes.",
+      "duplicate_confirm": "«{{title}}» ya está en tu lista. ¿Quieres crear otra serie con el mismo título?",
+      "invalid_url_error": "Pega un enlace válido de YouTube (vídeo, lista de reproducción o canal).",
+      "loading_channel": "Importando los vídeos del canal…",
+      "loading_playlist": "Importando la lista de reproducción…",
+      "loading_video_manual": "Leyendo los datos del vídeo…",
+      "loading_video_with_api": "Buscando el vídeo y los capítulos en el canal y en YouTube…",
+      "playlist_requires_key": "Para importar una lista de reproducción necesitas configurar la clave de YouTube en Ajustes.",
+      "source_manual": "Modo manual",
+      "source_playlist": "Lista de reproducción",
+      "source_search": "Canal y YouTube",
+      "unrecognized_link": "No se ha reconocido el enlace de YouTube."
+    },
+    "add_error": {
+      "back": "Volver",
+      "open_settings": "Abrir Ajustes",
+      "title_add": "No se pudo añadir",
+      "title_create": "No se pudo crear la serie"
+    },
+    "add_header": {
+      "eyebrow_add": "Añadir partes",
+      "eyebrow_create": "Añadir a tu lista",
+      "title_add": "Añadir a la serie",
+      "title_create": "Crear serie nueva"
+    },
+    "add_loading": {
+      "cancel": "Cancelar",
+      "hint": "Esto puede tardar unos segundos."
+    },
+    "add_preview": {
+      "back": "Volver",
+      "existing_series_badge": "Añadiendo a serie existente",
+      "save_add_parts": "Añadir {{count}} {{parts_label}}",
+      "save_choose_option": "Elige una opción para continuar",
+      "save_series": "Guardar serie",
+      "title_help": "Si escribes un título distinto al del vídeo, el título real de YouTube se guardará como alias de búsqueda.",
+      "title_label": "Título de la serie",
+      "view_channel": "Ver canal"
+    },
+    "add_suggestion": {
+      "already_exists_body": "«{{title}}» ya existe ({{count}} {{parts_label}}). Elige una opción para continuar.",
+      "already_exists_title": "Esta serie ya parece estar en tu lista",
+      "attach_chosen": "Has elegido añadir estas partes a «{{title}}».",
+      "attach_existing": "Añadir a la existente",
+      "create_new": "Crear otra serie",
+      "create_new_inline": "Crear una serie nueva"
+    },
+    "aliases": {
+      "add": "Añadir",
+      "description": "Otros títulos con los que se publica esta serie (traducciones o títulos alternativos). Se buscarán junto al título principal al actualizar.",
+      "error_duplicate": "Ese alias ya está añadido.",
+      "error_max": "Puedes añadir hasta {{max}} alias.",
+      "error_same_as_title": "El alias no puede ser igual al título principal.",
+      "input_aria": "Nuevo alias",
+      "placeholder": "Ej. Black Rain Apocalypse",
+      "remove_aria": "Quitar alias {{alias}}",
+      "title": "Alias de búsqueda"
+    },
+    "candidate": {
+      "add": "Añadir capítulo",
+      "adding": "Añadiendo…",
+      "affinity": "{{score}}% afinidad",
+      "description_title_label": "Título en la descripción:",
+      "discard": "Descartar",
+      "final": "Final",
+      "matched_by_description": "· Por descripción",
+      "number_aria": "Número de capítulo para {{title}}",
+      "number_label": "Nº",
+      "open_on_youtube_aria": "Abrir {{title}} en YouTube",
+      "source_outside_channel": "· Fuera del canal"
+    },
+    "cover": {
+      "change_cover": "Cambiar portada",
+      "choose_cover": "Elige la portada",
+      "favorite_add_aria": "Añadir a favoritas",
+      "favorite_remove_aria": "Quitar de favoritas",
+      "hide_covers": "Ocultar portadas",
+      "lightbox_alt": "Portada de {{title}}",
+      "lightbox_aria": "Portada de {{title}}",
+      "lightbox_close_overlay_aria": "Cerrar portada",
+      "parts_badge": "{{watched}}/{{total}} partes",
+      "superfavorite_active_title": "Superfavorita: se revisa siempre al actualizar favoritas",
+      "superfavorite_add_aria": "Marcar como superfavorita",
+      "superfavorite_inactive_title": "Marcar como superfavorita",
+      "superfavorite_note": "Superfavorita: se revisa siempre al actualizar favoritas.",
+      "superfavorite_remove_aria": "Quitar de superfavoritas",
+      "use_cover_aria": "Usar la portada de {{label}}",
+      "view_cover": "Ver portada"
+    },
+    "draft_parts": {
+      "already_in_series": "Ya en la serie",
+      "candidates_help": "Encontrados en el canal y en todo YouTube, también por los alias, el título de la descripción y sus sinónimos. Revisa el número y añade solo los que sean de esta serie.",
+      "candidates_title": "Posibles capítulos ({{count}})",
+      "empty_body": "Prueba con otro enlace o añade las partes a mano desde la serie.",
+      "empty_title": "No hay partes",
+      "select_all": "Seleccionar todas",
+      "title": "Partes encontradas",
+      "unselect_all": "Quitar todas"
+    },
+    "footer": {
+      "add_parts": "Añadir partes a esta serie",
+      "delete": "Borrar serie",
+      "delete_confirm": "Pulsa otra vez para borrar la serie",
+      "share": "Compartir serie"
+    },
+    "history": {
+      "candidate_added": "Se añadió «{{title}}».",
+      "marked_unwatched": "Parte marcada como no vista.",
+      "marked_watched": "Parte marcada como vista.",
+      "part_moved": "Parte movida de la posición {{from}} a {{to}}.",
+      "part_removed": "Una parte fue eliminada.",
+      "parts_added": "Se añadieron {{count}} {{parts_label}}.",
+      "parts_reordered": "Se reordenaron {{count}} partes.",
+      "play_started": "Reproducción iniciada en la parte {{part_number}}.",
+      "position_saved": "Posición guardada en {{time}}.",
+      "series_created": "Serie creada.",
+      "series_deleted": "La serie fue eliminada.",
+      "unavailable_parts_removed": "Se quitaron las partes no disponibles."
+    },
+    "meta": {
+      "channel_label_one": "Canal",
+      "channel_label_other": "Canales",
+      "channel_parts_count": "{{count}} {{chapter_label}}",
+      "origin_country_aria": "País de origen de la serie",
+      "origin_country_label": "País de origen",
+      "published_on": "Publicada el {{date}}",
+      "status_label": "Estado",
+      "status_reset_warning": "Marcar como «{{status_label}}» borra el progreso de las {{count}} partes vistas. Pulsa otra vez para confirmar."
+    },
+    "normalization": {
+      "untitled_fallback": "Serie sin título"
+    },
+    "origin": {
+      "cn": "China",
+      "jp": "Japón",
+      "kr": "Corea del Sur",
+      "other": "Otro",
+      "ph": "Filipinas",
+      "th": "Tailandia",
+      "tr": "Turquía",
+      "tw": "Taiwán",
+      "unknown": "Desconocido"
+    },
+    "parts": {
+      "add_parts": "Añadir partes",
+      "availability_error": "No se pudo comprobar la disponibilidad. Inténtalo de nuevo.",
+      "availability_none": "No se encontraron partes no disponibles.",
+      "availability_removed_one": "Se quitó 1 parte no disponible.",
+      "availability_removed_other": "Se quitaron {{count}} partes no disponibles.",
+      "check_availability": "Comprobar disponibilidad",
+      "checking_availability": "Comprobando…",
+      "empty_body": "Añade un vídeo o una lista de reproducción para empezar.",
+      "empty_title": "Esta serie no tiene partes",
+      "mark_unwatched_aria": "Marcar {{part_label}} como no vista",
+      "mark_watched_aria": "Marcar {{part_label}} como vista",
+      "move_down_aria": "Mover {{part_label}} hacia abajo",
+      "move_down_title": "Mover hacia abajo",
+      "move_up_aria": "Mover {{part_label}} hacia arriba",
+      "move_up_title": "Mover hacia arriba",
+      "remove_part_aria": "Quitar {{part_label}} de la serie",
+      "remove_part_confirm_title": "Pulsa otra vez para quitarla de la serie",
+      "remove_part_inline_confirm": "Pulsa otra vez la papelera para quitar {{part_label}} de la serie.",
+      "remove_part_title": "Quitar de la serie",
+      "remove_unavailable_cancel": "Cancelar",
+      "remove_unavailable_confirm_one": "Confirmar quitar 1 parte",
+      "remove_unavailable_confirm_other": "Confirmar quitar {{count}} partes",
+      "remove_unavailable_one": "Quitar parte no disponible",
+      "remove_unavailable_other": "Quitar partes no disponibles",
+      "reorder": "Ordenar",
+      "reorder_apply": "Aplicar orden",
+      "reorder_cancel": "Cancelar",
+      "reorder_help": "Asigna la posición deseada a cada parte.",
+      "reorder_title": "Ordenar partes",
+      "title": "Partes",
+      "unavailable_badge": "No disponible",
+      "unavailable_notice": "{{message}} Puedes quitarlas o refrescar la serie para buscar reemplazos.",
+      "unavailable_notice_one": "Hay 1 parte no disponible en YouTube.",
+      "unavailable_notice_other": "Hay {{count}} partes no disponibles en YouTube."
+    },
+    "personal_note": {
+      "description": "Nota personal y puntuación. Se guarda en este dispositivo, en las copias de seguridad y en Google Drive si lo tienes conectado.",
+      "note_label": "Nota corta",
+      "note_placeholder": "Qué te ha parecido, por dónde vas, etc.",
+      "rating_value": "{{rating}}/5",
+      "star_aria": "{{count}} {{star_label}}",
+      "title": "Tu valoración"
+    },
+    "playback": {
+      "continue": "Continuar en {{part_label}}",
+      "restart": "Volver a ver desde el principio",
+      "resume_with_time": "Reanudar {{part_label}} en {{time}}",
+      "start": "Empezar la serie"
+    },
+    "refresh": {
+      "action": "Actualizar serie",
+      "added_extra_candidates_one": "Además hay 1 posible capítulo para revisar.",
+      "added_extra_candidates_other": "Además hay {{count}} posibles capítulos para revisar.",
+      "added_one": "1 capítulo nuevo",
+      "added_other": "{{count}} capítulos nuevos",
+      "added_pending_sync": "{{noun}} {{verb}}. Se sincronizará con Google Drive en la próxima sincronización.{{extra}}{{warnings}}",
+      "added_synced": "{{noun}} {{verb}} y sincronizado con Google Drive.{{extra}}{{warnings}}",
+      "added_verb_one": "añadido",
+      "added_verb_other": "añadidos",
+      "candidate_add_error_fallback": "No se pudo añadir el capítulo. Inténtalo de nuevo.",
+      "candidate_added_pending_sync": "Capítulo añadido. Esta coincidencia mejorará futuras sugerencias de la serie y se sincronizará con Google Drive.",
+      "candidate_added_synced": "Capítulo añadido y sincronizado. Esta coincidencia mejorará futuras sugerencias de la serie.",
+      "candidates_help": "Hemos buscado por el título, los alias, el título real de la descripción y sus sinónimos. Revisa el número y añádelos solo si son de esta serie.",
+      "candidates_only_one": "No hay coincidencias exactas. Revisa 1 posible capítulo más abajo y valídalos manualmente.{{warnings}}",
+      "candidates_only_other": "No hay coincidencias exactas. Revisa {{count}} posibles capítulos más abajo y valídalos manualmente.{{warnings}}",
+      "candidates_title": "Posibles capítulos ({{count}})",
+      "error_fallback": "No se pudo actualizar la serie. Inténtalo de nuevo.",
+      "last_auto_review": "Última revisión automática: {{date}}.",
+      "no_news": "No se han encontrado capítulos nuevos ni candidatos.{{warnings}}",
+      "searching": "Buscando capítulos nuevos…",
+      "semantic_disabled": "Similitud semántica desactivada: no se configuró el servicio de IA al compilar esta app."
+    },
+    "refresh_actions": {
+      "quota_exceeded": "Cuota diaria de búsquedas de YouTube agotada; se reinicia sobre las 09:00 (hora peninsular española).",
+      "youtube_not_configured": "Configura la clave de YouTube en Ajustes para buscar capítulos nuevos."
+    },
+    "review_notice": {
+      "body_one": "Esta serie tiene novedades y queda 1 serie por revisar.",
+      "body_other": "Esta serie tiene novedades y quedan {{count}} series por revisar.",
+      "review_next": "Revisar siguiente serie"
+    },
+    "share": {
+      "text": "Serie compartida desde {{app_name}}"
+    },
+    "sheet_header": {
+      "eyebrow_complete": "Completada",
+      "eyebrow_default": "Tu serie"
+    },
+    "similar": {
+      "description": "Basado en géneros, etiquetas, país y título.",
+      "title": "Más como esta serie"
+    },
+    "stats": {
+      "duration_caption_none": "Sin datos",
+      "duration_caption_partial": "Duración parcial",
+      "duration_caption_total": "Duración",
+      "duration_unknown": "—",
+      "parts": "Partes",
+      "parts_with_total": "Partes (de total)",
+      "watched": "Vistas"
+    },
+    "status": {
+      "completed": {
+        "description": "Series que ya has terminado",
+        "label": "Completadas"
+      },
+      "planned": {
+        "description": "Series guardadas para empezar",
+        "label": "Pendientes"
+      },
+      "watching": {
+        "description": "Series que ya has empezado",
+        "label": "En curso"
+      }
+    },
+    "title_editor": {
+      "description": "Cambia el título que ves en tu lista. Los títulos reales de YouTube de sus vídeos se añadirán como alias para que la búsqueda siga encontrándolos.",
+      "input_aria": "Título de la serie",
+      "min_length_error": "El título debe tener al menos 2 caracteres.",
+      "save": "Guardar",
+      "section_title": "Título de la serie",
+      "updated_message": "Título actualizado. Los títulos de YouTube de sus vídeos se guardarán como alias."
+    },
+    "youtube_form": {
+      "configure_key": "Configurar clave",
+      "help_add": "Pega el enlace de la parte nueva, de una lista o de un canal. Las partes que ya están en la serie se marcarán como «Ya en la serie» y no se duplicarán.",
+      "help_create": "Acepta vídeos, Shorts, listas de reproducción y canales. Si pegas una lista o un canal, podrás elegir qué vídeos importar.",
+      "no_api_key_warning": "Sin clave de YouTube solo podemos añadir un vídeo cada vez. Configura la clave para buscar todas las partes automáticamente.",
+      "paste": "Pegar",
+      "submit_add": "Buscar partes nuevas",
+      "submit_create": "Buscar partes",
+      "url_label": "Enlace de YouTube",
+      "url_placeholder": "https://youtube.com/watch?v=…"
+    }
+  },
+  "settings": {
+    "about": {
+      "description": "Encuentra todas las partes de tus historias de YouTube y continúa donde lo dejaste. Tus series y tu progreso se guardan en este dispositivo y, si conectas Google Drive, también en tu cuenta.",
+      "version": "Versión {{version}} · PWA"
+    },
+    "account": {
+      "eyebrow": "Tu cuenta",
+      "google": {
+        "description": "Conecta tu cuenta para sincronizar tus series entre dispositivos con una carpeta privada de Google Drive.",
+        "permission_note": "Se pedirá permiso para guardar un archivo privado de CdramaList en tu Drive. La app no puede ver el resto de tus archivos.",
+        "sign_out": "Salir",
+        "title": "Cuenta de Google"
+      },
+      "google_account": "Cuenta de Google",
+      "sign_in_google": "Inicia sesión con Google",
+      "status": {
+        "active": "Sincronización activa",
+        "local_only": "Solo en este dispositivo",
+        "pending_upload": "Cambios pendientes de subir"
+      },
+      "title": "Cuenta y sincronización"
+    },
+    "api_key": {
+      "description": "Con una clave gratuita de YouTube Data API v3, la app busca las partes en el canal y las ordena por ti.",
+      "hide_key": "Ocultar clave",
+      "key_label": "Clave de API de YouTube",
+      "key_placeholder": "AIza…",
+      "locked_dev": "Búsqueda automática configurada por la aplicación.",
+      "locked_worker": "Búsqueda automática gestionada por el Worker de Cloudflare.",
+      "proxy_missing": "Este despliegue no tiene configurado el proxy de YouTube.",
+      "save_key": "Guardar clave",
+      "saved": "Clave guardada",
+      "show_key": "Mostrar clave",
+      "storage_note": "La clave se guarda solo en este dispositivo y nunca se sube a Google Drive.",
+      "title": "Búsqueda automática",
+      "usage_count": "Consultas de YouTube hoy (estimación local): {{count}}{{last_request_suffix}}."
+    },
+    "common": {
+      "busy": "Un momento…",
+      "cancel": "Cancelar",
+      "delete": "Borrar"
+    },
+    "data": {
+      "error_format_unrecognized": "Formato no reconocido",
+      "error_no_valid_series": "Sin series válidas",
+      "export": "Exportar",
+      "export_diagnostics": "Exportar diagnóstico",
+      "export_encrypted": "Exportar cifrado",
+      "export_filename": "cdramalist-{{date}}{{encrypted_suffix}}.json",
+      "export_tip": "Exporta una copia antes de borrar los datos del navegador o cambiar de dispositivo.",
+      "import": "Importar",
+      "import_encrypted": "Importar cifrado",
+      "import_encrypted_error": "No se pudo importar la copia cifrada. Comprueba la contraseña y que el archivo es una copia cifrada de CdramaList.",
+      "import_error": "No se pudo importar el archivo. Asegúrate de que es una copia exportada por CdramaList.",
+      "import_links": "Importar enlaces",
+      "import_success_one": "Se ha importado {{count}} serie.",
+      "import_success_other": "Se han importado {{count}} series.",
+      "importing": "Importando…",
+      "links_import_error": "No se pudieron importar los enlaces.",
+      "links_import_error_message": "{{message}}",
+      "links_imported_one": "{{count}} enlace importado.",
+      "links_imported_other": "{{count}} enlaces importados.",
+      "links_invalid_link": "Hay un enlace de YouTube no válido.",
+      "links_label": "Enlaces de YouTube",
+      "links_no_links": "Añade al menos un enlace de YouTube.",
+      "links_placeholder": "https://youtube.com/watch?v=...\nhttps://youtube.com/playlist?list=...",
+      "links_proxy_channel_required": "Necesitas el proxy de YouTube para importar canales.",
+      "links_proxy_playlist_required": "Necesitas el proxy de YouTube para importar listas.",
+      "links_unrecognized": "No se ha reconocido el enlace.",
+      "passphrase": {
+        "confirm_label": "Repetir contraseña",
+        "export_description": "Elige una contraseña. Sin ella no podrás restaurar la copia.",
+        "export_title": "Cifrar copia",
+        "hide_password": "Ocultar contraseña",
+        "import_description": "Introduce la contraseña con la que se creó la copia.",
+        "import_title": "Abrir copia cifrada",
+        "mismatch": "Las contraseñas no coinciden.",
+        "password_label": "Contraseña",
+        "show_password": "Mostrar contraseña",
+        "submit_export": "Cifrar y descargar"
+      },
+      "reset_button": "Borrar series y progreso",
+      "reset_confirm": "¿Seguro que quieres borrar todas tus series y tu progreso? Se guardará una copia local para poder deshacerlo.",
+      "reset_confirm_with_sync": "¿Seguro que quieres borrar todas tus series y tu progreso? Se guardará una copia local para poder deshacerlo. Si la sincronización automática está activa, también se borrarán en la nube.",
+      "snapshot_label": {
+        "import": "importación",
+        "reset": "borrado",
+        "restore": "restauración desde Drive"
+      },
+      "snapshot_notice": "Copia local guardada antes de la última {{label}} ({{datetime}}).",
+      "stat_parts_watched": "Partes vistas",
+      "stat_series": "Series",
+      "title": "Mis datos",
+      "undo_button": "Deshacer última {{label}}",
+      "undo_confirm": "¿Restaurar la copia local guardada antes del último cambio?",
+      "undo_no_snapshot": "No hay ninguna copia local para deshacer."
+    },
+    "drive_guide": {
+      "step_add_scope": "En la pantalla de consentimiento OAuth, añade el permiso {{scope}}.",
+      "step_client_id": "Usa el mismo Client ID de tipo «Aplicación web» que ya utiliza la app.",
+      "step_enable_api": "En Google Cloud, activa la Google Drive API.",
+      "step_test_user": "Añade tu correo como usuario de prueba mientras la app esté en modo pruebas.",
+      "title": "Cómo activar Google Drive (5 minutos)"
+    },
+    "history": {
+      "action": {
+        "added": "Partes añadidas",
+        "created": "Serie creada",
+        "moved": "Partes reordenadas",
+        "progress": "Progreso actualizado",
+        "removed": "Partes eliminadas"
+      },
+      "description": "Últimos cambios guardados en este dispositivo.",
+      "empty": "Todavía no hay cambios registrados.",
+      "entry_title": "{{action}} · {{series_title}}",
+      "title": "Historial reciente"
+    },
+    "install": {
+      "description": "Añade CdramaList a tu pantalla de inicio y ábrela como una app nativa.",
+      "fallback": "Abre el menú del navegador y elige «Añadir a pantalla de inicio» para usar la app como una aplicación nativa.",
+      "install_button": "Instalar en el móvil",
+      "title": "Instalación"
+    },
+    "offline": {
+      "connected_description": "La app puede consultar YouTube y sincronizar Google Drive.",
+      "connected_title": "Conexión disponible",
+      "disconnected_description": "Puedes consultar tu biblioteca y exportar una copia. YouTube y Drive requieren conexión.",
+      "disconnected_title": "Modo sin conexión",
+      "export_data": "Exportar datos",
+      "open_library": "Abrir biblioteca"
+    },
+    "parts": {
+      "description": "La detección automática busca en el canal y reconoce títulos como «Parte 2», «P2», «2/5», «Capítulo 2» o «Final». Si un canal no numera las partes, puedes añadirlas a mano desde la serie.",
+      "title": "Sobre las partes"
+    },
+    "playback": {
+      "auto_next": "Siguiente automáticamente",
+      "auto_next_description": "Al terminar una parte, pasa a la siguiente.",
+      "description": "Controla qué pasa cuando termina una parte.",
+      "title": "Reproducción"
+    },
+    "statistics": {
+      "average_rating": "Valoración media {{rating}}",
+      "completed_series": "Series completadas",
+      "countries": "Países",
+      "description": "Resumen de tu biblioteca personal.",
+      "duration_hours_minutes": "{{hours}} h {{minutes}} min",
+      "duration_minutes": "{{minutes}} min",
+      "favorite_series_one": "{{count}} favorita",
+      "favorite_series_other": "{{count}} favoritas",
+      "no_ratings": "Sin valoraciones",
+      "parts_watched": "Partes vistas",
+      "time_watched": "Tiempo visto",
+      "title": "Tus estadísticas"
+    },
+    "sync": {
+      "auto_label": "Sincronización automática",
+      "auto_off": "Desactivada: usa los botones manuales.",
+      "auto_on": "Activa: los cambios se suben solos.",
+      "cleanup_parts_unavailable_one": "{{count}} parte marcada como no disponible",
+      "cleanup_parts_unavailable_other": "{{count}} partes marcadas como no disponibles",
+      "cleanup_result": "{{series_removed}}{{parts_suffix}}",
+      "cleanup_series_removed_one": "{{count}} serie eliminada",
+      "cleanup_series_removed_other": "{{count}} series eliminadas",
+      "conflict": {
+        "column_combined": "Combinado",
+        "column_drive": "Drive",
+        "column_local": "Local",
+        "counts": "{{series_count}} {{series_label}} · {{tags_count}} {{tags_label}} · {{collections_count}} {{collections_label}}",
+        "description": "Se han detectado cambios por ambos lados desde la última sincronización. Elige qué datos conservar; no se sobrescribirá nada sin tu decisión.",
+        "keep_local": "Mantener este dispositivo",
+        "merge": "Combinar cambios",
+        "remote_note": "“Usar Google Drive” guarda antes una copia local que podrás deshacer desde Ajustes → Mis datos.",
+        "title": "Cambios diferentes en este dispositivo y en Google Drive",
+        "use_remote": "Usar Google Drive"
+      },
+      "connect": "Conectar con Google Drive",
+      "connect_explanation": "Conecta tu cuenta de Google para activar la sincronización entre dispositivos.",
+      "connected_account_label": "Cuenta conectada",
+      "connecting": "Conectando…",
+      "count": {
+        "collections_one": "{{count}} colección",
+        "collections_other": "{{count}} colecciones",
+        "series_one": "{{count}} serie",
+        "series_other": "{{count}} series",
+        "tags_one": "{{count}} etiqueta",
+        "tags_other": "{{count}} etiquetas"
+      },
+      "description": "Tus series se guardan en cdramalist.json dentro de la carpeta privada de la app en tu Drive.",
+      "disconnect": "Desconectar Google Drive",
+      "download": "Bajar",
+      "last_cleanup": "Última comprobación de vídeos: {{datetime}}{{result_suffix}}",
+      "last_sync": "Última sincronización: {{datetime}}",
+      "missing_client_id": "Falta configurar VITE_GOOGLE_CLIENT_ID. Consulta el README para activar Google Drive.",
+      "modes_note": "Sincronizar combina ambos lados. Subir reemplaza la nube con este dispositivo y Bajar reemplaza este dispositivo con la nube.",
+      "never_cleaned": "Comprobación de vídeos: todavía no se ha realizado.",
+      "never_synced": "Todavía no se ha sincronizado.",
+      "privacy_note": "Los datos se guardan en la carpeta privada appDataFolder de tu Google Drive. CdramaList solo puede acceder a sus propios archivos, no al resto de tu Drive.",
+      "reconnect": "Reconectar Google Drive",
+      "session_expired": "La sesión de Google ha caducado. Vuelve a conectar para reanudar la sincronización.",
+      "status": {
+        "conflict": "Conflicto",
+        "connected": "Conectado",
+        "disconnected": "Sin conectar",
+        "error": "Error",
+        "pending_changes": "Cambios pendientes",
+        "syncing": "Sincronizando…"
+      },
+      "sync_now": "Sincronizar y combinar",
+      "title": "Sincronización en Google Drive",
+      "upload": "Subir"
+    },
+    "view": {
+      "eyebrow": "Preferencias y datos",
+      "footer": "CdramaList v{{version}} · Hecho con React, Vite, Zustand y Tailwind CSS",
+      "title": "Ajustes"
+    }
+  },
+  "sync": {
+    "auth": {
+      "account_mismatch": "La cuenta de Google no coincide con la cuenta conectada. Vuelve a iniciar sesión con la cuenta correcta.",
+      "missing_client_id": "Falta configurar el Client ID de Google."
+    },
+    "backup": {
+      "format_incompatible": "Formato cifrado no compatible",
+      "format_unrecognized": "Formato cifrado no reconocido"
+    },
+    "cleanup": {
+      "auto_tagged_one": "Se autoetiquetaron {{count}} serie pendiente.",
+      "auto_tagged_other": "Se autoetiquetaron {{count}} series pendientes.",
+      "marked_parts_one": "Se marcaron {{count}} parte no disponible.",
+      "marked_parts_other": "Se marcaron {{count}} partes no disponibles.",
+      "note_suffix": "{{notes}}",
+      "removed_series_one": "Se eliminaron {{count}} serie cuyos vídeos ya no están disponibles.",
+      "removed_series_other": "Se eliminaron {{count}} series cuyos vídeos ya no están disponibles."
+    },
+    "conflict": {
+      "detected": "Hay cambios en este dispositivo y en Google Drive. Elige cómo resolverlos.",
+      "resolved_local": "Conflicto resuelto manteniendo los datos de este dispositivo.",
+      "resolved_merge": "Conflicto resuelto combinando los cambios.",
+      "resolved_remote": "Conflicto resuelto usando los datos de Google Drive."
+    },
+    "connect_missing_client_id": "Falta configurar el Client ID de Google en la aplicación.",
+    "disconnect_confirm": "Se desconectará Google Drive en este dispositivo. El archivo de tu Drive no se borra. ¿Continuar?",
+    "disconnect_success": "Sincronización con Google Drive desconectada.",
+    "download_confirm": "Se reemplazarán tus {{local_count}} series locales por las {{remote_count}} de Google Drive. ¿Continuar?",
+    "download_no_data": "Todavía no hay datos en Google Drive.",
+    "download_success_one": "Descargada {{count}} serie de Google Drive.",
+    "download_success_other": "Descargadas {{count}} series de Google Drive.",
+    "drive_disconnected": "Drive no conectado",
+    "drive_error": "Error de conexión con Drive",
+    "drive_pending": "Cambios pendientes de sincronizar con Drive",
+    "drive_synced": "Sincronizado con Drive",
+    "drive_syncing": "Sincronizando con Drive",
+    "error": {
+      "auth_expired": "La sesión de Google ha caducado. Vuelve a conectar con Google Drive.",
+      "file_not_found": "No se encontró el archivo de sincronización en Google Drive.",
+      "http_status": "Google Drive respondió con el código {{status}}.",
+      "invalid_json": "El archivo de Google Drive no contiene JSON válido.",
+      "invalid_snapshot_format": "El archivo de Google Drive no tiene el formato de CdramaList.",
+      "missing_file_id": "Google Drive no devolvió el identificador del archivo.",
+      "network": "No se pudo conectar con Google Drive. Revisa tu conexión.",
+      "permission_denied": "Google Drive no ha autorizado el acceso. Comprueba que la API de Drive está activada y que concediste el permiso drive.appdata.",
+      "unexpected": "No se pudo completar la sincronización con Google Drive."
+    },
+    "google": {
+      "account_data_missing": "Google no devolvió los datos de la cuenta.",
+      "account_read_error": "No se pudo leer la cuenta de Google.",
+      "authorize_failed": "No se pudo autorizar el acceso a Google Drive.",
+      "authorize_retry": "No se pudo autorizar el acceso a Google Drive. Inténtalo de nuevo.",
+      "connection_error": "No se pudo conectar con Google. Revisa tu conexión.",
+      "init_failed": "No se pudo inicializar Google.",
+      "oauth2_unavailable": "Google no ofrece autorización OAuth2 en este navegador.",
+      "script_load_failed": "No se pudo cargar Google.",
+      "script_timeout": "Google no ha respondido a tiempo. Revisa tu conexión.",
+      "session_expired": "La sesión de Google Drive ha caducado. Vuelve a conectar para reanudar la sincronización.",
+      "session_renew_failed": "No se pudo renovar la sesión de Google Drive: {{reason}}. Vuelve a conectar para reanudar la sincronización."
+    },
+    "local_snapshot": {
+      "idb_error": "Error de IndexedDB.",
+      "open_failed": "No se pudo abrir IndexedDB."
+    },
+    "sync_success_remote_one": "Sincronizada {{count}} serie con Google Drive.{{cleanup_note}}",
+    "sync_success_remote_other": "Sincronizadas {{count}} series con Google Drive.{{cleanup_note}}",
+    "sync_success_upload_one": "Subida {{count}} serie a Google Drive.{{cleanup_note}}",
+    "sync_success_upload_other": "Subidas {{count}} series a Google Drive.{{cleanup_note}}",
+    "upload_confirm_one": "Se reemplazará el archivo de Google Drive con tu {{count}} serie local. ¿Continuar?",
+    "upload_confirm_other": "Se reemplazará el archivo de Google Drive con tus {{count}} series locales. ¿Continuar?",
+    "upload_success": "Google Drive actualizado con las series de este dispositivo."
+  },
+  "tags": {
+    "chips": {
+      "hidden_count": "+{{count}}",
+      "remove": "Quitar la etiqueta {{name}}"
+    },
+    "error": {
+      "create_failed": "No se pudo crear la etiqueta."
+    },
+    "filter": {
+      "all": "Todas",
+      "manage": "Gestionar"
+    },
+    "manager": {
+      "cancel_aria_label": "Cancelar",
+      "create_button": "Crear",
+      "delete_aria_label": "Borrar {{name}}",
+      "delete_confirm_aria_label": "Confirmar borrado de {{name}}",
+      "delete_confirm_message": "Se quitará la etiqueta «{{name}}» de {{series_count}}. Pulsa la papelera otra vez para confirmar.",
+      "empty": "Aún no hay etiquetas. Crea una para agrupar series por temática, género o lo que prefieras.",
+      "eyebrow": "Organiza tu lista",
+      "new_aria_label": "Nueva etiqueta",
+      "new_placeholder": "Nueva etiqueta…",
+      "rename_aria_label": "Renombrar {{name}}",
+      "rename_input_aria_label": "Nuevo nombre para {{name}}",
+      "save_name_aria_label": "Guardar nombre",
+      "series_count_one": "1 serie",
+      "series_count_other": "{{count}} series",
+      "series_count_zero": "Sin series",
+      "title": "Etiquetas"
+    },
+    "picker": {
+      "create_aria_label": "Crear etiqueta",
+      "empty": "Todavía no hay etiquetas. Crea la primera aquí abajo.",
+      "new_aria_label": "Nueva etiqueta",
+      "new_placeholder": "Nueva etiqueta…",
+      "section_label": "Etiquetas"
+    },
+    "validation": {
+      "duplicate_name": "Ya existe una etiqueta con ese nombre.",
+      "name_required": "Escribe un nombre para la etiqueta."
+    }
+  }
+}

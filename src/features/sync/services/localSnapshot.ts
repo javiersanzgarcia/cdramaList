@@ -3,6 +3,7 @@ import type { Series } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
 import type { SeriesCollection } from '@/features/library/types'
 import type { SeriesHistoryEntry } from '@/features/series/types'
+import { t } from '@/i18n'
 
 export type LocalSnapshotLabel = 'import' | 'restore' | 'reset'
 
@@ -30,14 +31,16 @@ function openDb(): Promise<IDBDatabase> {
       }
     }
     request.onsuccess = () => resolve(request.result)
-    request.onerror = () => reject(request.error ?? new Error('No se pudo abrir IndexedDB.'))
+    request.onerror = () =>
+      reject(request.error ?? new Error(t('sync.local_snapshot.open_failed')))
   })
 }
 
 function requestToPromise<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     request.onsuccess = () => resolve(request.result)
-    request.onerror = () => reject(request.error ?? new Error('Error de IndexedDB.'))
+    request.onerror = () =>
+      reject(request.error ?? new Error(t('sync.local_snapshot.idb_error')))
   })
 }
 
@@ -52,8 +55,8 @@ async function withStore<T>(
     const result = await requestToPromise(run(store))
     await new Promise<void>((resolve, reject) => {
       tx.oncomplete = () => resolve()
-      tx.onerror = () => reject(tx.error ?? new Error('Error de IndexedDB.'))
-      tx.onabort = () => reject(tx.error ?? new Error('Error de IndexedDB.'))
+      tx.onerror = () => reject(tx.error ?? new Error(t('sync.local_snapshot.idb_error')))
+      tx.onabort = () => reject(tx.error ?? new Error(t('sync.local_snapshot.idb_error')))
     })
     return result
   } finally {

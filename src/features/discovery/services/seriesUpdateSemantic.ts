@@ -14,6 +14,7 @@ import {
   writeCachedAiOrigin
 } from '@/features/discovery/services/originAiCache'
 import { shouldRedetectOriginCountry } from '@/features/series/services/origin'
+import { t } from '@/i18n'
 import {
   MAX_FINGERPRINT_CANDIDATES,
   MAX_SEMANTIC_CANDIDATES,
@@ -185,7 +186,9 @@ export async function analyzeSeriesUpdateSemantic({
     }
   } catch (cause) {
     const detail =
-      cause instanceof Error ? cause.message : 'Error desconocido al consultar el servicio semántico.'
+      cause instanceof Error
+        ? cause.message
+        : t('discovery.series_update_semantic.unknown_error')
     const safeDetail = detail.slice(0, SERIES_UPDATE_MAX_ERROR_LENGTH)
     warnings.push(
       `No se pudo analizar la similitud semántica (${safeDetail}); se usarán las coincidencias habituales.`

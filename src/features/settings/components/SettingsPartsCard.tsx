@@ -1,5 +1,6 @@
 import type React from 'react'
 import * as Icon from '@/components/Icons'
+import { t } from '@/i18n'
 
 export const SettingsPartsCard: React.FC = () => {
   return (
@@ -9,11 +10,11 @@ export const SettingsPartsCard: React.FC = () => {
           <Icon.Info className="size-5" />
         </div>
         <div>
-          <h2 className="text-sm font-semibold text-ink-strong">Sobre las partes</h2>
+          <h2 className="text-sm font-semibold text-ink-strong">
+            {t('settings.parts.title')}
+          </h2>
           <p className="mt-1 text-xs leading-relaxed text-ink-subtle">
-            La detección automática busca en el canal y reconoce títulos como «Parte 2», «P2»,
-            «2/5», «Capítulo 2» o «Final». Si un canal no numera las partes, puedes añadirlas a
-            mano desde la serie.
+            {t('settings.parts.description')}
           </p>
         </div>
       </div>

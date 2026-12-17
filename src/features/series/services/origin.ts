@@ -1,4 +1,5 @@
 import type { Series, SeriesOriginCountry } from '@/features/series/types'
+import { t } from '@/i18n'
 
 interface OriginCountryOption {
   value: SeriesOriginCountry
@@ -7,15 +8,15 @@ interface OriginCountryOption {
 }
 
 export const ORIGIN_COUNTRY_OPTIONS: OriginCountryOption[] = [
-  { value: 'CN', label: 'China', shortLabel: 'CN' },
-  { value: 'KR', label: 'Corea del Sur', shortLabel: 'KR' },
-  { value: 'JP', label: 'Japón', shortLabel: 'JP' },
-  { value: 'TH', label: 'Tailandia', shortLabel: 'TH' },
-  { value: 'TR', label: 'Turquía', shortLabel: 'TR' },
-  { value: 'PH', label: 'Filipinas', shortLabel: 'PH' },
-  { value: 'TW', label: 'Taiwán', shortLabel: 'TW' },
-  { value: 'other', label: 'Otro', shortLabel: 'Otro' },
-  { value: 'unknown', label: 'Desconocido', shortLabel: '?' }
+  { value: 'CN', label: t('series.origin.cn'), shortLabel: 'CN' },
+  { value: 'KR', label: t('series.origin.kr'), shortLabel: 'KR' },
+  { value: 'JP', label: t('series.origin.jp'), shortLabel: 'JP' },
+  { value: 'TH', label: t('series.origin.th'), shortLabel: 'TH' },
+  { value: 'TR', label: t('series.origin.tr'), shortLabel: 'TR' },
+  { value: 'PH', label: t('series.origin.ph'), shortLabel: 'PH' },
+  { value: 'TW', label: t('series.origin.tw'), shortLabel: 'TW' },
+  { value: 'other', label: t('series.origin.other'), shortLabel: t('series.origin.other') },
+  { value: 'unknown', label: t('series.origin.unknown'), shortLabel: '?' }
 ]
 
 const ORIGIN_VALUES = new Set<SeriesOriginCountry>(
@@ -31,7 +32,8 @@ export function normalizeOriginCountry(value: unknown): SeriesOriginCountry | un
 
 export function originCountryLabel(value: SeriesOriginCountry | undefined): string {
   return (
-    ORIGIN_COUNTRY_OPTIONS.find((option) => option.value === value)?.label ?? 'Desconocido'
+    ORIGIN_COUNTRY_OPTIONS.find((option) => option.value === value)?.label ??
+    t('series.origin.unknown')
   )
 }
 

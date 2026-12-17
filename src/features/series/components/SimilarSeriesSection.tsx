@@ -2,6 +2,7 @@ import type React from 'react'
 import type { Series } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
 import { SeriesCard } from '@/features/library/components/SeriesCard'
+import { t } from '@/i18n'
 
 interface SimilarSeriesSectionProps {
   series: Series[]
@@ -22,10 +23,8 @@ export const SimilarSeriesSection: React.FC<SimilarSeriesSectionProps> = ({
 
   return (
     <section className="mt-4 rounded-3xl border border-line bg-surface/60 p-3">
-      <p className="text-sm font-semibold text-ink-strong">Más como esta serie</p>
-      <p className="mt-0.5 text-[11px] text-ink-subtle">
-        Basado en géneros, etiquetas, país y título.
-      </p>
+      <p className="text-sm font-semibold text-ink-strong">{t('series.similar.title')}</p>
+      <p className="mt-0.5 text-[11px] text-ink-subtle">{t('series.similar.description')}</p>
       <div className="mt-3 grid grid-cols-2 gap-3">
         {series.map((item) => (
           <SeriesCard

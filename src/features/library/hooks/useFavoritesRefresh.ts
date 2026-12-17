@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { FavoritesMessage, FavoritesRefreshResult } from '@/features/library/types'
+import { t } from '@/i18n'
 
 interface UseFavoritesRefreshOptions {
   onRefreshFavorites: () => Promise<FavoritesRefreshResult>
@@ -27,28 +28,20 @@ export function useFavoritesRefresh({ onRefreshFavorites }: UseFavoritesRefreshO
 
       const lines: string[] = []
       if (result.updated > 0) {
-        lines.push(
-          `Novedades en ${result.updated} ${result.updated === 1 ? 'serie' : 'series'}.`
-        )
+        lines.push(t('library.favorites_refresh.updated', { count: result.updated }))
       } else if (result.failed > 0) {
-        lines.push(
-          `No se ${result.failed === 1 ? 'pudo revisar 1 serie' : `pudieron revisar ${result.failed} series`}. Ninguna tiene novedades.`
-        )
+        lines.push(t('library.favorites_refresh.review_failed', { count: result.failed }))
       } else {
-        lines.push('No hay capítulos nuevos ni candidatos en tus favoritas.')
+        lines.push(t('library.favorites_refresh.no_updates'))
       }
       if (result.skipped > 0) {
-        lines.push(
-          `Se omitieron ${result.skipped} ${result.skipped === 1 ? 'favorita ya revisada recientemente' : 'favoritas ya revisadas recientemente'}.`
-        )
+        lines.push(t('library.favorites_refresh.skipped', { count: result.skipped }))
       }
       if (result.remaining > 0) {
-        lines.push(
-          `Quedan ${result.remaining} ${result.remaining === 1 ? 'favorita pendiente' : 'favoritas pendientes'} para la próxima pulsación.`
-        )
+        lines.push(t('library.favorites_refresh.remaining', { count: result.remaining }))
       }
       if (result.syncFailed) {
-        lines.push('No se pudo sincronizar con Google Drive.')
+        lines.push(t('library.favorites_refresh.sync_failed'))
       }
       lines.push(...result.warnings)
 
@@ -62,7 +55,7 @@ export function useFavoritesRefresh({ onRefreshFavorites }: UseFavoritesRefreshO
         text:
           caught instanceof Error
             ? caught.message
-            : 'No se pudieron actualizar las favoritas. Inténtalo de nuevo.'
+            : t('library.favorites_refresh.generic_error')
       })
     } finally {
       setFavoritesBusy(false)

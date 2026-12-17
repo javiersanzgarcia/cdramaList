@@ -9,6 +9,7 @@ import type { ChapterCandidate, SeriesRefreshResult } from '@/features/discovery
 import type { CandidateMessage, Series } from '@/features/series/types'
 import { CandidateCard } from '@/features/series/components/CandidateCard'
 import * as Icon from '@/components/Icons'
+import { t } from '@/i18n'
 
 interface SeriesRefreshPanelProps {
   series: Series
@@ -108,8 +109,8 @@ export const SeriesRefreshPanel: React.FC<SeriesRefreshPanelProps> = ({
       setCandidateMessage({
         kind: 'ok',
         text: result.synced
-          ? 'Capítulo añadido y sincronizado. Esta coincidencia mejorará futuras sugerencias de la serie.'
-          : 'Capítulo añadido. Esta coincidencia mejorará futuras sugerencias de la serie y se sincronizará con Google Drive.'
+          ? t('series.refresh.candidate_added_synced')
+          : t('series.refresh.candidate_added_pending_sync')
       })
     } catch (caught) {
       setCandidateMessage({
@@ -117,7 +118,7 @@ export const SeriesRefreshPanel: React.FC<SeriesRefreshPanelProps> = ({
         text:
           caught instanceof Error
             ? caught.message
-            : 'No se pudo añadir el capítulo. Inténtalo de nuevo.'
+            : t('series.refresh.candidate_add_error_fallback')
       })
     } finally {
       setAddingCandidateId(null)
@@ -142,43 +143,45 @@ export const SeriesRefreshPanel: React.FC<SeriesRefreshPanelProps> = ({
       if (result.added === 0 && result.candidates.length === 0) {
         setRefreshMessage({
           kind: 'info',
-          text: `No se han encontrado capítulos nuevos ni candidatos.${warningText}`
+          text: t('series.refresh.no_news', { warnings: warningText })
         })
         return
       }
 
       if (result.added === 0) {
-        const noun =
-          result.candidates.length === 1
-            ? '1 posible capítulo'
-            : `${result.candidates.length} posibles capítulos`
         setRefreshMessage({
           kind: 'info',
-          text: `No hay coincidencias exactas. Revisa ${noun} más abajo y valídalos manualmente.${warningText}`
+          text: t('series.refresh.candidates_only', {
+            count: result.candidates.length,
+            warnings: warningText
+          })
         })
         return
       }
 
-      const noun = result.added === 1 ? '1 capítulo nuevo' : `${result.added} capítulos nuevos`
-      const verb = result.added === 1 ? 'añadido' : 'añadidos'
+      const noun = t('series.refresh.added', { count: result.added })
+      const verb = t('series.refresh.added_verb', { count: result.added })
       const extra =
         result.candidates.length > 0
-          ? ` Además hay ${result.candidates.length === 1 ? '1 posible capítulo' : `${result.candidates.length} posibles capítulos`} para revisar.`
+          ? ` ${t('series.refresh.added_extra_candidates', { count: result.candidates.length })}`
           : ''
 
       setRefreshMessage({
         kind: 'ok',
-        text: result.synced
-          ? `${noun} ${verb} y sincronizado con Google Drive.${extra}${warningText}`
-          : `${noun} ${verb}. Se sincronizará con Google Drive en la próxima sincronización.${extra}${warningText}`
+        text: t(
+          result.synced ? 'series.refresh.added_synced' : 'series.refresh.added_pending_sync',
+          {
+            noun,
+            verb,
+            extra,
+            warnings: warningText
+          }
+        )
       })
     } catch (caught) {
       setRefreshMessage({
         kind: 'error',
-        text:
-          caught instanceof Error
-            ? caught.message
-            : 'No se pudo actualizar la serie. Inténtalo de nuevo.'
+        text: caught instanceof Error ? caught.message : t('series.refresh.error_fallback')
       })
     } finally {
       setRefreshing(false)
@@ -202,19 +205,18 @@ export const SeriesRefreshPanel: React.FC<SeriesRefreshPanelProps> = ({
         className="flex w-full items-center justify-center gap-2 rounded-2xl border border-brand/30 bg-brand/10 px-4 py-3 text-sm font-semibold text-brand-softer transition hover:border-brand/50 hover:bg-brand/15 hover:text-ink-bright active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
       >
         <Icon.RefreshCw className={`size-4 ${refreshing ? 'animate-spin' : ''}`} />
-        {refreshing ? 'Buscando capítulos nuevos…' : 'Actualizar serie'}
+        {refreshing ? t('series.refresh.searching') : t('series.refresh.action')}
       </button>
 
       {lastRefreshLabel && (
         <p className="px-1 text-[11px] leading-relaxed text-ink-faint">
-          Última revisión automática: {lastRefreshLabel}.
+          {t('series.refresh.last_auto_review', { date: lastRefreshLabel })}
         </p>
       )}
 
       {!semanticConfigured && (
         <p className="text-[11px] leading-relaxed text-ink-subtle">
-          Similitud semántica desactivada: no se configuró el servicio de IA al compilar esta
-          app.
+          {t('series.refresh.semantic_disabled')}
         </p>
       )}
 
@@ -238,11 +240,10 @@ export const SeriesRefreshPanel: React.FC<SeriesRefreshPanelProps> = ({
             <Icon.Sparkles className="mt-0.5 size-4 shrink-0 text-warning-soft" />
             <div className="min-w-0">
               <p className="text-xs font-semibold text-warning-softest">
-                Posibles capítulos ({candidates.length})
+                {t('series.refresh.candidates_title', { count: candidates.length })}
               </p>
               <p className="mt-0.5 text-[11px] leading-relaxed text-warning-softer/70">
-                Hemos buscado por el título, los alias, el título real de la descripción y sus
-                sinónimos. Revisa el número y añádelos solo si son de esta serie.
+                {t('series.refresh.candidates_help')}
               </p>
             </div>
           </div>

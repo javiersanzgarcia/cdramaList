@@ -41,10 +41,7 @@ export {
   normalizeSeries,
   pruneDeletedSeries
 } from '@/features/series/services/seriesNormalization'
-export {
-  combineSeries,
-  mergeSeriesCollections
-} from '@/features/series/services/seriesSync'
+export { combineSeries, mergeSeriesCollections } from '@/features/series/services/seriesSync'
 export { selectFavoritesForRefresh } from '@/features/series/services/seriesFavorites'
 export { recommendSimilarSeries } from '@/features/series/services/seriesRecommendations'
 export {

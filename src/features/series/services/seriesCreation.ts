@@ -19,9 +19,7 @@ import {
   mergeParts,
   reconcileCompletedStatus
 } from '@/features/series/services/seriesParts'
-import {
-  YOUTUBE_CHANNEL_FALLBACK
-} from '@/features/discovery/services/constants'
+import { YOUTUBE_CHANNEL_FALLBACK } from '@/features/discovery/services/constants'
 
 function acceptedCandidateTitles(
   draft: SeriesDraft,
@@ -56,8 +54,8 @@ export function findExistingSeries(series: Series[], draft: SeriesDraft): Series
   }
 
   const draftIds = new Set(draft.parts.map((part) => part.videoId))
-  const byPart = series.find((item) =>
-    !item.deletedAt && item.parts.some((part) => draftIds.has(part.videoId))
+  const byPart = series.find(
+    (item) => !item.deletedAt && item.parts.some((part) => draftIds.has(part.videoId))
   )
   if (byPart) return byPart
 

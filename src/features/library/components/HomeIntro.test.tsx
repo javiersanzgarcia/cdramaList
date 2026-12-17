@@ -21,7 +21,9 @@ describe('HomeIntro', () => {
     render(<HomeIntro {...props} />)
 
     expect(
-      screen.queryByText('Configura tu clave de YouTube para encontrar partes automáticamente.')
+      screen.queryByText(
+        'Configura tu clave de YouTube para encontrar partes automáticamente.'
+      )
     ).not.toBeInTheDocument()
   })
 })

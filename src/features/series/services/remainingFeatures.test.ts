@@ -44,10 +44,13 @@ describe('remaining feature services', () => {
 
   it('limita el historial a los cambios recientes', () => {
     const entry = createHistoryEntry('series', 'Serie', 'moved', 'Reordenada', 10)
-    const history = appendHistory(Array.from({ length: 100 }, (_, index) => ({
-      ...entry,
-      id: String(index)
-    })), entry)
+    const history = appendHistory(
+      Array.from({ length: 100 }, (_, index) => ({
+        ...entry,
+        id: String(index)
+      })),
+      entry
+    )
 
     expect(history).toHaveLength(100)
     expect(history[0]?.id).toBe(entry.id)
@@ -58,10 +61,7 @@ describe('remaining feature services', () => {
       parseExternalLinks(
         'https://youtube.com/watch?v=one\nhttps://youtube.com/watch?v=two, https://youtube.com/watch?v=one'
       )
-    ).toEqual([
-      'https://youtube.com/watch?v=one',
-      'https://youtube.com/watch?v=two'
-    ])
+    ).toEqual(['https://youtube.com/watch?v=one', 'https://youtube.com/watch?v=two'])
   })
 
   it('compartir excluye progreso, valoración y notas personales', () => {

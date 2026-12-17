@@ -20,7 +20,10 @@ import type { Tag } from '@/features/tags/types'
 import type { PlayerState } from '@/types/app'
 import type { Filter, SeriesSort } from '@/features/series/types'
 import type { ChapterCandidate } from '@/features/discovery/types'
-import { mergeCollections, normalizeCollections } from '@/features/library/services/collections'
+import {
+  mergeCollections,
+  normalizeCollections
+} from '@/features/library/services/collections'
 import type { SeriesCollection } from '@/features/library/types'
 import { parseExternalLinks } from '@/features/discovery/services/externalImport'
 import {
@@ -37,6 +40,7 @@ import {
   resolveSeriesForSave
 } from '@/features/series/services/series'
 import { autoTagIdsForTitle } from '@/features/tags/services/tags'
+import { t } from '@/i18n'
 
 interface UseAppPersistenceOptions {
   allSeries: Series[]
@@ -66,7 +70,7 @@ function downloadSnapshot(text: string, encrypted: boolean) {
   const url = URL.createObjectURL(blob)
   const anchor = document.createElement('a')
   anchor.href = url
-  anchor.download = `${APP_NAME}-${new Date().toISOString().slice(0, 10)}${encrypted ? '-cifrado' : ''}.json`
+  anchor.download = `${APP_NAME}-${new Date().toISOString().slice(0, 10)}${encrypted ? t('app.export_encrypted_filename_suffix') : ''}.json`
   document.body.appendChild(anchor)
   anchor.click()
   anchor.remove()
@@ -201,10 +205,10 @@ export function useAppPersistence({
         rawCollections = Array.isArray(record.collections) ? record.collections : []
       }
 
-      if (!raw) throw new Error('Formato no reconocido')
+      if (!raw) throw new Error(t('app.import_invalid_format_error'))
 
       const imported = raw.filter(isSeries).map(normalizeSeries)
-      if (imported.length === 0) throw new Error('Sin series válidas')
+      if (imported.length === 0) throw new Error(t('app.import_no_valid_series_error'))
 
       const importedTags = normalizeTags(rawTags)
       const importedCollections = normalizeCollections(rawCollections)
@@ -231,9 +235,7 @@ export function useAppPersistence({
         await applyImported(JSON.parse(await file.text()) as unknown)
       } catch (error) {
         console.warn('[cdramalist]', error)
-        window.alert(
-          'No se pudo importar el archivo. Asegúrate de que es una copia exportada por CdramaList.'
-        )
+        window.alert(t('settings.data.import_error'))
       }
     },
     [applyImported]
@@ -246,9 +248,7 @@ export function useAppPersistence({
         await applyImported(JSON.parse(text) as unknown)
       } catch (error) {
         console.warn('[cdramalist]', error)
-        window.alert(
-          'No se pudo importar la copia cifrada. Comprueba la contraseña y que el archivo es una copia cifrada de CdramaList.'
-        )
+        window.alert(t('settings.data.import_encrypted_error'))
       }
     },
     [applyImported]
@@ -257,12 +257,12 @@ export function useAppPersistence({
   const importLinks = useCallback(
     async (text: string): Promise<number> => {
       const links = parseExternalLinks(text)
-      if (links.length === 0) throw new Error('Añade al menos un enlace de YouTube.')
+      if (links.length === 0) throw new Error(t('library.import_links_empty_error'))
 
       let imported = 0
       for (const link of links) {
         const parsed = parseYouTubeUrl(link)
-        if (!parsed) throw new YouTubeError('Hay un enlace de YouTube no válido.')
+        if (!parsed) throw new YouTubeError(t('library.import_link_invalid_error'))
 
         let draft
         if (parsed.videoId) {
@@ -271,16 +271,16 @@ export function useAppPersistence({
             : await fetchManualVideo(parsed.videoId)
         } else if (parsed.playlistId) {
           if (!youtubeConfigured) {
-            throw new YouTubeError('Necesitas el proxy de YouTube para importar listas.')
+            throw new YouTubeError(t('library.import_playlist_proxy_error'))
           }
           draft = await discoverPlaylist(parsed.playlistId, apiKey)
         } else if (parsed.channelId || parsed.channelHandle || parsed.channelUser) {
           if (!youtubeConfigured) {
-            throw new YouTubeError('Necesitas el proxy de YouTube para importar canales.')
+            throw new YouTubeError(t('library.import_channel_proxy_error'))
           }
           draft = await discoverChannel(parsed, apiKey)
         } else {
-          throw new YouTubeError('No se ha reconocido el enlace.')
+          throw new YouTubeError(t('library.import_unrecognized_link_error'))
         }
 
         const title = draft.title

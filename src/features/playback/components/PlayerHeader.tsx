@@ -1,5 +1,6 @@
 import type React from 'react'
 import * as Icon from '@/components/Icons'
+import { t } from '@/i18n'
 
 interface PlayerHeaderProps {
   title: string
@@ -21,7 +22,7 @@ export const PlayerHeader: React.FC<PlayerHeaderProps> = ({
       <button
         type="button"
         onClick={onClose}
-        aria-label="Cerrar reproductor"
+        aria-label={t('playback.header.close_aria')}
         className="grid size-9 shrink-0 place-items-center rounded-full bg-surface text-ink-soft transition hover:text-ink-bright active:scale-90"
       >
         <Icon.ChevronLeft className="size-5" />
@@ -38,7 +39,7 @@ export const PlayerHeader: React.FC<PlayerHeaderProps> = ({
         href={watchUrl}
         target="_blank"
         rel="noreferrer"
-        aria-label="Abrir en YouTube"
+        aria-label={t('playback.header.open_youtube_aria')}
         className="grid size-9 shrink-0 place-items-center rounded-full bg-surface text-ink-muted transition hover:text-ink-bright active:scale-90"
       >
         <Icon.ExternalLink className="size-4" />

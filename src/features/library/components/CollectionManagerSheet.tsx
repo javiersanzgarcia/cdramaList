@@ -6,6 +6,7 @@ import { useAppStore } from '@/store/appStore'
 import { useSheet } from '@/hooks/useSheet'
 import * as Icon from '@/components/Icons'
 import { UI_LABELS } from '@/utils/constants'
+import { t } from '@/i18n'
 
 interface CollectionManagerSheetProps {
   series: Series[]
@@ -45,9 +46,7 @@ export const CollectionManagerSheet: React.FC<CollectionManagerSheetProps> = ({
     if (!cleanName) return
     setCollections((current) =>
       current.map((item) =>
-        item.id === collection.id
-          ? { ...item, name: cleanName, updatedAt: Date.now() }
-          : item
+        item.id === collection.id ? { ...item, name: cleanName, updatedAt: Date.now() } : item
       )
     )
   }
@@ -96,10 +95,10 @@ export const CollectionManagerSheet: React.FC<CollectionManagerSheetProps> = ({
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-surface/95 px-4 py-3 backdrop-blur-xl">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-bright">
-              Organización
+              {t('library.collection_manager.eyebrow')}
             </p>
             <h2 id="collections-title" className="text-lg font-bold text-ink-strong">
-              Colecciones
+              {t('library.collection_manager.title')}
             </h2>
           </div>
           <button
@@ -120,7 +119,7 @@ export const CollectionManagerSheet: React.FC<CollectionManagerSheetProps> = ({
               onKeyDown={(event) => {
                 if (event.key === 'Enter') createCollection()
               }}
-              placeholder="Nueva colección"
+              placeholder={t('library.collection_manager.new_collection_placeholder')}
               className="min-w-0 flex-1 rounded-xl border border-line bg-canvas/70 px-3 py-2 text-sm text-ink"
             />
             <button
@@ -129,13 +128,13 @@ export const CollectionManagerSheet: React.FC<CollectionManagerSheetProps> = ({
               disabled={!name.trim()}
               className="rounded-xl bg-brand px-3 py-2 text-xs font-semibold text-ink-bright disabled:opacity-40"
             >
-              Crear
+              {t('library.collection_manager.create_button')}
             </button>
           </div>
 
           {activeCollections.length === 0 ? (
             <p className="rounded-2xl border border-line bg-canvas/60 p-3 text-xs text-ink-muted">
-              Crea una colección para agrupar series relacionadas.
+              {t('library.collection_manager.empty_hint')}
             </p>
           ) : (
             activeCollections.map((collection) => {
@@ -148,9 +147,7 @@ export const CollectionManagerSheet: React.FC<CollectionManagerSheetProps> = ({
                   <div className="flex items-center gap-2">
                     <input
                       value={collection.name}
-                      onChange={(event) =>
-                        renameCollection(collection, event.target.value)
-                      }
+                      onChange={(event) => renameCollection(collection, event.target.value)}
                       aria-label={`Nombre de ${collection.name}`}
                       className="min-w-0 flex-1 bg-transparent text-sm font-semibold text-ink"
                     />
@@ -160,7 +157,11 @@ export const CollectionManagerSheet: React.FC<CollectionManagerSheetProps> = ({
                     <button
                       type="button"
                       onClick={() => setExpandedId(expanded ? null : collection.id)}
-                      aria-label={expanded ? 'Cerrar colección' : 'Editar colección'}
+                      aria-label={
+                        expanded
+                          ? t('library.collection_manager.collapse_aria')
+                          : t('library.collection_manager.edit_aria')
+                      }
                       className="grid size-8 place-items-center rounded-full bg-surface-raised text-ink-muted"
                     >
                       <Icon.ChevronDown

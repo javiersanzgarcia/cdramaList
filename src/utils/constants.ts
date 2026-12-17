@@ -1,11 +1,13 @@
-export const APP_NAME = 'cdramalist'
+import { t } from '@/i18n'
+
+export const APP_NAME = t('app.name_slug')
 
 export const UI_LABELS = {
-  addSeries: 'Añadir serie',
-  emptyList: 'Tu lista está vacía',
-  close: 'Cerrar',
-  newTag: 'Nueva etiqueta',
-  favorites: 'Favoritas'
+  addSeries: t('common.add_series'),
+  emptyList: t('common.empty_list'),
+  close: t('common.close'),
+  newTag: t('common.new_tag'),
+  favorites: t('common.favorites')
 } as const
 
 /** Milisegundos de un día. Base de todos los TTL expresados en días. */

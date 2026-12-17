@@ -2,6 +2,7 @@ import type React from 'react'
 import { formatDuration } from '@/utils/format'
 import type { ChapterCandidate } from '@/features/discovery/types'
 import * as Icon from '@/components/Icons'
+import { t } from '@/i18n'
 
 interface CandidateCardProps {
   candidate: ChapterCandidate
@@ -72,7 +73,7 @@ export const CandidateCard: React.FC<CandidateCardProps> = ({
 
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
             <label className="flex items-center gap-1 text-[10px] font-medium text-ink-subtle">
-              Nº
+              {t('series.candidate.number_label')}
               <input
                 id={`candidate-number-${candidate.videoId}`}
                 name="candidate-number"
@@ -96,7 +97,7 @@ export const CandidateCard: React.FC<CandidateCardProps> = ({
                   : 'border-line-strong text-ink-subtle hover:text-ink-soft'
               }`}
             >
-              Final
+              {t('series.candidate.final')}
             </button>
 
             <span className="ml-auto rounded-full bg-surface-raised px-1.5 py-0.5 text-[9px] font-semibold text-ink-muted">
@@ -114,7 +115,7 @@ export const CandidateCard: React.FC<CandidateCardProps> = ({
           className="flex flex-1 items-center justify-center gap-1 rounded-xl border border-success/30 bg-success/10 px-3 py-2 text-[11px] font-semibold text-success-softer transition hover:border-success/50 hover:text-ink-bright active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
         >
           <Icon.Check className="size-3.5" />
-          {adding ? 'Añadiendo…' : 'Añadir capítulo'}
+          {adding ? t('series.candidate.adding') : t('series.candidate.add')}
         </button>
 
         <button
@@ -123,7 +124,7 @@ export const CandidateCard: React.FC<CandidateCardProps> = ({
           disabled={adding}
           className="rounded-xl border border-line-strong px-3 py-2 text-[11px] font-semibold text-ink-muted transition hover:border-line-contrast hover:text-ink-strong active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          Descartar
+          {t('series.candidate.discard')}
         </button>
       </div>
     </li>

@@ -449,7 +449,11 @@ describe('series model', () => {
             items: [
               {
                 id: 'abcdefghijk',
-                status: { embeddable: true, privacyStatus: 'public', uploadStatus: 'processed' }
+                status: {
+                  embeddable: true,
+                  privacyStatus: 'public',
+                  uploadStatus: 'processed'
+                }
               }
             ]
           })

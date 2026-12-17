@@ -2,6 +2,7 @@ import type React from 'react'
 import { useEffect, useRef, useState } from 'react'
 import * as Icon from '@/components/Icons'
 import { UI_LABELS } from '@/utils/constants'
+import { t } from '@/i18n'
 
 interface BackupPassphraseDialogProps {
   mode: 'export' | 'import'
@@ -69,19 +70,21 @@ export const BackupPassphraseDialog: React.FC<BackupPassphraseDialogProps> = ({
           id="backup-passphrase-title"
           className="pr-8 text-sm font-semibold text-ink-strong"
         >
-          {mode === 'export' ? 'Cifrar copia' : 'Abrir copia cifrada'}
+          {mode === 'export'
+            ? t('settings.data.passphrase.export_title')
+            : t('settings.data.passphrase.import_title')}
         </h2>
         <p className="mt-1 text-xs leading-relaxed text-ink-subtle">
           {mode === 'export'
-            ? 'Elige una contraseña. Sin ella no podrás restaurar la copia.'
-            : 'Introduce la contraseña con la que se creó la copia.'}
+            ? t('settings.data.passphrase.export_description')
+            : t('settings.data.passphrase.import_description')}
         </p>
 
         <label
           htmlFor="backup-passphrase"
           className="mt-4 block text-xs font-medium text-ink-muted"
         >
-          Contraseña
+          {t('settings.data.passphrase.password_label')}
         </label>
         <div className="relative mt-1.5">
           <input
@@ -97,7 +100,11 @@ export const BackupPassphraseDialog: React.FC<BackupPassphraseDialogProps> = ({
           <button
             type="button"
             onClick={() => setShowPassphrase((value) => !value)}
-            aria-label={showPassphrase ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+            aria-label={
+              showPassphrase
+                ? t('settings.data.passphrase.hide_password')
+                : t('settings.data.passphrase.show_password')
+            }
             className="absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full text-ink-muted transition hover:bg-surface-raised hover:text-ink-bright"
           >
             {showPassphrase ? (
@@ -114,7 +121,7 @@ export const BackupPassphraseDialog: React.FC<BackupPassphraseDialogProps> = ({
               htmlFor="backup-passphrase-confirm"
               className="mt-3 block text-xs font-medium text-ink-muted"
             >
-              Repetir contraseña
+              {t('settings.data.passphrase.confirm_label')}
             </label>
             <input
               id="backup-passphrase-confirm"
@@ -126,7 +133,9 @@ export const BackupPassphraseDialog: React.FC<BackupPassphraseDialogProps> = ({
               className="mt-1.5 w-full rounded-2xl border border-line bg-canvas/70 px-3.5 py-3 text-sm text-ink outline-none transition focus:border-brand/60 focus:ring-2 focus:ring-brand/20"
             />
             {mismatched && (
-              <p className="mt-1 text-[11px] text-danger">Las contraseñas no coinciden.</p>
+              <p className="mt-1 text-[11px] text-danger">
+                {t('settings.data.passphrase.mismatch')}
+              </p>
             )}
           </>
         )}
@@ -138,7 +147,7 @@ export const BackupPassphraseDialog: React.FC<BackupPassphraseDialogProps> = ({
             disabled={busy}
             className="flex-1 rounded-2xl border border-line px-3 py-2.5 text-xs font-semibold text-ink-muted transition hover:border-line-strong hover:text-ink-bright disabled:opacity-40"
           >
-            Cancelar
+            {t('settings.common.cancel')}
           </button>
           <button
             type="submit"
@@ -146,7 +155,11 @@ export const BackupPassphraseDialog: React.FC<BackupPassphraseDialogProps> = ({
             className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-brand px-3 py-2.5 text-xs font-semibold text-ink-bright transition hover:bg-brand-bright active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Icon.Key className="size-4" />
-            {busy ? 'Un momento…' : mode === 'export' ? 'Cifrar y descargar' : 'Importar'}
+            {busy
+              ? t('settings.common.busy')
+              : mode === 'export'
+                ? t('settings.data.passphrase.submit_export')
+                : t('settings.data.import')}
           </button>
         </div>
       </form>

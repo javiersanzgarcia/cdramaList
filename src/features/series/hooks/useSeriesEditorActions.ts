@@ -23,6 +23,7 @@ import { reorderParts, reorderPartsByIds } from '@/features/series/services/part
 import { autoTagIdsForTitle } from '@/features/tags/services/tags'
 import { useAppStore } from '@/store/appStore'
 import { appendHistory, createHistoryEntry } from '@/features/series/services/history'
+import { t } from '@/i18n'
 
 interface UseSeriesEditorActionsOptions {
   series: Series[]
@@ -262,7 +263,7 @@ export function useSeriesEditorActions({
             seriesId,
             item.title,
             'progress',
-            watched ? 'Parte marcada como vista.' : 'Parte marcada como no vista.'
+            watched ? t('series.history.marked_watched') : t('series.history.marked_unwatched')
           )
         )
       )
@@ -351,7 +352,7 @@ export function useSeriesEditorActions({
       setHistory((current) =>
         appendHistory(
           current,
-          createHistoryEntry(seriesId, item.title, 'removed', 'Una parte fue eliminada.')
+          createHistoryEntry(seriesId, item.title, 'removed', t('series.history.part_removed'))
         )
       )
     }
@@ -395,7 +396,7 @@ export function useSeriesEditorActions({
             seriesId,
             item.title,
             'removed',
-            'Se quitaron las partes no disponibles.'
+            t('series.history.unavailable_parts_removed')
           )
         )
       )
@@ -432,7 +433,12 @@ export function useSeriesEditorActions({
       setHistory((current) =>
         appendHistory(
           current,
-          createHistoryEntry(created.id, created.title, 'created', 'Serie creada.')
+          createHistoryEntry(
+            created.id,
+            created.title,
+            'created',
+            t('series.history.series_created')
+          )
         )
       )
     }
@@ -456,7 +462,7 @@ export function useSeriesEditorActions({
       setHistory((current) =>
         appendHistory(
           current,
-          createHistoryEntry(id, item.title, 'removed', 'La serie fue eliminada.')
+          createHistoryEntry(id, item.title, 'removed', t('series.history.series_deleted'))
         )
       )
     }

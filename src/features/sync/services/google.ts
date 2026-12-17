@@ -1,5 +1,6 @@
 import type { AccessToken, GoogleUser } from '@/features/sync/types'
 import { DriveError } from '@/features/sync/services/drive'
+import { t } from '@/i18n'
 import {
   GOOGLE_DRIVE_SCOPES,
   GOOGLE_SCRIPT_SRC,
@@ -53,7 +54,7 @@ export function loadGoogleIdentity(): Promise<GoogleNamespace> {
 
   scriptPromise = new Promise<GoogleNamespace>((resolve, reject) => {
     const timeout = window.setTimeout(() => {
-      reject(new Error('Google no ha respondido a tiempo. Revisa tu conexión.'))
+      reject(new Error(t('sync.google.script_timeout')))
     }, GOOGLE_SCRIPT_TIMEOUT_MS)
 
     const existing = document.querySelector<HTMLScriptElement>('script[data-google-identity]')
@@ -61,7 +62,7 @@ export function loadGoogleIdentity(): Promise<GoogleNamespace> {
     function finish() {
       window.clearTimeout(timeout)
       if (window.google?.accounts?.oauth2) resolve(window.google)
-      else reject(new Error('No se pudo inicializar Google.'))
+      else reject(new Error(t('sync.google.init_failed')))
     }
 
     if (existing) {
@@ -70,7 +71,7 @@ export function loadGoogleIdentity(): Promise<GoogleNamespace> {
         'error',
         () => {
           window.clearTimeout(timeout)
-          reject(new Error('No se pudo cargar Google.'))
+          reject(new Error(t('sync.google.script_load_failed')))
         },
         { once: true }
       )
@@ -87,7 +88,7 @@ export function loadGoogleIdentity(): Promise<GoogleNamespace> {
       'error',
       () => {
         window.clearTimeout(timeout)
-        reject(new Error('No se pudo cargar Google.'))
+        reject(new Error(t('sync.google.script_load_failed')))
       },
       { once: true }
     )
@@ -117,7 +118,7 @@ export async function requestDriveToken(
   const oauth2 = google.accounts.oauth2
 
   if (!oauth2) {
-    throw new Error('Google no ofrece autorización OAuth2 en este navegador.')
+    throw new Error(t('sync.google.oauth2_unavailable'))
   }
 
   return new Promise<AccessToken>((resolve, reject) => {
@@ -133,9 +134,7 @@ export async function requestDriveToken(
         if (response.error || !response.access_token) {
           reject(
             new Error(
-              response.error_description ??
-                response.error ??
-                'No se pudo autorizar el acceso a Google Drive.'
+              response.error_description ?? response.error ?? t('sync.google.authorize_failed')
             )
           )
           return
@@ -154,12 +153,7 @@ export async function requestDriveToken(
       error_callback: (error) => {
         if (settled) return
         settled = true
-        reject(
-          new Error(
-            error.message ||
-              'No se pudo autorizar el acceso a Google Drive. Inténtalo de nuevo.'
-          )
-        )
+        reject(new Error(error.message || t('sync.google.authorize_retry')))
       }
     })
 
@@ -181,7 +175,7 @@ export async function resolveAccessToken(
       throw new DriveError(
         cause instanceof Error && cause.message
           ? `No se pudo renovar la sesión de Google Drive: ${cause.message}. Vuelve a conectar para reanudar la sincronización.`
-          : 'La sesión de Google Drive ha caducado. Vuelve a conectar para reanudar la sincronización.',
+          : t('sync.google.session_expired'),
         'auth'
       )
     }
@@ -200,11 +194,11 @@ export async function fetchGoogleUserInfo(token: string): Promise<GoogleUser> {
     })
   } catch (error) {
     console.warn('[cdramalist]', error)
-    throw new Error('No se pudo conectar con Google. Revisa tu conexión.')
+    throw new Error(t('sync.google.connection_error'))
   }
 
   if (!response.ok) {
-    throw new Error('No se pudo leer la cuenta de Google.')
+    throw new Error(t('sync.google.account_read_error'))
   }
 
   const data = (await response.json()) as {
@@ -215,7 +209,7 @@ export async function fetchGoogleUserInfo(token: string): Promise<GoogleUser> {
   }
 
   if (!data.sub || !data.email) {
-    throw new Error('Google no devolvió los datos de la cuenta.')
+    throw new Error(t('sync.google.account_data_missing'))
   }
 
   return {

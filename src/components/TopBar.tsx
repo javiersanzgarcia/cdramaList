@@ -1,6 +1,7 @@
 import type React from 'react'
 import type { DriveSyncStatus, GoogleUser } from '@/features/sync/types'
 import * as Icon from '@/components/Icons'
+import { t } from '@/i18n'
 
 interface TopBarProps {
   eyebrow: string
@@ -33,21 +34,21 @@ export const TopBar: React.FC<TopBarProps> = ({
   const dotClass = syncDotClass(syncStatus, syncDirty)
   const syncLabel =
     syncStatus === 'error'
-      ? 'Error de conexión con Drive'
+      ? t('sync.drive_error')
       : syncStatus === 'syncing' || syncStatus === 'connecting'
-        ? 'Sincronizando con Drive'
+        ? t('sync.drive_syncing')
         : syncStatus === 'synced'
           ? syncDirty
-            ? 'Cambios pendientes de sincronizar con Drive'
-            : 'Sincronizado con Drive'
-          : 'Drive no conectado'
+            ? t('sync.drive_pending')
+            : t('sync.drive_synced')
+          : t('sync.drive_disconnected')
 
   return (
     <header className="sticky top-0 z-20 border-b border-line-soft/80 bg-canvas/85 backdrop-blur-xl">
       <div className="flex items-center justify-between gap-3 px-4 pb-3 pt-[calc(env(safe-area-inset-top)_+_0.9rem)]">
         <div className="flex min-w-0 items-center gap-3">
           <div className="grid size-10 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand to-warning text-lg font-black text-ink-bright shadow-lg shadow-brand/25">
-            C
+            {t('app.brand_initial')}
           </div>
           <div className="min-w-0">
             <p className="truncate text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-bright">
@@ -62,7 +63,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             <button
               type="button"
               onClick={onInstall}
-              aria-label="Instalar aplicación"
+              aria-label={t('app.install_aria_label')}
               className="grid size-10 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink-soft transition hover:text-ink-bright active:scale-95"
             >
               <Icon.Download className="size-5" />

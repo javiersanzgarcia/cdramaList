@@ -3,6 +3,7 @@ import {
   YOUTUBE_PLAYER_TIMEOUT_MS
 } from '@/features/playback/services/constants'
 import type { YTNamespace } from '@/features/playback/types'
+import { t } from '@/i18n'
 
 export type { PlaybackHandle, YTNamespace, YTPlayer } from '@/features/playback/types'
 
@@ -21,7 +22,7 @@ export function loadYouTubeApi(): Promise<YTNamespace> {
 
   apiPromise = new Promise<YTNamespace>((resolve, reject) => {
     const timeout = window.setTimeout(() => {
-      reject(new Error('YouTube no ha respondido a tiempo.'))
+      reject(new Error(t('playback.youtube_api.timeout_error')))
     }, YOUTUBE_PLAYER_TIMEOUT_MS)
 
     const previous = window.onYouTubeIframeAPIReady
@@ -29,7 +30,7 @@ export function loadYouTubeApi(): Promise<YTNamespace> {
       previous?.()
       window.clearTimeout(timeout)
       if (window.YT?.Player) resolve(window.YT)
-      else reject(new Error('La API de YouTube no está disponible.'))
+      else reject(new Error(t('playback.youtube_api.unavailable_error')))
     }
 
     if (!document.querySelector('script[data-youtube-iframe-api]')) {
@@ -39,7 +40,7 @@ export function loadYouTubeApi(): Promise<YTNamespace> {
       script.dataset.youtubeIframeApi = 'true'
       script.addEventListener('error', () => {
         window.clearTimeout(timeout)
-        reject(new Error('No se pudo cargar el reproductor de YouTube.'))
+        reject(new Error(t('playback.youtube_api.load_error')))
       })
       document.head.appendChild(script)
     }

@@ -1,5 +1,6 @@
 import type React from 'react'
 import * as Icon from '@/components/Icons'
+import { t } from '@/i18n'
 
 interface SeriesFooterActionsProps {
   confirmingDelete: boolean
@@ -22,7 +23,7 @@ export const SeriesFooterActions: React.FC<SeriesFooterActionsProps> = ({
         className="flex w-full items-center justify-center gap-2 rounded-2xl border border-line px-4 py-3 text-sm font-semibold text-ink-soft transition hover:border-line-strong hover:text-ink-bright active:scale-[0.99]"
       >
         <Icon.Plus className="size-4" />
-        Añadir partes a esta serie
+        {t('series.footer.add_parts')}
       </button>
 
       <button
@@ -31,7 +32,7 @@ export const SeriesFooterActions: React.FC<SeriesFooterActionsProps> = ({
         className="flex w-full items-center justify-center gap-2 rounded-2xl border border-line px-4 py-3 text-sm font-semibold text-ink-soft"
       >
         <Icon.Upload className="size-4" />
-        Compartir serie
+        {t('series.footer.share')}
       </button>
 
       <button
@@ -44,7 +45,7 @@ export const SeriesFooterActions: React.FC<SeriesFooterActionsProps> = ({
         }`}
       >
         <Icon.Trash className="size-4" />
-        {confirmingDelete ? 'Pulsa otra vez para borrar la serie' : 'Borrar serie'}
+        {confirmingDelete ? t('series.footer.delete_confirm') : t('series.footer.delete')}
       </button>
     </div>
   )

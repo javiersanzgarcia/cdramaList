@@ -10,6 +10,7 @@ import {
 import { partLabel } from '@/features/series/services/parts'
 import type { Series } from '@/features/series/types'
 import * as Icon from '@/components/Icons'
+import { t } from '@/i18n'
 
 interface ContinueCardProps {
   series: Series
@@ -30,11 +31,11 @@ export const ContinueCard = memo(function ContinueCard({
   const watched = watchedCount(series)
   const resume = formatDuration(resumeSeconds(series, nextIndex))
   const label = complete
-    ? 'Volver a ver desde el principio'
+    ? t('library.continue_card.restart')
     : resume
       ? `Reanudar ${partLabel(nextPart, nextIndex)} · ${resume}`
       : watched === 0
-        ? 'Empezar'
+        ? t('library.continue_card.start')
         : partLabel(nextPart, nextIndex)
 
   return (

@@ -6,6 +6,7 @@ import { useSheet } from '@/hooks/useSheet'
 import * as Icon from '@/components/Icons'
 import { UI_LABELS } from '@/utils/constants'
 import { APP_CONFIGURATION } from '@/config/appConfiguration'
+import { t } from '@/i18n'
 
 interface AccountSheetProps {
   user: GoogleUser | null
@@ -35,10 +36,10 @@ export const AccountSheet: React.FC<AccountSheetProps> = ({ user, drive, onClose
         <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line/80 bg-surface/95 px-4 py-3 backdrop-blur-xl">
           <div className="min-w-0">
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-bright">
-              Tu cuenta
+              {t('settings.account.eyebrow')}
             </p>
             <h2 id="account-sheet-title" className="truncate text-lg font-bold">
-              Cuenta y sincronización
+              {t('settings.account.title')}
             </h2>
           </div>
           <button

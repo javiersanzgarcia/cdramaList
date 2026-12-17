@@ -1,6 +1,7 @@
 import type React from 'react'
 import * as Icon from '@/components/Icons'
 import { UI_LABELS } from '@/utils/constants'
+import { t } from '@/i18n'
 
 interface AddSeriesHeaderProps {
   isAddMode: boolean
@@ -12,10 +13,12 @@ export const AddSeriesHeader: React.FC<AddSeriesHeaderProps> = ({ isAddMode, onC
     <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line/80 bg-surface/95 px-4 py-3 backdrop-blur-xl">
       <div className="min-w-0">
         <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-bright">
-          {isAddMode ? 'Añadir partes' : 'Añadir a tu lista'}
+          {isAddMode
+            ? t('series.add_header.eyebrow_add')
+            : t('series.add_header.eyebrow_create')}
         </p>
         <h2 id="add-series-title" className="truncate text-lg font-bold">
-          {isAddMode ? 'Añadir a la serie' : 'Crear serie nueva'}
+          {isAddMode ? t('series.add_header.title_add') : t('series.add_header.title_create')}
         </h2>
       </div>
       <button

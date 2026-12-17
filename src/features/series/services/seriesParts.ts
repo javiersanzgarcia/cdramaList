@@ -121,10 +121,7 @@ export function applyPartMeta(series: Series, videoId: string, patch: PartMetaPa
   return changed ? { ...series, parts, updatedAt: Date.now() } : series
 }
 
-export function applyPartDurations(
-  series: Series,
-  metas: Map<string, PartMetaPatch>
-): Series {
+export function applyPartDurations(series: Series, metas: Map<string, PartMetaPatch>): Series {
   let changed = false
   const parts = series.parts.map((part) => {
     const meta = metas.get(part.videoId)

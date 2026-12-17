@@ -7,6 +7,7 @@ import type { Tag } from '@/features/tags/types'
 import type { Series } from '@/features/series/types'
 import * as Icon from '@/components/Icons'
 import { UI_LABELS } from '@/utils/constants'
+import { t } from '@/i18n'
 
 interface TagPickerProps {
   series: Series
@@ -26,7 +27,7 @@ export const TagPicker: React.FC<TagPickerProps> = ({ series, tags, onToggle, on
 
     const name = normalizeTagName(draft)
     if (!name) {
-      setMessage('Escribe un nombre para la etiqueta.')
+      setMessage(t('tags.validation.name_required'))
       return
     }
 
@@ -36,7 +37,7 @@ export const TagPicker: React.FC<TagPickerProps> = ({ series, tags, onToggle, on
     const id = existing?.id ?? onCreate(name)
 
     if (!id) {
-      setMessage('No se pudo crear la etiqueta.')
+      setMessage(t('tags.error.create_failed'))
       return
     }
 
@@ -48,7 +49,7 @@ export const TagPicker: React.FC<TagPickerProps> = ({ series, tags, onToggle, on
   return (
     <div className="mt-3">
       <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-subtle">
-        Etiquetas
+        {t('tags.manager.title')}
       </p>
 
       {activeTags.length > 0 ? (
@@ -75,9 +76,7 @@ export const TagPicker: React.FC<TagPickerProps> = ({ series, tags, onToggle, on
           })}
         </div>
       ) : (
-        <p className="mt-2 text-[11px] text-ink-subtle">
-          Todavía no hay etiquetas. Crea la primera aquí abajo.
-        </p>
+        <p className="mt-2 text-[11px] text-ink-subtle">{t('tags.picker.empty')}</p>
       )}
 
       <form onSubmit={handleSubmit} className="mt-2 flex items-center gap-2">
@@ -97,7 +96,7 @@ export const TagPicker: React.FC<TagPickerProps> = ({ series, tags, onToggle, on
           type="submit"
           disabled={!draft.trim()}
           className="grid size-8 shrink-0 place-items-center rounded-full bg-surface-raised text-ink-soft transition hover:text-ink-bright active:scale-90 disabled:opacity-40"
-          aria-label="Crear etiqueta"
+          aria-label={t('tags.picker.create_aria_label')}
         >
           <Icon.Plus className="size-4" />
         </button>

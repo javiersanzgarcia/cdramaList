@@ -128,12 +128,7 @@ export interface RefreshFavoritesResult {
   remaining: number
 }
 
-export type SeriesHistoryAction =
-  | 'created'
-  | 'added'
-  | 'progress'
-  | 'moved'
-  | 'removed'
+export type SeriesHistoryAction = 'created' | 'added' | 'progress' | 'moved' | 'removed'
 
 export interface SeriesHistoryEntry {
   id: string

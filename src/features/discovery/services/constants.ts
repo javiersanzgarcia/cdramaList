@@ -1,4 +1,5 @@
 import { DAY_MS } from '@/utils/constants'
+import { t } from '@/i18n'
 
 export const YOUTUBE_API_BASE = 'https://www.googleapis.com/youtube/v3'
 
@@ -26,15 +27,15 @@ export const YOUTUBE_PROXIES = [
   'https://api.allorigins.win/raw?url=',
   'https://api.codetabs.com/v1/proxy?quest='
 ] as const
-export const YOUTUBE_SEARCH_LANGUAGE = 'es'
+export const YOUTUBE_SEARCH_LANGUAGE = t('app.locale')
 /** Máximo de vídeos que acepta una consulta de la API de YouTube. */
 export const YOUTUBE_MAX_VIDEOS_PER_REQUEST = 50
 export const YOUTUBE_SEARCH_MAX_RESULTS = 50
 export const YOUTUBE_PLAYLIST_PAGE_SIZE = 50
-export const YOUTUBE_DELETED_VIDEO_TITLE = 'Deleted video'
-export const YOUTUBE_PRIVATE_VIDEO_TITLE = 'Private video'
-export const YOUTUBE_CHANNEL_FALLBACK = 'YouTube'
-export const YOUTUBE_VIDEO_FALLBACK_TITLE = 'Vídeo de YouTube'
+export const YOUTUBE_DELETED_VIDEO_TITLE = t('discovery.youtube.deleted_video_title')
+export const YOUTUBE_PRIVATE_VIDEO_TITLE = t('discovery.youtube.private_video_title')
+export const YOUTUBE_CHANNEL_FALLBACK = t('discovery.youtube.channel_fallback')
+export const YOUTUBE_VIDEO_FALLBACK_TITLE = t('discovery.youtube.video_fallback_title')
 
 export const YOUTUBE_REQUEST_TIMEOUT_MS = 20_000
 /** Petición a través de un proxy CORS (más frágil, caduca antes). */

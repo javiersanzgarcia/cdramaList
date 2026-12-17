@@ -6,6 +6,7 @@ import type { DriveErrorCode, DriveSnapshot, SnapshotPayload } from '@/features/
 import { isSeries, normalizeSeries } from '@/features/series/services/series'
 import { normalizeTags, pruneDeletedTags } from '@/features/tags/services/tags'
 import { APP_NAME, DRIVE_SNAPSHOT_FILE } from '@/utils/constants'
+import { t } from '@/i18n'
 import {
   DRIVE_API_BASE,
   DRIVE_FILE_PAGE_SIZE,
@@ -43,24 +44,15 @@ async function driveError(response: Response): Promise<DriveError> {
   }
 
   if (response.status === 401) {
-    return new DriveError(
-      'La sesión de Google ha caducado. Vuelve a conectar con Google Drive.',
-      'auth'
-    )
+    return new DriveError(t('sync.error.auth_expired'), 'auth')
   }
 
   if (response.status === 403) {
-    return new DriveError(
-      'Google Drive no ha autorizado el acceso. Comprueba que la API de Drive está activada y que concediste el permiso drive.appdata.',
-      'permission'
-    )
+    return new DriveError(t('sync.error.permission_denied'), 'permission')
   }
 
   if (response.status === 404) {
-    return new DriveError(
-      'No se encontró el archivo de sincronización en Google Drive.',
-      'notfound'
-    )
+    return new DriveError(t('sync.error.file_not_found'), 'notfound')
   }
 
   return new DriveError(message)
@@ -80,10 +72,7 @@ async function driveFetch(url: string, token: string, init?: RequestInit): Promi
     })
   } catch (error) {
     console.warn('[cdramalist]', error)
-    throw new DriveError(
-      'No se pudo conectar con Google Drive. Revisa tu conexión.',
-      'network'
-    )
+    throw new DriveError(t('sync.error.network'), 'network')
   }
 
   if (!response.ok) throw await driveError(response)
@@ -162,9 +151,12 @@ export async function snapshotIntegrityMatches(
   return hash === hashToCompare
 }
 
-export async function parseSnapshot(
-  value: unknown
-): Promise<{ series: Series[]; tags: Tag[]; collections: SeriesCollection[]; exportedAt?: string } | null> {
+export async function parseSnapshot(value: unknown): Promise<{
+  series: Series[]
+  tags: Tag[]
+  collections: SeriesCollection[]
+  exportedAt?: string
+} | null> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null
 
   const record = value as Record<string, unknown>
@@ -216,16 +208,13 @@ export async function pullFromDrive(token: string): Promise<DriveSnapshot | null
     raw = await response.json()
   } catch (error) {
     console.warn('[cdramalist]', error)
-    throw new DriveError('El archivo de Google Drive no contiene JSON válido.', 'format')
+    throw new DriveError(t('sync.error.invalid_json'), 'format')
   }
 
   const parsed = await parseSnapshot(raw)
 
   if (!parsed) {
-    throw new DriveError(
-      'El archivo de Google Drive no tiene el formato de CdramaList.',
-      'format'
-    )
+    throw new DriveError(t('sync.error.invalid_snapshot_format'), 'format')
   }
 
   return {
@@ -265,7 +254,7 @@ export async function pushToDrive(
     const created = (await createResponse.json()) as { id?: string }
 
     if (!created.id) {
-      throw new DriveError('Google Drive no devolvió el identificador del archivo.', 'format')
+      throw new DriveError(t('sync.error.missing_file_id'), 'format')
     }
 
     id = created.id

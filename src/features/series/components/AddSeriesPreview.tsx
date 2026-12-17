@@ -4,6 +4,7 @@ import type { CandidateMessage, Series, SeriesDraft } from '@/features/series/ty
 import { AddSeriesSuggestion } from '@/features/series/components/AddSeriesSuggestion'
 import { SeriesDraftPartsReview } from '@/features/series/components/SeriesDraftPartsReview'
 import * as Icon from '@/components/Icons'
+import { t } from '@/i18n'
 
 interface AddSeriesPreviewProps {
   draft: SeriesDraft
@@ -66,7 +67,7 @@ export const AddSeriesPreview: React.FC<AddSeriesPreviewProps> = ({
         </span>
         {isAddMode && (
           <span className="rounded-full bg-success-strong/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-success-soft">
-            Añadiendo a serie existente
+            {t('series.add_preview.existing_series_badge')}
           </span>
         )}
       </div>
@@ -85,7 +86,7 @@ export const AddSeriesPreview: React.FC<AddSeriesPreviewProps> = ({
             htmlFor="series-title"
             className="mt-4 block text-xs font-medium text-ink-muted"
           >
-            Título de la serie
+            {t('series.add_preview.title_label')}
           </label>
           <input
             id="series-title"
@@ -96,8 +97,7 @@ export const AddSeriesPreview: React.FC<AddSeriesPreviewProps> = ({
             className="mt-1.5 w-full rounded-2xl border border-line bg-canvas/70 px-3.5 py-3 text-sm font-medium text-ink outline-none transition focus:border-brand/60 focus:ring-2 focus:ring-brand/20"
           />
           <p className="mt-1.5 text-[11px] leading-relaxed text-ink-subtle">
-            Si escribes un título distinto al del vídeo, el título real de YouTube se guardará
-            como alias de búsqueda.
+            {t('series.add_preview.title_help')}
           </p>
         </>
       )}
@@ -112,7 +112,7 @@ export const AddSeriesPreview: React.FC<AddSeriesPreviewProps> = ({
             rel="noreferrer"
             className="ml-auto inline-flex shrink-0 items-center gap-1 font-medium text-ink-muted transition hover:text-ink-bright"
           >
-            Ver canal
+            {t('series.add_preview.view_channel')}
             <Icon.ExternalLink className="size-3.5" />
           </a>
         )}
@@ -155,7 +155,7 @@ export const AddSeriesPreview: React.FC<AddSeriesPreviewProps> = ({
           onClick={onBack}
           className="rounded-2xl border border-line px-4 py-3 text-sm font-semibold text-ink-soft transition hover:border-line-strong hover:text-ink-bright active:scale-[0.99]"
         >
-          Volver
+          {t('series.add_error.back')}
         </button>
         <button
           type="button"
@@ -165,10 +165,10 @@ export const AddSeriesPreview: React.FC<AddSeriesPreviewProps> = ({
         >
           <Icon.Check className="size-4" />
           {suggestedSeries
-            ? 'Elige una opción para continuar'
+            ? t('series.add_preview.save_choose_option')
             : isAddMode
               ? `Añadir ${selected.size} ${selected.size === 1 ? 'parte' : 'partes'}`
-              : 'Guardar serie'}
+              : t('series.add_preview.save_series')}
         </button>
       </div>
     </div>

@@ -46,6 +46,7 @@ export function summarizeDriveConflict(
     combinedTags: combinedTags.filter((tag) => !tag.deletedAt).length,
     localCollections: localCollections.filter((collection) => !collection.deletedAt).length,
     remoteCollections: remoteCollections.filter((collection) => !collection.deletedAt).length,
-    combinedCollections: combinedCollections.filter((collection) => !collection.deletedAt).length
+    combinedCollections: combinedCollections.filter((collection) => !collection.deletedAt)
+      .length
   }
 }

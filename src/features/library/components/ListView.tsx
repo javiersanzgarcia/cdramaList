@@ -22,6 +22,7 @@ import type { AdvancedSearchFilters } from '@/features/library/types'
 import { useAppStore } from '@/store/appStore'
 import { CollectionManagerSheet } from '@/features/library/components/CollectionManagerSheet'
 import { UI_LABELS } from '@/utils/constants'
+import { t } from '@/i18n'
 
 interface ListViewProps {
   header: ReactNode
@@ -91,12 +92,11 @@ export const ListView: React.FC<ListViewProps> = ({
     collectionFilter === 'all'
       ? null
       : collections.find((collection) => collection.id === collectionFilter)?.seriesIds
-  const tagged =
-    collectionIds
-      ? series.filter((item) => collectionIds.includes(item.id))
-      : collectionFilter === 'all'
-        ? series
-        : []
+  const tagged = collectionIds
+    ? series.filter((item) => collectionIds.includes(item.id))
+    : collectionFilter === 'all'
+      ? series
+      : []
   const taggedByLabel =
     tagFilter === 'all'
       ? tagged
@@ -135,7 +135,7 @@ export const ListView: React.FC<ListViewProps> = ({
           <EmptyState
             icon={<Icon.Bookmark className="size-6" />}
             title={UI_LABELS.emptyList}
-            description="Añade las series que estás viendo, las que quieres empezar o las que ya terminaste. Todo se guarda en tu dispositivo."
+            description={t('library.list.empty_list_description')}
             actionLabel={UI_LABELS.addSeries}
             onAction={onAdd}
           />
@@ -160,7 +160,7 @@ export const ListView: React.FC<ListViewProps> = ({
                   : 'border-line text-ink-muted'
               }`}
             >
-              Todas las colecciones
+              {t('library.list.all_collections')}
             </button>
             {collections
               .filter((collection) => !collection.deletedAt)
@@ -184,15 +184,27 @@ export const ListView: React.FC<ListViewProps> = ({
               onClick={() => setCollectionManagerOpen(true)}
               className="shrink-0 rounded-full border border-dashed border-line px-3 py-1.5 text-xs font-semibold text-ink-subtle"
             >
-              Gestionar
+              {t('library.list.manage_collections')}
             </button>
           </div>
 
           <div className="mt-3 grid grid-cols-3 gap-2">
             {[
-              { key: 'planned' as const, label: 'Pendientes', value: plannedCount },
-              { key: 'watching' as const, label: 'En curso', value: watchingCount },
-              { key: 'completed' as const, label: 'Completadas', value: completedCount }
+              {
+                key: 'planned' as const,
+                label: t('library.filter.planned'),
+                value: plannedCount
+              },
+              {
+                key: 'watching' as const,
+                label: t('library.filter.watching'),
+                value: watchingCount
+              },
+              {
+                key: 'completed' as const,
+                label: t('library.filter.completed'),
+                value: completedCount
+              }
             ].map((item) => {
               const active = !onlyNewChapters && listFilter === item.key
               return (
@@ -230,7 +242,7 @@ export const ListView: React.FC<ListViewProps> = ({
               }`}
             >
               <Icon.Sparkles className="size-4" />
-              Con capítulos nuevos
+              {t('library.list.new_chapters')}
               <span className="rounded-full bg-surface-raised px-2 py-0.5 text-xs text-ink">
                 {newChaptersCount}
               </span>
@@ -269,17 +281,17 @@ export const ListView: React.FC<ListViewProps> = ({
           {visible.length === 0 ? (
             <EmptyState
               icon={<Icon.Tag className="size-6" />}
-              title="Ninguna serie coincide"
+              title={t('library.list.no_match_title')}
               description={
                 query.trim()
                   ? `No hay series que coincidan con «${query.trim()}» con los filtros seleccionados.`
                   : onlyNewChapters
-                    ? 'No hay favoritas con capítulos nuevos que cumplan los filtros seleccionados.'
+                    ? t('library.list.no_match_new_chapters')
                     : activeTag
                       ? `No hay series con la etiqueta «${activeTag.name}» que cumplan el filtro seleccionado.`
-                      : 'No hay series que cumplan el filtro seleccionado.'
+                      : t('library.list.no_match_generic')
               }
-              actionLabel="Ver todas"
+              actionLabel={t('library.list.show_all')}
               onAction={() => {
                 setOnlyNewChapters(false)
                 onQueryChange('')
@@ -295,10 +307,10 @@ export const ListView: React.FC<ListViewProps> = ({
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="text-sm font-semibold text-ink-strong">
-                        Sugeridas para ti
+                        {t('library.list.suggestions_title')}
                       </p>
                       <p className="mt-0.5 text-[11px] text-ink-subtle">
-                        Pendientes con etiquetas parecidas a las series que ya completaste.
+                        {t('library.list.suggestions_description')}
                       </p>
                     </div>
                     <span className="rounded-full bg-surface-raised px-2 py-0.5 text-[10px] font-semibold text-ink-muted">

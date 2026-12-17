@@ -4,6 +4,7 @@ import { formatDate, formatDuration } from '@/utils/format'
 import { partLabel } from '@/features/series/services/parts'
 import type { Series } from '@/features/series/types'
 import * as Icon from '@/components/Icons'
+import { t } from '@/i18n'
 
 interface SeriesPartsListProps {
   series: Series
@@ -71,15 +72,15 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
       if (result.removed > 0) {
         setAvailabilityMessage(
           result.removed === 1
-            ? 'Se quitó 1 parte no disponible.'
+            ? t('series.parts.availability_removed_one')
             : `Se quitaron ${result.removed} partes no disponibles.`
         )
       } else {
-        setAvailabilityMessage('No se encontraron partes no disponibles.')
+        setAvailabilityMessage(t('series.parts.availability_none'))
       }
     } catch (error) {
       console.warn('[cdramalist]', error)
-      setAvailabilityMessage('No se pudo comprobar la disponibilidad. Inténtalo de nuevo.')
+      setAvailabilityMessage(t('series.parts.availability_error'))
     } finally {
       setCheckingAvailability(false)
     }
@@ -106,7 +107,7 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
     <>
       <div className="mt-4 flex items-center justify-between gap-3">
         <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-subtle">
-          Partes
+          {t('series.parts.title')}
         </h3>
         <div className="flex items-center gap-2">
           {total > 0 && (
@@ -119,7 +120,9 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
               <Icon.RefreshCw
                 className={`size-3.5 ${checkingAvailability ? 'animate-spin' : ''}`}
               />
-              {checkingAvailability ? 'Comprobando…' : 'Comprobar disponibilidad'}
+              {checkingAvailability
+                ? t('series.parts.checking_availability')
+                : t('series.parts.check_availability')}
             </button>
           )}
           {total > 1 && (
@@ -129,7 +132,7 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
               className="inline-flex items-center gap-1.5 rounded-full bg-surface-raised px-3 py-1.5 text-[11px] font-semibold text-ink-soft"
             >
               <Icon.Pencil className="size-3.5" />
-              Ordenar
+              {t('series.parts.reorder')}
             </button>
           )}
           <button
@@ -138,7 +141,7 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
             className="inline-flex items-center gap-1.5 rounded-full bg-surface-raised px-3 py-1.5 text-[11px] font-semibold text-ink-soft transition hover:bg-surface-strong hover:text-ink-bright active:scale-95"
           >
             <Icon.Plus className="size-3.5" />
-            Añadir partes
+            {t('series.add_header.eyebrow_add')}
           </button>
         </div>
       </div>
@@ -151,10 +154,10 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
 
       {bulkOrderOpen && (
         <div className="mt-3 rounded-2xl border border-line bg-canvas/70 p-3">
-          <p className="text-xs font-semibold text-ink-strong">Ordenar partes</p>
-          <p className="mt-1 text-[11px] text-ink-muted">
-            Asigna la posición deseada a cada parte.
+          <p className="text-xs font-semibold text-ink-strong">
+            {t('series.parts.reorder_title')}
           </p>
+          <p className="mt-1 text-[11px] text-ink-muted">{t('series.parts.reorder_help')}</p>
           <div className="mt-3 max-h-64 space-y-2 overflow-y-auto">
             {series.parts.map((part, index) => (
               <label
@@ -184,14 +187,14 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
               onClick={() => setBulkOrderOpen(false)}
               className="flex-1 rounded-xl border border-line px-3 py-2 text-xs font-semibold text-ink-muted"
             >
-              Cancelar
+              {t('series.add_loading.cancel')}
             </button>
             <button
               type="button"
               onClick={applyBulkOrder}
               className="flex-1 rounded-xl bg-brand px-3 py-2 text-xs font-semibold text-ink-bright"
             >
-              Aplicar orden
+              {t('series.parts.reorder_apply')}
             </button>
           </div>
         </div>
@@ -202,10 +205,12 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
           {unavailableCount > 0 && (
             <div className="mt-2 rounded-2xl border border-danger/30 bg-danger/10 px-3 py-2.5 text-[11px] leading-relaxed text-danger-soft">
               <p>
-                {unavailableCount === 1
-                  ? 'Hay 1 parte no disponible en YouTube.'
-                  : `Hay ${unavailableCount} partes no disponibles en YouTube.`}{' '}
-                Puedes quitarlas o refrescar la serie para buscar reemplazos.
+                {t('series.parts.unavailable_notice', {
+                  message:
+                    unavailableCount === 1
+                      ? t('series.parts.unavailable_notice_one')
+                      : t('series.parts.unavailable_notice_other', { count: unavailableCount })
+                })}
               </p>
               <div className="mt-2 flex items-center gap-2">
                 <button
@@ -219,11 +224,11 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
                 >
                   {confirmingBulk
                     ? unavailableCount === 1
-                      ? 'Confirmar quitar 1 parte'
+                      ? t('series.parts.remove_unavailable_confirm_one')
                       : `Confirmar quitar ${unavailableCount} partes`
                     : unavailableCount === 1
-                      ? 'Quitar parte no disponible'
-                      : 'Quitar partes no disponibles'}
+                      ? t('series.parts.remove_unavailable_one')
+                      : t('series.parts.remove_unavailable_other')}
                 </button>
                 {confirmingBulk && (
                   <button
@@ -231,7 +236,7 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
                     onClick={() => setConfirmingBulk(false)}
                     className="rounded-full px-3 py-1.5 text-[11px] font-semibold text-ink-subtle transition hover:bg-surface-raised hover:text-ink-soft active:scale-95"
                   >
-                    Cancelar
+                    {t('series.add_loading.cancel')}
                   </button>
                 )}
               </div>
@@ -282,7 +287,7 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
                         )}
                         {part.unavailable && (
                           <span className="rounded-full bg-danger/15 px-1.5 py-0.5 text-[10px] font-semibold text-danger-soft">
-                            No disponible
+                            {t('series.parts.unavailable_badge')}
                           </span>
                         )}
                       </span>
@@ -310,7 +315,7 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
                       onClick={() => onMovePart(series.id, index, index - 1)}
                       disabled={index === 0}
                       aria-label={`Mover ${partLabel(part, index)} hacia arriba`}
-                      title="Mover hacia arriba"
+                      title={t('series.parts.move_up_title')}
                       className="grid size-7 place-items-center rounded text-ink-subtle transition hover:bg-surface-raised hover:text-ink-bright disabled:cursor-not-allowed disabled:opacity-25"
                     >
                       <Icon.ChevronRight className="size-3.5 -rotate-90" />
@@ -320,7 +325,7 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
                       onClick={() => onMovePart(series.id, index, index + 1)}
                       disabled={index === total - 1}
                       aria-label={`Mover ${partLabel(part, index)} hacia abajo`}
-                      title="Mover hacia abajo"
+                      title={t('series.parts.move_down_title')}
                       className="grid size-7 place-items-center rounded text-ink-subtle transition hover:bg-surface-raised hover:text-ink-bright disabled:cursor-not-allowed disabled:opacity-25"
                     >
                       <Icon.ChevronRight className="size-3.5 rotate-90" />
@@ -351,8 +356,8 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
                     aria-label={`Quitar ${partLabel(part, index)} de la serie`}
                     title={
                       pendingVideoId === part.videoId
-                        ? 'Pulsa otra vez para quitarla de la serie'
-                        : 'Quitar de la serie'
+                        ? t('series.parts.remove_part_confirm_title')
+                        : t('series.parts.remove_part_title')
                     }
                     className={`mr-1.5 grid size-7 shrink-0 place-items-center rounded-full border transition active:scale-90 ${
                       pendingVideoId === part.videoId
@@ -368,17 +373,16 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
           </ul>
           {pendingPart && (
             <p className="mt-2 rounded-2xl border border-brand/30 bg-brand/10 px-3 py-2 text-[11px] leading-relaxed text-brand-softer">
-              Pulsa otra vez la papelera para quitar {partLabel(pendingPart, pendingIndex)} de
-              la serie.
+              {t('series.parts.remove_part_inline_confirm', {
+                part_label: partLabel(pendingPart, pendingIndex)
+              })}
             </p>
           )}
         </>
       ) : (
         <div className="mt-2 rounded-2xl border border-dashed border-line bg-canvas/50 px-4 py-8 text-center">
-          <p className="text-sm font-medium text-ink-soft">Esta serie no tiene partes</p>
-          <p className="mt-1 text-xs text-ink-subtle">
-            Añade un vídeo o una lista de reproducción para empezar.
-          </p>
+          <p className="text-sm font-medium text-ink-soft">{t('series.parts.empty_title')}</p>
+          <p className="mt-1 text-xs text-ink-subtle">{t('series.parts.empty_body')}</p>
         </div>
       )}
     </>

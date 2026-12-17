@@ -18,6 +18,7 @@ import {
 } from '@/features/discovery/services/youtubeDrafts'
 import { parseYouTubeUrl, YouTubeError } from '@/features/discovery/services/youtube'
 import { useYouTubeConfiguration } from '@/features/discovery/hooks/useYouTubeConfiguration'
+import { t } from '@/i18n'
 
 type AddSeriesPhase = 'input' | 'loading' | 'preview' | 'error'
 
@@ -72,7 +73,7 @@ export function useAddSeriesDraft({ series, targetSeries, onSave }: UseAddSeries
 
     const parsed = parseYouTubeUrl(url)
     if (!parsed) {
-      setError('Pega un enlace válido de YouTube (vídeo, lista de reproducción o canal).')
+      setError(t('series.add_draft.invalid_url_error'))
       setPhase('error')
       return
     }
@@ -85,30 +86,26 @@ export function useAddSeriesDraft({ series, targetSeries, onSave }: UseAddSeries
 
       if (parsed.videoId) {
         if (youtubeConfigured) {
-          setMessage('Buscando el vídeo y los capítulos en el canal y en YouTube…')
+          setMessage(t('series.add_draft.loading_video_with_api'))
           result = await discoverVideoSeries(parsed.videoId, apiKey)
         } else {
-          setMessage('Leyendo los datos del vídeo…')
+          setMessage(t('series.add_draft.loading_video_manual'))
           result = await fetchManualVideo(parsed.videoId)
         }
       } else if (parsed.playlistId) {
         if (!youtubeConfigured) {
-          throw new YouTubeError(
-            'Para importar una lista de reproducción necesitas configurar la clave de YouTube en Ajustes.'
-          )
+          throw new YouTubeError(t('series.add_draft.playlist_requires_key'))
         }
-        setMessage('Importando la lista de reproducción…')
+        setMessage(t('series.add_draft.loading_playlist'))
         result = await discoverPlaylist(parsed.playlistId, apiKey)
       } else if (parsed.channelId || parsed.channelHandle || parsed.channelUser) {
         if (!youtubeConfigured) {
-          throw new YouTubeError(
-            'Para importar un canal necesitas configurar la clave de YouTube en Ajustes.'
-          )
+          throw new YouTubeError(t('series.add_draft.channel_requires_key'))
         }
-        setMessage('Importando los vídeos del canal…')
+        setMessage(t('series.add_draft.loading_channel'))
         result = await discoverChannel(parsed, apiKey)
       } else {
-        throw new YouTubeError('No se ha reconocido el enlace de YouTube.')
+        throw new YouTubeError(t('series.add_draft.unrecognized_link'))
       }
 
       const match = targetSeries
@@ -135,9 +132,7 @@ export function useAddSeriesDraft({ series, targetSeries, onSave }: UseAddSeries
       setPhase('preview')
     } catch (caught) {
       setError(
-        caught instanceof Error
-          ? caught.message
-          : 'No se pudo analizar el enlace. Inténtalo de nuevo.'
+        caught instanceof Error ? caught.message : t('series.add_draft.analyze_fallback_error')
       )
       setPhase('error')
     }
@@ -183,7 +178,9 @@ export function useAddSeriesDraft({ series, targetSeries, onSave }: UseAddSeries
     if (!draft || targetSeries) return
 
     const confirmed = window.confirm(
-      `«${suggestedSeries?.title ?? draft.title}» ya está en tu lista. ¿Quieres crear otra serie con el mismo título?`
+      t('series.add_draft.duplicate_confirm', {
+        title: suggestedSeries?.title ?? draft.title
+      })
     )
     if (!confirmed) return
 
@@ -225,7 +222,7 @@ export function useAddSeriesDraft({ series, targetSeries, onSave }: UseAddSeries
     if (existingVideoIds.has(candidate.videoId)) {
       setCandidateMessage({
         kind: 'error',
-        text: 'Esa parte ya está en la serie.'
+        text: t('series.add_draft.candidate_already_in_series')
       })
       return
     }
@@ -255,7 +252,7 @@ export function useAddSeriesDraft({ series, targetSeries, onSave }: UseAddSeries
     discardCandidate(candidate.videoId)
     setCandidateMessage({
       kind: 'ok',
-      text: `«${candidate.title}» se añadirá al guardar la serie.`
+      text: t('series.add_draft.candidate_added_pending_save', { title: candidate.title })
     })
   }
 
@@ -286,10 +283,10 @@ export function useAddSeriesDraft({ series, targetSeries, onSave }: UseAddSeries
 
   const sourceLabel =
     draft?.source === 'playlist'
-      ? 'Lista de reproducción'
+      ? t('series.add_draft.source_playlist')
       : draft?.source === 'search'
-        ? 'Canal y YouTube'
-        : 'Modo manual'
+        ? t('series.add_draft.source_search')
+        : t('series.add_draft.source_manual')
 
   return {
     url,

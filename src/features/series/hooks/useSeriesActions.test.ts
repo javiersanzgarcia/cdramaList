@@ -82,8 +82,7 @@ describe('useSeriesActions', () => {
     )
 
     let refreshResult:
-      | Awaited<ReturnType<typeof result.current.handleRefreshFavorites>>
-      | undefined
+      Awaited<ReturnType<typeof result.current.handleRefreshFavorites>> | undefined
     await act(async () => {
       refreshResult = await result.current.handleRefreshFavorites()
     })

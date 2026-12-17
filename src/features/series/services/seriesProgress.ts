@@ -8,6 +8,7 @@ import type {
 } from '@/features/series/types'
 import type { AdvancedSearchFilters } from '@/features/library/types'
 import { statusOrder } from '@/features/series/services/status'
+import { t } from '@/i18n'
 
 export function watchedCount(series: Series): number {
   return series.parts.filter((part) => series.watched.includes(part.videoId)).length
@@ -154,7 +155,7 @@ export function sortSeries(series: Series[], sort: SeriesSort): Series[] {
       return ordered.sort((a, b) => b.createdAt - a.createdAt)
     case 'title':
       return ordered.sort((a, b) =>
-        a.title.localeCompare(b.title, 'es', { sensitivity: 'base', numeric: true })
+        a.title.localeCompare(b.title, t('app.locale'), { sensitivity: 'base', numeric: true })
       )
     case 'progress':
       return ordered.sort((a, b) => progressPercent(b) - progressPercent(a))

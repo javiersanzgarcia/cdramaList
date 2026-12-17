@@ -5,6 +5,7 @@ import type { ChapterCandidate } from '@/features/discovery/types'
 import type { Part } from '@/features/series/types'
 import { CandidateCard } from '@/features/series/components/CandidateCard'
 import * as Icon from '@/components/Icons'
+import { t } from '@/i18n'
 
 interface SeriesDraftPartsReviewProps {
   parts: Part[]
@@ -45,7 +46,7 @@ export const SeriesDraftPartsReview: React.FC<SeriesDraftPartsReviewProps> = ({
     <>
       <div className="mt-4 flex items-center justify-between gap-3">
         <p className="text-sm font-semibold text-ink-strong">
-          Partes encontradas
+          {t('series.draft_parts.title')}
           <span className="ml-1.5 text-xs font-normal text-ink-subtle">{parts.length}</span>
         </p>
         {selectableParts.length > 0 && (
@@ -54,7 +55,9 @@ export const SeriesDraftPartsReview: React.FC<SeriesDraftPartsReviewProps> = ({
             onClick={onToggleAll}
             className="text-xs font-medium text-brand-soft transition hover:text-brand-softer"
           >
-            {allSelected ? 'Quitar todas' : 'Seleccionar todas'}
+            {allSelected
+              ? t('series.draft_parts.unselect_all')
+              : t('series.draft_parts.select_all')}
           </button>
         )}
       </div>
@@ -107,7 +110,7 @@ export const SeriesDraftPartsReview: React.FC<SeriesDraftPartsReviewProps> = ({
                       {partLabel(part, index)}
                       {inSeries && (
                         <span className="rounded-full bg-success-strong/10 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-success-soft">
-                          Ya en la serie
+                          {t('series.draft_parts.already_in_series')}
                         </span>
                       )}
                       {duration && (
@@ -125,10 +128,10 @@ export const SeriesDraftPartsReview: React.FC<SeriesDraftPartsReviewProps> = ({
         </ul>
       ) : (
         <div className="mt-2 rounded-2xl border border-dashed border-line bg-canvas/50 px-4 py-8 text-center">
-          <p className="text-sm font-medium text-ink-soft">No hay partes</p>
-          <p className="mt-1 text-xs text-ink-subtle">
-            Prueba con otro enlace o añade las partes a mano desde la serie.
+          <p className="text-sm font-medium text-ink-soft">
+            {t('series.draft_parts.empty_title')}
           </p>
+          <p className="mt-1 text-xs text-ink-subtle">{t('series.draft_parts.empty_body')}</p>
         </div>
       )}
 
@@ -138,12 +141,10 @@ export const SeriesDraftPartsReview: React.FC<SeriesDraftPartsReviewProps> = ({
             <Icon.Sparkles className="mt-0.5 size-4 shrink-0 text-warning-soft" />
             <div className="min-w-0">
               <p className="text-xs font-semibold text-warning-softest">
-                Posibles capítulos ({candidates.length})
+                {t('series.draft_parts.candidates_title', { count: candidates.length })}
               </p>
               <p className="mt-0.5 text-[11px] leading-relaxed text-warning-softer/70">
-                Encontrados en el canal y en todo YouTube, también por los alias, el título de
-                la descripción y sus sinónimos. Revisa el número y añade solo los que sean de
-                esta serie.
+                {t('series.draft_parts.candidates_help')}
               </p>
             </div>
           </div>

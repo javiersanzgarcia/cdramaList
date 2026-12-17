@@ -4,10 +4,7 @@ import type { Tag } from '@/features/tags/types'
 import type { SeriesCollection } from '@/features/library/types'
 import { useAppStore } from '@/store/appStore'
 import { useDriveSync } from '@/features/sync/hooks/useDriveSync'
-import {
-  pullFromDrive,
-  pushToDrive
-} from '@/features/sync/services/drive'
+import { pullFromDrive, pushToDrive } from '@/features/sync/services/drive'
 
 const mocks = vi.hoisted(() => ({
   connectedRef: { current: true },

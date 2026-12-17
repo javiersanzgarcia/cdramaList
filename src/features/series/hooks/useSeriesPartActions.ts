@@ -120,12 +120,7 @@ export function useSeriesPartActions({
     setHistory((current) =>
       appendHistory(
         current,
-        createHistoryEntry(
-          item.id,
-          item.title,
-          'added',
-          `Se añadió «${candidate.title}».`
-        )
+        createHistoryEntry(item.id, item.title, 'added', `Se añadió «${candidate.title}».`)
       )
     )
     return { synced }

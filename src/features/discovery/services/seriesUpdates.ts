@@ -5,9 +5,7 @@ import {
   extractDescriptionTitle,
   sortParts
 } from '@/features/series/services/parts'
-import {
-  detectOriginCountryFromMetadata
-} from '@/features/series/services/origin'
+import { detectOriginCountryFromMetadata } from '@/features/series/services/origin'
 import {
   keywordConfidenceBonus,
   normalizedBaseTitle,
@@ -41,6 +39,7 @@ export {
   buildSeriesUpdateQueries,
   pickSearchQueries
 } from '@/features/discovery/services/seriesUpdateQueries'
+import { t } from '@/i18n'
 import {
   MAX_CANDIDATES,
   MAX_RECENT_CHANNEL_CANDIDATES,
@@ -68,9 +67,7 @@ export async function discoverSeriesUpdates(
   options: DiscoverSeriesUpdatesOptions = {}
 ): Promise<SeriesUpdate> {
   if (series.parts.length === 0) {
-    throw new YouTubeError(
-      'Esta serie no tiene partes que sirvan de referencia para buscar capítulos nuevos.'
-    )
+    throw new YouTubeError(t('discovery.series_updates.no_reference_parts'))
   }
 
   const warnings: string[] = []
@@ -90,7 +87,7 @@ export async function discoverSeriesUpdates(
     } catch (error) {
       console.warn('[cdramalist]', error)
       failed = true
-      warnings.push('No se ha podido identificar el canal; se buscará solo en todo YouTube.')
+      warnings.push(t('discovery.series_updates.channel_identification_failed'))
     }
   }
 
@@ -101,7 +98,7 @@ export async function discoverSeriesUpdates(
       ? fetchChannelUploads(channelId, apiKey).catch((cause) => {
           failed = true
           failure = cause
-          warnings.push('No se han podido leer los vídeos recientes del canal.')
+          warnings.push(t('discovery.series_updates.channel_uploads_failed'))
           return [] as VideoMeta[]
         })
       : Promise.resolve([] as VideoMeta[]),
@@ -200,8 +197,8 @@ export async function discoverSeriesUpdates(
     )
     warnings.push(
       quotaExceeded
-        ? 'Cuota diaria de búsquedas de YouTube agotada; se reinicia sobre las 09:00 (hora peninsular española).'
-        : 'No se ha podido completar alguna búsqueda en todo YouTube.'
+        ? t('discovery.series_updates.quota_exceeded')
+        : t('discovery.series_updates.global_search_partial_failure')
     )
   }
 
@@ -213,8 +210,7 @@ export async function discoverSeriesUpdates(
       throw new YouTubeError(failure.message)
     }
     throw new YouTubeError(
-      warnings.join(' ') ||
-        'No se han podido leer los vídeos del canal ni buscar en YouTube. Comprueba la clave de YouTube.'
+      warnings.join(' ') || t('discovery.series_updates.full_search_failure_fallback')
     )
   }
 

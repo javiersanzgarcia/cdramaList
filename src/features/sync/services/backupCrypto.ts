@@ -1,4 +1,5 @@
 import type { EncryptedBackup } from '@/features/sync/types'
+import { t } from '@/i18n'
 import {
   BACKUP_KDF_ITERATIONS,
   ENCRYPTED_BACKUP_FORMAT,
@@ -73,9 +74,9 @@ export async function encryptBackup(text: string, passphrase: string): Promise<s
 
 export async function decryptBackup(text: string, passphrase: string): Promise<string> {
   const parsed: unknown = JSON.parse(text)
-  if (!isEncryptedBackup(parsed)) throw new Error('Formato cifrado no reconocido')
+  if (!isEncryptedBackup(parsed)) throw new Error(t('sync.backup.format_unrecognized'))
   if (parsed.kdf !== 'PBKDF2-SHA256' || parsed.iterations !== BACKUP_KDF_ITERATIONS) {
-    throw new Error('Formato cifrado no compatible')
+    throw new Error(t('sync.backup.format_incompatible'))
   }
 
   const key = await deriveKey(passphrase, fromBase64(parsed.salt))

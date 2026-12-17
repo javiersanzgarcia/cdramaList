@@ -22,6 +22,7 @@ import {
 import type { PartMetaPatch, Series } from '@/features/series/types'
 import { useYouTubeConfiguration } from '@/features/discovery/hooks/useYouTubeConfiguration'
 import { useAppStore } from '@/store/appStore'
+import { t } from '@/i18n'
 
 interface PlayerSheetProps {
   series: Series
@@ -215,7 +216,7 @@ export const PlayerSheet: React.FC<PlayerSheetProps> = ({
                   rel="noreferrer"
                   className="font-semibold underline underline-offset-2"
                 >
-                  Ábrelo en YouTube
+                  {t('playback.player.open_in_youtube')}
                 </a>
                 .
               </span>
@@ -225,19 +226,19 @@ export const PlayerSheet: React.FC<PlayerSheetProps> = ({
           {endedVideoId === part.videoId && !hasNext && (
             <div className="mb-3 flex items-center gap-2 rounded-2xl border border-success/20 bg-success/10 px-3 py-2.5 text-[11px] font-medium text-success-soft">
               <Icon.Check className="size-4 shrink-0" />
-              Has llegado al final de la serie. No hay más partes.
+              {t('playback.player.ended_no_next')}
             </div>
           )}
 
           {endedVideoId === part.videoId && hasNext && !autoNext && (
             <div className="mb-3 flex items-center justify-between gap-3 rounded-2xl border border-brand/20 bg-brand/10 px-3 py-2.5 text-[11px] text-brand-softer">
-              <span className="font-medium">Parte terminada.</span>
+              <span className="font-medium">{t('playback.player.part_ended')}</span>
               <button
                 type="button"
                 onClick={() => goTo(safeIndex + 1, false)}
                 className="shrink-0 rounded-full bg-brand px-3 py-1.5 font-semibold text-ink-bright transition hover:bg-brand-bright active:scale-95"
               >
-                Siguiente parte
+                {t('playback.player.next_part')}
               </button>
             </div>
           )}
@@ -245,7 +246,7 @@ export const PlayerSheet: React.FC<PlayerSheetProps> = ({
           {complete && !(endedVideoId === part.videoId && !hasNext) && (
             <div className="mb-3 flex items-center gap-2 rounded-2xl border border-success/20 bg-success/5 px-3 py-2.5 text-[11px] font-medium text-success-softer/90">
               <Icon.Check className="size-4 shrink-0" />
-              Has completado todas las partes de esta serie.
+              {t('playback.player.all_completed')}
             </div>
           )}
 
@@ -271,7 +272,7 @@ export const PlayerSheet: React.FC<PlayerSheetProps> = ({
               }`}
             >
               <Icon.Check className="size-3.5" />
-              {watched ? 'Vista' : 'Marcar'}
+              {watched ? t('playback.player.marked') : t('playback.player.mark_button')}
             </button>
           </div>
 
@@ -300,7 +301,7 @@ export const PlayerSheet: React.FC<PlayerSheetProps> = ({
         <section className="px-4 pt-6">
           <div className="flex items-baseline justify-between gap-3">
             <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-subtle">
-              Partes de la serie
+              {t('playback.player.parts_title')}
             </h3>
             <span className="text-[11px] text-ink-faint">{watchedTotal} vistas</span>
           </div>

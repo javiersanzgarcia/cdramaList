@@ -2,6 +2,7 @@ import type React from 'react'
 import type { Series } from '@/features/series/types'
 import { upcomingEpisodes } from '@/features/library/services/upcomingEpisodes'
 import * as Icon from '@/components/Icons'
+import { t } from '@/i18n'
 
 interface UpcomingEpisodesProps {
   series: Series[]
@@ -16,8 +17,10 @@ export const UpcomingEpisodes: React.FC<UpcomingEpisodesProps> = ({ series, onOp
     <section className="px-4 pt-5">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-sm font-semibold text-ink-strong">Próximos capítulos</h2>
-          <p className="text-[11px] text-ink-subtle">Fechas publicadas por YouTube.</p>
+          <h2 className="text-sm font-semibold text-ink-strong">
+            {t('library.upcoming.title')}
+          </h2>
+          <p className="text-[11px] text-ink-subtle">{t('library.upcoming.subtitle')}</p>
         </div>
         <Icon.Clock className="size-5 text-brand-soft" />
       </div>

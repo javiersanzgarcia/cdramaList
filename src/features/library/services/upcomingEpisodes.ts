@@ -21,7 +21,9 @@ export function upcomingEpisodes(
           part,
           publishedAt: new Date(part.publishedAt as string).getTime()
         }))
-        .filter((episode) => Number.isFinite(episode.publishedAt) && episode.publishedAt >= now)
+        .filter(
+          (episode) => Number.isFinite(episode.publishedAt) && episode.publishedAt >= now
+        )
     )
     .sort((a, b) => a.publishedAt - b.publishedAt)
     .slice(0, limit)

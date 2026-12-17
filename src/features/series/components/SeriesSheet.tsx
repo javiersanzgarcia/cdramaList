@@ -28,6 +28,7 @@ import { SimilarSeriesSection } from '@/features/series/components/SimilarSeries
 import { UI_LABELS } from '@/utils/constants'
 import { APP_CONFIGURATION } from '@/config/appConfiguration'
 import { shareSeries } from '@/features/series/services/shareSeries'
+import { t } from '@/i18n'
 
 interface SeriesSheetUiProps {
   refreshing: boolean
@@ -158,10 +159,10 @@ export const SeriesSheet: React.FC<SeriesSheetProps> = ({
     : undefined
   const durationCaption =
     missingDurations === 0
-      ? 'Duración'
+      ? t('series.stats.duration_caption_total')
       : missingDurations === series.parts.length
-        ? 'Sin datos'
-        : 'Duración parcial'
+        ? t('series.stats.duration_caption_none')
+        : t('series.stats.duration_caption_partial')
 
   const expectedTotal = series.parts.reduce(
     (max, part) => Math.max(max, part.totalParts ?? 0),

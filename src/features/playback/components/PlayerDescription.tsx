@@ -1,5 +1,6 @@
 import type React from 'react'
 import { useCallback, useState } from 'react'
+import { t } from '@/i18n'
 
 interface PlayerDescriptionProps {
   description: string
@@ -26,7 +27,7 @@ export const PlayerDescription: React.FC<PlayerDescriptionProps> = ({
   return (
     <div className="mt-3 rounded-2xl border border-line/80 bg-surface/40 p-3">
       <p className="text-[10px] font-semibold uppercase tracking-wide text-ink-subtle">
-        Descripción
+        {t('playback.description.title')}
       </p>
 
       {loading ? (
@@ -52,7 +53,9 @@ export const PlayerDescription: React.FC<PlayerDescriptionProps> = ({
               aria-expanded={expanded}
               className="mt-1.5 text-[11px] font-semibold text-brand-soft transition hover:text-brand-softer active:scale-95"
             >
-              {expanded ? 'Ver menos' : 'Ver más'}
+              {expanded
+                ? t('playback.description.collapse')
+                : t('playback.description.expand')}
             </button>
           )}
         </>

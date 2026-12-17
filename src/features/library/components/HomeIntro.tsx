@@ -4,6 +4,7 @@ import { SearchBar } from '@/features/library/components/SearchBar'
 import type { Filter } from '@/features/series/types'
 import * as Icon from '@/components/Icons'
 import { useYouTubeConfiguration } from '@/features/discovery/hooks/useYouTubeConfiguration'
+import { t } from '@/i18n'
 
 interface HomeIntroProps {
   query: string
@@ -26,10 +27,8 @@ export const HomeIntro: React.FC<HomeIntroProps> = ({
 
   return (
     <section className="px-4 pt-5">
-      <h2 className="text-2xl font-bold tracking-tight">¿Qué vemos hoy?</h2>
-      <p className="mt-1 text-sm text-ink-muted">
-        Pega un enlace de YouTube y reúne todas las partes de tu historia.
-      </p>
+      <h2 className="text-2xl font-bold tracking-tight">{t('library.home_intro.title')}</h2>
+      <p className="mt-1 text-sm text-ink-muted">{t('library.home_intro.subtitle')}</p>
 
       <button
         type="button"
@@ -40,9 +39,11 @@ export const HomeIntro: React.FC<HomeIntroProps> = ({
           <Icon.Plus className="size-5" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-semibold text-ink">Crear una serie nueva</span>
+          <span className="block text-sm font-semibold text-ink">
+            {t('library.home_intro.create_title')}
+          </span>
           <span className="block text-xs text-ink-muted">
-            Empieza una historia nueva desde un vídeo o una lista.
+            {t('library.home_intro.create_subtitle')}
           </span>
         </span>
         <Icon.ChevronRight className="size-5 shrink-0 text-ink-subtle transition group-hover:translate-x-0.5" />
@@ -55,9 +56,7 @@ export const HomeIntro: React.FC<HomeIntroProps> = ({
           className="mt-2 flex w-full items-center gap-2 rounded-2xl border border-warning/20 bg-warning/5 px-3 py-2.5 text-left text-xs text-warning-softer/85 transition hover:border-warning/40"
         >
           <Icon.Key className="size-4 shrink-0" />
-          <span className="flex-1">
-            Configura tu clave de YouTube para encontrar partes automáticamente.
-          </span>
+          <span className="flex-1">{t('library.home_intro.api_key_hint')}</span>
           <Icon.ChevronRight className="size-4 shrink-0" />
         </button>
       )}

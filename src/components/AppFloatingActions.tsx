@@ -1,6 +1,7 @@
 import type React from 'react'
 import * as Icon from '@/components/Icons'
 import { UI_LABELS } from '@/utils/constants'
+import { t } from '@/i18n'
 
 interface AppFloatingActionsProps {
   reviewCount: number
@@ -26,7 +27,7 @@ export const AppFloatingActions: React.FC<AppFloatingActionsProps> = ({
           className="pointer-events-auto flex items-center gap-2 self-center rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-ink-bright shadow-xl shadow-brand/30 transition hover:bg-brand-bright active:scale-95"
         >
           <Icon.Sparkles className="size-4" />
-          Revisar novedades ({reviewCount})
+          {t('review.review_updates_button', { count: reviewCount })}
         </button>
       )}
 

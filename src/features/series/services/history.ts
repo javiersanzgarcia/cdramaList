@@ -1,7 +1,4 @@
-import type {
-  SeriesHistoryAction,
-  SeriesHistoryEntry
-} from '@/features/series/types'
+import type { SeriesHistoryAction, SeriesHistoryEntry } from '@/features/series/types'
 
 export const MAX_HISTORY_ENTRIES = 100
 

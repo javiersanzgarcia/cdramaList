@@ -5,6 +5,7 @@ import { partLabel } from '@/features/series/services/parts'
 import type { Series } from '@/features/series/types'
 import * as Icon from '@/components/Icons'
 import { UI_LABELS } from '@/utils/constants'
+import { t } from '@/i18n'
 
 interface SeriesCoverProps {
   series: Series
@@ -65,7 +66,11 @@ export const SeriesCover: React.FC<SeriesCoverProps> = ({
           <button
             type="button"
             onClick={() => onToggleFavorite(series.id)}
-            aria-label={series.favorite ? 'Quitar de favoritas' : 'Añadir a favoritas'}
+            aria-label={
+              series.favorite
+                ? t('series.cover.favorite_remove_aria')
+                : t('series.cover.favorite_add_aria')
+            }
             aria-pressed={series.favorite}
             className={`grid size-9 place-items-center rounded-full backdrop-blur transition active:scale-90 ${
               series.favorite
@@ -81,13 +86,15 @@ export const SeriesCover: React.FC<SeriesCoverProps> = ({
               type="button"
               onClick={() => onToggleSuperFavorite(series.id)}
               aria-label={
-                series.superFavorite ? 'Quitar de superfavoritas' : 'Marcar como superfavorita'
+                series.superFavorite
+                  ? t('series.cover.superfavorite_remove_aria')
+                  : t('series.cover.superfavorite_add_aria')
               }
               aria-pressed={series.superFavorite}
               title={
                 series.superFavorite
-                  ? 'Superfavorita: se revisa siempre al actualizar favoritas'
-                  : 'Marcar como superfavorita'
+                  ? t('series.cover.superfavorite_active_title')
+                  : t('series.cover.superfavorite_add_aria')
               }
               className={`grid size-9 place-items-center rounded-full backdrop-blur transition active:scale-90 ${
                 series.superFavorite
@@ -104,7 +111,7 @@ export const SeriesCover: React.FC<SeriesCoverProps> = ({
       {series.superFavorite && (
         <p className="mt-2 flex items-center gap-1.5 text-[11px] font-medium text-warning-soft">
           <Icon.Star className="size-3.5 shrink-0" />
-          Superfavorita: se revisa siempre al actualizar favoritas.
+          {t('series.cover.superfavorite_note')}
         </p>
       )}
 
@@ -117,7 +124,7 @@ export const SeriesCover: React.FC<SeriesCoverProps> = ({
               className="inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas/60 px-3 py-1.5 text-[11px] font-semibold text-ink-muted transition hover:border-line-strong hover:text-ink-bright active:scale-95"
             >
               <Icon.Expand className="size-3.5" />
-              Ver portada
+              {t('series.cover.view_cover')}
             </button>
           )}
           {coverOptions.length > 0 && (
@@ -128,7 +135,9 @@ export const SeriesCover: React.FC<SeriesCoverProps> = ({
               className="inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas/60 px-3 py-1.5 text-[11px] font-semibold text-ink-muted transition hover:border-line-strong hover:text-ink-bright active:scale-95"
             >
               <Icon.Photo className="size-3.5" />
-              {coverPickerOpen ? 'Ocultar portadas' : 'Cambiar portada'}
+              {coverPickerOpen
+                ? t('series.cover.hide_covers')
+                : t('series.cover.change_cover')}
             </button>
           )}
         </div>
@@ -137,7 +146,7 @@ export const SeriesCover: React.FC<SeriesCoverProps> = ({
       {coverPickerOpen && (
         <div className="mt-3 rounded-2xl border border-line bg-canvas/60 p-2">
           <p className="px-1 pb-2 text-[11px] font-semibold uppercase tracking-wide text-ink-subtle">
-            Elige la portada
+            {t('series.cover.choose_cover')}
           </p>
           <ul className="grid max-h-56 grid-cols-3 gap-1.5 overflow-y-auto">
             {coverOptions.map((option) => {
@@ -195,7 +204,7 @@ export const SeriesCover: React.FC<SeriesCoverProps> = ({
           <button
             type="button"
             onClick={() => setCoverOpen(false)}
-            aria-label="Cerrar portada"
+            aria-label={t('series.cover.lightbox_close_overlay_aria')}
             className="absolute inset-0"
           />
           <button

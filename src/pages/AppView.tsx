@@ -6,6 +6,7 @@ import { ListView } from '@/features/library/components/ListView'
 import { SettingsView } from '@/features/settings/components/SettingsView'
 import { BottomNav } from '@/components/BottomNav'
 import { TopBar } from '@/components/TopBar'
+import { t } from '@/i18n'
 
 interface AppViewProps {
   controller: AppController
@@ -38,8 +39,7 @@ export const AppView: React.FC<AppViewProps> = ({ controller }) => {
     watchedParts,
     favoriteCount,
     similarSeries
-  } =
-    libraryData
+  } = libraryData
   const {
     accountOpen,
     setAccountOpen,
@@ -67,8 +67,8 @@ export const AppView: React.FC<AppViewProps> = ({ controller }) => {
           <HomeView
             header={
               <TopBar
-                eyebrow="Tus historias, parte a parte"
-                title="CdramaList"
+                eyebrow={t('app.tagline')}
+                title={t('app.name')}
                 canInstall={canInstall}
                 onInstall={promptInstall}
                 user={googleUser}
@@ -97,8 +97,8 @@ export const AppView: React.FC<AppViewProps> = ({ controller }) => {
           <ListView
             header={
               <TopBar
-                eyebrow={`${series.length} ${series.length === 1 ? 'serie guardada' : 'series guardadas'}`}
-                title="Mi lista"
+                eyebrow={t('library.saved_series_count', { count: series.length })}
+                title={t('nav.my_list')}
                 canInstall={canInstall}
                 onInstall={promptInstall}
                 user={googleUser}
@@ -258,12 +258,14 @@ export const AppView: React.FC<AppViewProps> = ({ controller }) => {
         }
         busyOpen={refreshing}
         busyTitle={
-          busyOperation === 'favorites' ? 'Actualizando favoritas…' : 'Actualizando serie…'
+          busyOperation === 'favorites'
+            ? t('app.busy_favorites_title')
+            : t('app.busy_series_title')
         }
         busyMessage={
           busyOperation === 'favorites'
-            ? 'No cierres la app ni cambies de pantalla. Estamos buscando capítulos nuevos en todas tus favoritas; puede tardar varios minutos.'
-            : 'No cierres la app ni cambies de pantalla. Estamos buscando capítulos y guardando los cambios; puede tardar hasta un minuto.'
+            ? t('app.busy_favorites_message')
+            : t('app.busy_series_message')
         }
       />
     </div>

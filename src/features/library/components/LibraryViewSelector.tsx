@@ -1,6 +1,7 @@
 import type React from 'react'
 import type { LibraryViewMode } from '@/features/library/types'
 import * as Icon from '@/components/Icons'
+import { t } from '@/i18n'
 
 interface LibraryViewSelectorProps {
   value: LibraryViewMode
@@ -8,9 +9,9 @@ interface LibraryViewSelectorProps {
 }
 
 const OPTIONS: Array<{ value: LibraryViewMode; label: string }> = [
-  { value: 'cards', label: 'Tarjetas' },
-  { value: 'compact', label: 'Lista' },
-  { value: 'table', label: 'Tabla' }
+  { value: 'cards', label: t('library.view.cards') },
+  { value: 'compact', label: t('library.view.compact') },
+  { value: 'table', label: t('library.view.table') }
 ]
 
 export const LibraryViewSelector: React.FC<LibraryViewSelectorProps> = ({

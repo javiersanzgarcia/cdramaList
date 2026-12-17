@@ -2,6 +2,7 @@ import type React from 'react'
 import type { SeriesOriginCountry } from '@/features/series/types'
 import type { AdvancedSearchFilters } from '@/features/library/types'
 import * as Icon from '@/components/Icons'
+import { t } from '@/i18n'
 
 interface AdvancedSearchPanelProps {
   filters: AdvancedSearchFilters
@@ -13,15 +14,15 @@ interface AdvancedSearchPanelProps {
 }
 
 const COUNTRIES: Array<{ value: SeriesOriginCountry; label: string }> = [
-  { value: 'CN', label: 'China' },
-  { value: 'KR', label: 'Corea del Sur' },
-  { value: 'JP', label: 'Japón' },
-  { value: 'TH', label: 'Tailandia' },
-  { value: 'TR', label: 'Turquía' },
-  { value: 'PH', label: 'Filipinas' },
-  { value: 'TW', label: 'Taiwán' },
-  { value: 'other', label: 'Otro' },
-  { value: 'unknown', label: 'Desconocido' }
+  { value: 'CN', label: t('library.advanced_search.country_cn') },
+  { value: 'KR', label: t('library.advanced_search.country_kr') },
+  { value: 'JP', label: t('library.advanced_search.country_jp') },
+  { value: 'TH', label: t('library.advanced_search.country_th') },
+  { value: 'TR', label: t('library.advanced_search.country_tr') },
+  { value: 'PH', label: t('library.advanced_search.country_ph') },
+  { value: 'TW', label: t('library.advanced_search.country_tw') },
+  { value: 'other', label: t('library.advanced_search.country_other') },
+  { value: 'unknown', label: t('library.advanced_search.country_unknown') }
 ]
 
 export const AdvancedSearchPanel: React.FC<AdvancedSearchPanelProps> = ({
@@ -48,44 +49,39 @@ export const AdvancedSearchPanel: React.FC<AdvancedSearchPanelProps> = ({
         className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-xs font-semibold text-ink-soft"
       >
         <Icon.Search className="size-4" />
-        <span className="flex-1">Búsqueda avanzada</span>
+        <span className="flex-1">{t('library.advanced_search.title')}</span>
         {activeCount > 0 && (
           <span className="rounded-full bg-brand/15 px-2 py-0.5 text-[10px] text-brand-soft">
             {activeCount}
           </span>
         )}
-        <Icon.ChevronDown
-          className={`size-4 transition ${open ? 'rotate-180' : ''}`}
-        />
+        <Icon.ChevronDown className={`size-4 transition ${open ? 'rotate-180' : ''}`} />
       </button>
 
       {open && (
         <div className="space-y-3 border-t border-line p-3">
           <label className="block text-[11px] font-medium text-ink-muted">
-            Canal
+            {t('library.advanced_search.channel_label')}
             <input
               type="search"
               value={filters.channel}
               onChange={(event) => update('channel', event.target.value)}
-              placeholder="Nombre del canal"
+              placeholder={t('library.advanced_search.channel_placeholder')}
               className="mt-1 w-full rounded-xl border border-line bg-canvas/70 px-3 py-2 text-sm text-ink outline-none focus:border-brand/60"
             />
           </label>
 
           <div className="grid grid-cols-2 gap-2">
             <label className="text-[11px] font-medium text-ink-muted">
-              País
+              {t('library.advanced_search.country_label')}
               <select
                 value={filters.country}
                 onChange={(event) =>
-                  update(
-                    'country',
-                    event.target.value as AdvancedSearchFilters['country']
-                  )
+                  update('country', event.target.value as AdvancedSearchFilters['country'])
                 }
                 className="mt-1 w-full rounded-xl border border-line bg-canvas/70 px-3 py-2 text-sm text-ink outline-none focus:border-brand/60"
               >
-                <option value="all">Todos</option>
+                <option value="all">{t('library.advanced_search.country_all_option')}</option>
                 {COUNTRIES.map((country) => (
                   <option key={country.value} value={country.value}>
                     {country.label}
@@ -94,13 +90,13 @@ export const AdvancedSearchPanel: React.FC<AdvancedSearchPanelProps> = ({
               </select>
             </label>
             <label className="text-[11px] font-medium text-ink-muted">
-              Valoración
+              {t('library.advanced_search.rating_label')}
               <select
                 value={filters.rating}
                 onChange={(event) => update('rating', event.target.value)}
                 className="mt-1 w-full rounded-xl border border-line bg-canvas/70 px-3 py-2 text-sm text-ink outline-none focus:border-brand/60"
               >
-                <option value="">Cualquiera</option>
+                <option value="">{t('library.advanced_search.rating_any_option')}</option>
                 {[5, 4, 3, 2, 1].map((rating) => (
                   <option key={rating} value={rating}>
                     {rating} {rating === 1 ? 'estrella' : 'estrellas'}
@@ -112,7 +108,7 @@ export const AdvancedSearchPanel: React.FC<AdvancedSearchPanelProps> = ({
 
           <div className="grid grid-cols-2 gap-2">
             <label className="text-[11px] font-medium text-ink-muted">
-              Desde año
+              {t('library.advanced_search.year_from_label')}
               <input
                 type="number"
                 inputMode="numeric"
@@ -120,12 +116,12 @@ export const AdvancedSearchPanel: React.FC<AdvancedSearchPanelProps> = ({
                 max="2100"
                 value={filters.yearFrom}
                 onChange={(event) => update('yearFrom', event.target.value)}
-                placeholder="2018"
+                placeholder={t('library.advanced_search.year_from_placeholder')}
                 className="mt-1 w-full rounded-xl border border-line bg-canvas/70 px-3 py-2 text-sm text-ink outline-none focus:border-brand/60"
               />
             </label>
             <label className="text-[11px] font-medium text-ink-muted">
-              Hasta año
+              {t('library.advanced_search.year_to_label')}
               <input
                 type="number"
                 inputMode="numeric"
@@ -133,7 +129,7 @@ export const AdvancedSearchPanel: React.FC<AdvancedSearchPanelProps> = ({
                 max="2100"
                 value={filters.yearTo}
                 onChange={(event) => update('yearTo', event.target.value)}
-                placeholder="2026"
+                placeholder={t('library.advanced_search.year_to_placeholder')}
                 className="mt-1 w-full rounded-xl border border-line bg-canvas/70 px-3 py-2 text-sm text-ink outline-none focus:border-brand/60"
               />
             </label>
@@ -141,31 +137,31 @@ export const AdvancedSearchPanel: React.FC<AdvancedSearchPanelProps> = ({
 
           <div className="grid grid-cols-2 gap-2">
             <label className="text-[11px] font-medium text-ink-muted">
-              Duración mínima
+              {t('library.advanced_search.min_duration_label')}
               <select
                 value={filters.minDuration}
                 onChange={(event) => update('minDuration', event.target.value)}
                 className="mt-1 w-full rounded-xl border border-line bg-canvas/70 px-3 py-2 text-sm text-ink outline-none focus:border-brand/60"
               >
-                <option value="">Sin mínimo</option>
-                <option value="900">15 min</option>
-                <option value="1800">30 min</option>
-                <option value="3600">1 hora</option>
-                <option value="7200">2 horas</option>
+                <option value="">{t('library.advanced_search.min_duration_none')}</option>
+                <option value="900">{t('library.advanced_search.duration_15_min')}</option>
+                <option value="1800">{t('library.advanced_search.duration_30_min')}</option>
+                <option value="3600">{t('library.advanced_search.duration_1_hour')}</option>
+                <option value="7200">{t('library.advanced_search.duration_2_hours')}</option>
               </select>
             </label>
             <label className="text-[11px] font-medium text-ink-muted">
-              Duración máxima
+              {t('library.advanced_search.max_duration_label')}
               <select
                 value={filters.maxDuration}
                 onChange={(event) => update('maxDuration', event.target.value)}
                 className="mt-1 w-full rounded-xl border border-line bg-canvas/70 px-3 py-2 text-sm text-ink outline-none focus:border-brand/60"
               >
-                <option value="">Sin máximo</option>
-                <option value="1800">30 min</option>
-                <option value="3600">1 hora</option>
-                <option value="7200">2 horas</option>
-                <option value="14400">4 horas</option>
+                <option value="">{t('library.advanced_search.max_duration_none')}</option>
+                <option value="1800">{t('library.advanced_search.duration_30_min')}</option>
+                <option value="3600">{t('library.advanced_search.duration_1_hour')}</option>
+                <option value="7200">{t('library.advanced_search.duration_2_hours')}</option>
+                <option value="14400">{t('library.advanced_search.duration_4_hours')}</option>
               </select>
             </label>
           </div>
@@ -176,7 +172,7 @@ export const AdvancedSearchPanel: React.FC<AdvancedSearchPanelProps> = ({
               onClick={onClear}
               className="w-full rounded-xl border border-line px-3 py-2 text-xs font-semibold text-ink-muted"
             >
-              Limpiar filtros avanzados
+              {t('library.advanced_search.clear_button')}
             </button>
           )}
         </div>

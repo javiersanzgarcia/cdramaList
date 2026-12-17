@@ -2,6 +2,7 @@ import type React from 'react'
 import { calculateLibraryStatistics } from '@/features/library/services/statistics'
 import { useAppStore } from '@/store/appStore'
 import * as Icon from '@/components/Icons'
+import { t } from '@/i18n'
 
 function formatDuration(seconds: number): string {
   const hours = Math.floor(seconds / 3600)
@@ -21,31 +22,39 @@ export const SettingsStatisticsCard: React.FC = () => {
           <Icon.Sparkles className="size-5" />
         </div>
         <div>
-          <h2 className="text-sm font-semibold text-ink-strong">Tus estadísticas</h2>
-          <p className="text-[11px] text-ink-subtle">Resumen de tu biblioteca personal.</p>
+          <h2 className="text-sm font-semibold text-ink-strong">
+            {t('settings.statistics.title')}
+          </h2>
+          <p className="text-[11px] text-ink-subtle">{t('settings.statistics.description')}</p>
         </div>
       </div>
 
       <div className="mt-3 grid grid-cols-2 gap-2">
         <div className="rounded-2xl bg-canvas/60 p-3">
           <p className="text-xl font-bold text-ink">{statistics.completedSeries}</p>
-          <p className="text-[11px] text-ink-subtle">Series completadas</p>
+          <p className="text-[11px] text-ink-subtle">
+            {t('settings.statistics.completed_series')}
+          </p>
         </div>
         <div className="rounded-2xl bg-canvas/60 p-3">
           <p className="text-xl font-bold text-ink">
             {statistics.watchedParts}/{statistics.totalParts}
           </p>
-          <p className="text-[11px] text-ink-subtle">Partes vistas</p>
+          <p className="text-[11px] text-ink-subtle">
+            {t('settings.data.stat_parts_watched')}
+          </p>
         </div>
         <div className="rounded-2xl bg-canvas/60 p-3">
           <p className="text-xl font-bold text-ink">
             {formatDuration(statistics.watchedSeconds)}
           </p>
-          <p className="text-[11px] text-ink-subtle">Tiempo visto</p>
+          <p className="text-[11px] text-ink-subtle">
+            {t('settings.statistics.time_watched')}
+          </p>
         </div>
         <div className="rounded-2xl bg-canvas/60 p-3">
           <p className="text-xl font-bold text-ink">{statistics.countries}</p>
-          <p className="text-[11px] text-ink-subtle">Países</p>
+          <p className="text-[11px] text-ink-subtle">{t('settings.statistics.countries')}</p>
         </div>
       </div>
 
@@ -54,7 +63,7 @@ export const SettingsStatisticsCard: React.FC = () => {
         <span>
           {statistics.averageRating
             ? `Valoración media ${statistics.averageRating.toFixed(1)}`
-            : 'Sin valoraciones'}
+            : t('settings.statistics.no_ratings')}
         </span>
       </div>
     </section>

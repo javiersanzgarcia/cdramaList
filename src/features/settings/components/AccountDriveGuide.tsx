@@ -1,10 +1,11 @@
 import type React from 'react'
+import { t } from '@/i18n'
 
 export const AccountDriveGuide: React.FC = () => {
   return (
     <details className="mt-3 rounded-2xl border border-line bg-canvas/50 p-3 text-xs text-ink-muted">
       <summary className="cursor-pointer select-none font-medium text-ink-soft">
-        Cómo activar Google Drive (5 minutos)
+        {t('settings.drive_guide.title')}
       </summary>
       <ol className="mt-2 list-decimal space-y-1.5 pl-4 leading-relaxed">
         <li>
@@ -26,7 +27,7 @@ export const AccountDriveGuide: React.FC = () => {
           </code>
           .
         </li>
-        <li>Añade tu correo como usuario de prueba mientras la app esté en modo pruebas.</li>
+        <li>{t('settings.drive_guide.step_test_user')}</li>
         <li>
           Usa el mismo <span className="text-ink-strong">Client ID</span> de tipo «Aplicación
           web» que ya utiliza la app.

@@ -25,6 +25,7 @@ import {
   normalizeRemovedParts
 } from '@/features/series/services/seriesMetadata'
 import { normalizePlaybackPosition } from '@/features/series/services/seriesPlayback'
+import { t } from '@/i18n'
 
 export function isSeries(value: unknown): value is Series {
   if (!value || typeof value !== 'object') return false
@@ -39,7 +40,7 @@ export function isSeries(value: unknown): value is Series {
 
 export function normalizeSeries(value: Series): Series {
   const now = Date.now()
-  const title = value.title.trim() || 'Serie sin título'
+  const title = value.title.trim() || t('series.normalization.untitled_fallback')
   const aliases = normalizeAliases(value.aliases)
   const favorite = Boolean(value.favorite)
   const superFavorite = favorite && value.superFavorite === true

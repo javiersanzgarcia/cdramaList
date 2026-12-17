@@ -1,5 +1,6 @@
 import type React from 'react'
 import * as Icon from '@/components/Icons'
+import { t } from '@/i18n'
 
 interface SeriesReviewNoticeProps {
   reviewRemaining: number
@@ -27,7 +28,7 @@ export const SeriesReviewNotice: React.FC<SeriesReviewNoticeProps> = ({
         onClick={onReviewNext}
         className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-ink-bright transition hover:bg-brand-bright active:scale-[0.99]"
       >
-        Revisar siguiente serie
+        {t('series.review_notice.review_next')}
         <Icon.ChevronRight className="size-4" />
       </button>
     </div>

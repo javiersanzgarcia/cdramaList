@@ -9,6 +9,7 @@ import {
 } from '@/features/sync/services/localSnapshot'
 import { UI_LABELS } from '@/utils/constants'
 import { exportDiagnosticLog } from '@/features/diagnostics/services/diagnostics'
+import { t } from '@/i18n'
 
 interface SettingsDataCardProps {
   seriesCount: number
@@ -25,9 +26,9 @@ interface SettingsDataCardProps {
 }
 
 function snapshotLabel(label: LocalSnapshot['label']): string {
-  if (label === 'import') return 'importación'
-  if (label === 'restore') return 'restauración desde Drive'
-  return 'borrado'
+  if (label === 'import') return t('settings.data.snapshot_label.import')
+  if (label === 'restore') return t('settings.data.snapshot_label.restore')
+  return t('settings.data.snapshot_label.reset')
 }
 
 export const SettingsDataCard: React.FC<SettingsDataCardProps> = ({
@@ -69,8 +70,8 @@ export const SettingsDataCard: React.FC<SettingsDataCardProps> = ({
   async function handleReset() {
     const confirmed = window.confirm(
       syncEnabled
-        ? '¿Seguro que quieres borrar todas tus series y tu progreso? Se guardará una copia local para poder deshacerlo. Si la sincronización automática está activa, también se borrarán en la nube.'
-        : '¿Seguro que quieres borrar todas tus series y tu progreso? Se guardará una copia local para poder deshacerlo.'
+        ? t('settings.data.reset_confirm_with_sync')
+        : t('settings.data.reset_confirm')
     )
     if (!confirmed) return
     await onReset()
@@ -78,14 +79,12 @@ export const SettingsDataCard: React.FC<SettingsDataCardProps> = ({
   }
 
   async function handleUndo() {
-    const confirmed = window.confirm(
-      '¿Restaurar la copia local guardada antes del último cambio?'
-    )
+    const confirmed = window.confirm(t('settings.data.undo_confirm'))
     if (!confirmed) return
     setBusy(true)
     try {
       const restored = await onUndoLastChange()
-      if (!restored) window.alert('No hay ninguna copia local para deshacer.')
+      if (!restored) window.alert(t('settings.data.undo_no_snapshot'))
       await refreshSnapshot()
     } finally {
       setBusy(false)
@@ -136,7 +135,7 @@ export const SettingsDataCard: React.FC<SettingsDataCardProps> = ({
     } catch (error) {
       console.warn('[cdramalist]', error)
       window.alert(
-        error instanceof Error ? error.message : 'No se pudieron importar los enlaces.'
+        error instanceof Error ? error.message : t('settings.data.links_import_error')
       )
     } finally {
       setBusy(false)
@@ -145,16 +144,20 @@ export const SettingsDataCard: React.FC<SettingsDataCardProps> = ({
 
   return (
     <section className="rounded-3xl border border-line bg-surface/60 p-4">
-      <h2 className="text-sm font-semibold text-ink-strong">Mis datos</h2>
+      <h2 className="text-sm font-semibold text-ink-strong">{t('settings.data.title')}</h2>
 
       <div className="mt-3 grid grid-cols-3 gap-2">
         <div className="rounded-2xl bg-canvas/60 p-3 ring-1 ring-line">
           <p className="text-2xl font-bold text-ink">{seriesCount}</p>
-          <p className="mt-0.5 text-[11px] text-ink-subtle">Series</p>
+          <p className="mt-0.5 text-[11px] text-ink-subtle">
+            {t('settings.data.stat_series')}
+          </p>
         </div>
         <div className="rounded-2xl bg-canvas/60 p-3 ring-1 ring-line">
           <p className="text-2xl font-bold text-ink">{watchedPartsCount}</p>
-          <p className="mt-0.5 text-[11px] text-ink-subtle">Partes vistas</p>
+          <p className="mt-0.5 text-[11px] text-ink-subtle">
+            {t('settings.data.stat_parts_watched')}
+          </p>
         </div>
         <div className="rounded-2xl bg-canvas/60 p-3 ring-1 ring-line">
           <p className="text-2xl font-bold text-ink">{favoriteCount}</p>
@@ -169,11 +172,11 @@ export const SettingsDataCard: React.FC<SettingsDataCardProps> = ({
           className="flex items-center justify-center gap-2 rounded-2xl border border-line px-3 py-2.5 text-xs font-semibold text-ink-soft transition hover:border-line-strong hover:text-ink-bright active:scale-[0.99]"
         >
           <Icon.Download className="size-4" />
-          Exportar
+          {t('settings.data.export')}
         </button>
         <label className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-line px-3 py-2.5 text-xs font-semibold text-ink-soft transition hover:border-line-strong hover:text-ink-bright active:scale-[0.99]">
           <Icon.Upload className="size-4" />
-          Importar
+          {t('settings.data.import')}
           <input
             id="import-series-file"
             name="import-series-file"
@@ -193,11 +196,11 @@ export const SettingsDataCard: React.FC<SettingsDataCardProps> = ({
           className="flex items-center justify-center gap-2 rounded-2xl border border-line px-3 py-2.5 text-xs font-semibold text-ink-soft transition hover:border-brand/40 hover:text-brand-soft active:scale-[0.99]"
         >
           <Icon.Key className="size-4" />
-          Exportar cifrado
+          {t('settings.data.export_encrypted')}
         </button>
         <label className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-line px-3 py-2.5 text-xs font-semibold text-ink-soft transition hover:border-brand/40 hover:text-brand-soft active:scale-[0.99]">
           <Icon.Key className="size-4" />
-          Importar cifrado
+          {t('settings.data.import_encrypted')}
           <input
             id="import-encrypted-series-file"
             name="import-encrypted-series-file"
@@ -217,7 +220,7 @@ export const SettingsDataCard: React.FC<SettingsDataCardProps> = ({
       </div>
 
       <p className="mt-2 text-[11px] leading-relaxed text-ink-faint">
-        Exporta una copia antes de borrar los datos del navegador o cambiar de dispositivo.
+        {t('settings.data.export_tip')}
       </p>
 
       <button
@@ -226,17 +229,19 @@ export const SettingsDataCard: React.FC<SettingsDataCardProps> = ({
         className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl border border-line px-4 py-2.5 text-xs font-semibold text-ink-soft"
       >
         <Icon.LinkIcon className="size-4" />
-        Importar enlaces
+        {t('settings.data.import_links')}
       </button>
 
       {linksOpen && (
         <div className="mt-3 rounded-2xl border border-line bg-canvas/60 p-3">
           <label className="text-[11px] font-medium text-ink-muted">
-            Enlaces de YouTube
+            {t('settings.data.links_label')}
             <textarea
               value={linksText}
               onChange={(event) => setLinksText(event.target.value)}
-              placeholder={'https://youtube.com/watch?v=...\nhttps://youtube.com/playlist?list=...'}
+              placeholder={
+                'https://youtube.com/watch?v=...\nhttps://youtube.com/playlist?list=...'
+              }
               rows={4}
               className="mt-1 w-full resize-y rounded-xl border border-line bg-surface px-3 py-2 text-xs text-ink"
             />
@@ -247,7 +252,7 @@ export const SettingsDataCard: React.FC<SettingsDataCardProps> = ({
             disabled={busy || !linksText.trim()}
             className="mt-2 w-full rounded-xl bg-brand px-3 py-2 text-xs font-semibold text-ink-bright disabled:opacity-40"
           >
-            {busy ? 'Importando…' : 'Importar enlaces'}
+            {busy ? t('settings.data.importing') : t('settings.data.import_links')}
           </button>
         </div>
       )}
@@ -258,7 +263,7 @@ export const SettingsDataCard: React.FC<SettingsDataCardProps> = ({
         className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl border border-line px-4 py-2.5 text-xs font-semibold text-ink-soft transition hover:border-line-strong hover:text-ink-bright active:scale-[0.99]"
       >
         <Icon.Info className="size-4" />
-        Exportar diagnóstico
+        {t('settings.data.export_diagnostics')}
       </button>
 
       <button
@@ -267,7 +272,7 @@ export const SettingsDataCard: React.FC<SettingsDataCardProps> = ({
         className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl border border-line px-4 py-3 text-sm font-semibold text-ink-muted transition hover:border-brand/40 hover:text-brand-soft active:scale-[0.99]"
       >
         <Icon.Trash className="size-4" />
-        Borrar series y progreso
+        {t('settings.data.reset_button')}
       </button>
 
       {lastSnapshot && (

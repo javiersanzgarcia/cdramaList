@@ -1,13 +1,14 @@
 import type React from 'react'
 import { useAppStore } from '@/store/appStore'
 import * as Icon from '@/components/Icons'
+import { t } from '@/i18n'
 
 const ACTION_LABELS = {
-  created: 'Serie creada',
-  added: 'Partes añadidas',
-  progress: 'Progreso actualizado',
-  moved: 'Partes reordenadas',
-  removed: 'Partes eliminadas'
+  created: t('settings.history.action.created'),
+  added: t('settings.history.action.added'),
+  progress: t('settings.history.action.progress'),
+  moved: t('settings.history.action.moved'),
+  removed: t('settings.history.action.removed')
 } as const
 
 export const SettingsHistoryCard: React.FC = () => {
@@ -20,14 +21,16 @@ export const SettingsHistoryCard: React.FC = () => {
           <Icon.Clock className="size-5" />
         </div>
         <div>
-          <h2 className="text-sm font-semibold text-ink-strong">Historial reciente</h2>
-          <p className="text-[11px] text-ink-subtle">Últimos cambios guardados en este dispositivo.</p>
+          <h2 className="text-sm font-semibold text-ink-strong">
+            {t('settings.history.title')}
+          </h2>
+          <p className="text-[11px] text-ink-subtle">{t('settings.history.description')}</p>
         </div>
       </div>
 
       {history.length === 0 ? (
         <p className="mt-3 rounded-2xl bg-canvas/60 p-3 text-[11px] text-ink-muted">
-          Todavía no hay cambios registrados.
+          {t('settings.history.empty')}
         </p>
       ) : (
         <ul className="mt-3 max-h-64 space-y-2 overflow-y-auto">

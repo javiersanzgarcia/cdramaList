@@ -17,6 +17,7 @@ import {
 import type { Part } from '@/features/series/types'
 import type { PlaylistData } from '@/features/discovery/types'
 import type { Thumbnails, VideoMeta } from '@/features/discovery/services/youtubeApi'
+import { t } from '@/i18n'
 
 interface PlaylistItem {
   id: string
@@ -66,9 +67,7 @@ export async function fetchPlaylist(
   const playlist = meta.items?.[0]
 
   if (!playlist) {
-    throw new YouTubeError(
-      'No se encontró la lista de reproducción. Puede ser privada o haber sido eliminada.'
-    )
+    throw new YouTubeError(t('discovery.youtube_playlists.playlist_not_found'))
   }
 
   const items: PlaylistItem[] = []

@@ -11,6 +11,7 @@ import { SettingsPlaybackCard } from '@/features/settings/components/SettingsPla
 import { SettingsOfflineCard } from '@/features/settings/components/SettingsOfflineCard'
 import { SettingsHistoryCard } from '@/features/settings/components/SettingsHistoryCard'
 import { TopBar } from '@/components/TopBar'
+import { t } from '@/i18n'
 
 interface SettingsViewProps {
   seriesCount: number
@@ -58,8 +59,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   return (
     <>
       <TopBar
-        eyebrow="Preferencias y datos"
-        title="Ajustes"
+        eyebrow={t('settings.view.eyebrow')}
+        title={t('settings.view.title')}
         canInstall={canInstall}
         onInstall={onInstall}
         user={googleUser}
@@ -82,10 +83,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
         <SettingsPlaybackCard />
 
-        <SettingsOfflineCard
-          onOpenLibrary={onOpenLibrary}
-          onExportData={onExportData}
-        />
+        <SettingsOfflineCard onOpenLibrary={onOpenLibrary} onExportData={onExportData} />
 
         <SettingsStatisticsCard />
 

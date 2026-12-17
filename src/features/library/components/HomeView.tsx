@@ -13,6 +13,7 @@ import { useFavoritesRefresh } from '@/features/library/hooks/useFavoritesRefres
 import type { FavoritesRefreshResult } from '@/features/library/types'
 import * as Icon from '@/components/Icons'
 import { UI_LABELS } from '@/utils/constants'
+import { t } from '@/i18n'
 
 interface HomeViewProps {
   header: ReactNode
@@ -61,7 +62,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
   })
 
   const sectionTitle =
-    filter === 'favorites' ? 'Tus favoritas' : filter === 'all' ? 'Tus series' : 'Resultados'
+    filter === 'favorites'
+      ? t('library.home.section_favorites')
+      : filter === 'all'
+        ? t('library.home.section_all')
+        : t('library.home.section_results')
 
   function clearFilters() {
     onQueryChange('')
@@ -133,20 +138,20 @@ export const HomeView: React.FC<HomeViewProps> = ({
           <EmptyState
             icon={<Icon.Youtube className="size-6" />}
             title={UI_LABELS.emptyList}
-            description="Añade una serie pegando un enlace de YouTube. La app buscará las partes y guardará tu progreso."
+            description={t('library.home.empty_list_description')}
             actionLabel={UI_LABELS.addSeries}
             onAction={onAdd}
           />
         ) : (
           <EmptyState
             icon={<Icon.Search className="size-6" />}
-            title="Sin resultados"
+            title={t('library.home.no_results_title')}
             description={
               query.trim().length > 0
                 ? `No encontramos series para «${query}». Prueba con otro título o canal.`
-                : 'Todavía no tienes series en este apartado. Marca una como en curso, pendiente o completada.'
+                : t('library.home.no_results_empty_section')
             }
-            actionLabel="Ver todas las series"
+            actionLabel={t('library.home.show_all_series')}
             onAction={clearFilters}
           />
         )}

@@ -9,6 +9,7 @@ import type { Series } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
 import { TagChips } from '@/features/tags/components/TagChips'
 import * as Icon from '@/components/Icons'
+import { t } from '@/i18n'
 
 const gradients = [
   'from-cover-rose via-cover-red to-cover-orange',
@@ -46,9 +47,7 @@ export const SeriesCard = memo(function SeriesCard({
   const progress = progressPercent(series)
   const total = series.parts.length
   const seriesTags = resolveSeriesTags(series, tags)
-  const nextIndex = series.parts.findIndex(
-    (part) => !series.watched.includes(part.videoId)
-  )
+  const nextIndex = series.parts.findIndex((part) => !series.watched.includes(part.videoId))
 
   return (
     <article className="relative">
@@ -75,7 +74,9 @@ export const SeriesCard = memo(function SeriesCard({
           <div className="absolute inset-0 bg-linear-to-t from-overlay/85 via-overlay/10 to-transparent" />
 
           <span className="absolute left-2 top-2 rounded-full bg-overlay/55 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-ink-bright backdrop-blur">
-            {complete ? 'Completada' : `${progressLabel(series)} partes`}
+            {complete
+              ? t('library.series_card.completed_badge')
+              : `${progressLabel(series)} partes`}
           </span>
 
           <div className="absolute inset-x-2.5 bottom-2.5">
@@ -103,7 +104,7 @@ export const SeriesCard = memo(function SeriesCard({
             {series.superFavorite && (
               <span className="flex shrink-0 items-center text-warning-soft">
                 <Icon.Star className="size-3" />
-                <span className="sr-only">Superfavorita</span>
+                <span className="sr-only">{t('library.series_card.superfavorite_sr')}</span>
               </span>
             )}
             <span className="line-clamp-1">{series.channelTitle}</span>

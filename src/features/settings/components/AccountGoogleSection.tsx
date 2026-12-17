@@ -1,6 +1,7 @@
 import type React from 'react'
 import type { DriveSync, GoogleUser } from '@/features/sync/types'
 import * as Icon from '@/components/Icons'
+import { t } from '@/i18n'
 
 interface AccountGoogleSectionProps {
   user: GoogleUser | null
@@ -15,7 +16,7 @@ export const AccountGoogleSection: React.FC<AccountGoogleSectionProps> = ({
 }) => {
   const busy = drive.busy
   const signedIn = Boolean(user) || drive.connected
-  const accountName = user?.name ?? drive.email ?? 'Cuenta de Google'
+  const accountName = user?.name ?? drive.email ?? t('settings.account.google.title')
   const accountEmail = user?.email ?? drive.email ?? ''
 
   return (
@@ -25,10 +26,11 @@ export const AccountGoogleSection: React.FC<AccountGoogleSectionProps> = ({
           <Icon.Google className="size-5" />
         </div>
         <div className="min-w-0">
-          <h2 className="text-sm font-semibold text-ink-strong">Cuenta de Google</h2>
+          <h2 className="text-sm font-semibold text-ink-strong">
+            {t('settings.account.google.title')}
+          </h2>
           <p className="mt-1 text-xs leading-relaxed text-ink-subtle">
-            Conecta tu cuenta para sincronizar tus series entre dispositivos con una carpeta
-            privada de Google Drive.
+            {t('settings.account.google.description')}
           </p>
         </div>
       </div>
@@ -58,7 +60,7 @@ export const AccountGoogleSection: React.FC<AccountGoogleSectionProps> = ({
             className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-[11px] font-semibold text-ink-muted transition hover:border-brand/40 hover:text-brand-soft active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Icon.LogOut className="size-3.5" />
-            Salir
+            {t('settings.account.google.sign_out')}
           </button>
         </div>
       ) : (
@@ -70,20 +72,18 @@ export const AccountGoogleSection: React.FC<AccountGoogleSectionProps> = ({
             className="flex w-full items-center justify-center gap-2 rounded-2xl bg-paper px-4 py-3 text-sm font-semibold text-ink-inverse shadow-lg shadow-overlay/20 transition hover:bg-paper-soft active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Icon.Google className="size-5" />
-            {busy ? 'Conectando…' : 'Conectar con Google Drive'}
+            {busy ? t('settings.sync.connecting') : t('settings.sync.connect')}
           </button>
 
           <p className="text-center text-[11px] leading-relaxed text-ink-faint">
-            Se pedirá permiso para guardar un archivo privado de CdramaList en tu Drive. La app
-            no puede ver el resto de tus archivos.
+            {t('settings.account.google.permission_note')}
           </p>
         </div>
       )}
 
       {!clientId && (
         <p className="mt-3 rounded-2xl border border-brand/20 bg-brand/10 px-3 py-2 text-[11px] leading-relaxed text-brand-softer">
-          Falta configurar <code>VITE_GOOGLE_CLIENT_ID</code>. Consulta el README para activar
-          Google Drive.
+          {t('settings.sync.missing_client_id')}
         </p>
       )}
     </section>

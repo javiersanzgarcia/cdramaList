@@ -2,6 +2,7 @@ import type React from 'react'
 import { useState } from 'react'
 import type { Series } from '@/features/series/types'
 import * as Icon from '@/components/Icons'
+import { t } from '@/i18n'
 
 interface SeriesPersonalNoteProps {
   series: Series
@@ -35,12 +36,11 @@ export const SeriesPersonalNote: React.FC<SeriesPersonalNoteProps> = ({
       <div className="flex items-center gap-2">
         <Icon.Star className="size-4 text-warning-soft" />
         <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
-          Tu valoración
+          {t('series.personal_note.title')}
         </h3>
       </div>
       <p className="mt-1 text-[11px] leading-relaxed text-ink-subtle">
-        Nota personal y puntuación. Se guarda en este dispositivo, en las copias de seguridad y
-        en Google Drive si lo tienes conectado.
+        {t('series.personal_note.description')}
       </p>
 
       <div className="mt-2 flex items-center gap-0.5">
@@ -71,14 +71,16 @@ export const SeriesPersonalNote: React.FC<SeriesPersonalNoteProps> = ({
       </div>
 
       <label className="mt-2 block">
-        <span className="text-[11px] font-medium text-ink-muted">Nota corta</span>
+        <span className="text-[11px] font-medium text-ink-muted">
+          {t('series.personal_note.note_label')}
+        </span>
         <textarea
           value={draft}
           onChange={(event) => setDraft(event.target.value.slice(0, 500))}
           onBlur={handleBlur}
           rows={2}
           maxLength={500}
-          placeholder="Qué te ha parecido, por dónde vas, etc."
+          placeholder={t('series.personal_note.note_placeholder')}
           className="mt-1 w-full resize-none rounded-xl border border-line bg-surface px-3 py-2 text-xs leading-relaxed text-ink outline-none transition placeholder:text-ink-faint focus:border-brand/60 focus:ring-2 focus:ring-brand/20"
         />
       </label>

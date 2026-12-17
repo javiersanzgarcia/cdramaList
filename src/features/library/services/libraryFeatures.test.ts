@@ -1,9 +1,6 @@
 import type { Series } from '@/features/series/types'
 import type { SeriesCollection } from '@/features/library/types'
-import {
-  filterSeriesAdvanced,
-  seriesStatus
-} from '@/features/series/services/series'
+import { filterSeriesAdvanced, seriesStatus } from '@/features/series/services/series'
 import { calculateLibraryStatistics } from '@/features/library/services/statistics'
 import { upcomingEpisodes } from '@/features/library/services/upcomingEpisodes'
 import {
@@ -74,9 +71,9 @@ describe('library features', () => {
     }
 
     expect(mergeCollections([local], [remote], [local])[0]?.seriesIds).toEqual(['s1', 's2'])
-    expect(normalizeCollections([{ ...local, seriesIds: ['s1', 's1', 42] }])[0]?.seriesIds).toEqual([
-      's1'
-    ])
+    expect(
+      normalizeCollections([{ ...local, seriesIds: ['s1', 's1', 42] }])[0]?.seriesIds
+    ).toEqual(['s1'])
   })
 
   it('calcula estadísticas personales', () => {
@@ -125,9 +122,11 @@ describe('library features', () => {
       ]
     })
 
-    expect(upcomingEpisodes([series], new Date('2029-01-01T00:00:00Z').getTime()).map(
-      (episode) => episode.part.videoId
-    )).toEqual(['soon', 'later'])
+    expect(
+      upcomingEpisodes([series], new Date('2029-01-01T00:00:00Z').getTime()).map(
+        (episode) => episode.part.videoId
+      )
+    ).toEqual(['soon', 'later'])
   })
 
   it('recomienda series con fingerprints y etiquetas comunes', () => {

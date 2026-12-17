@@ -1,11 +1,12 @@
 import type React from 'react'
 import type { Tab } from '@/types/app'
 import * as Icon from '@/components/Icons'
+import { t } from '@/i18n'
 
 const items: { value: Tab; label: string; icon: typeof Icon.Home }[] = [
-  { value: 'home', label: 'Inicio', icon: Icon.Home },
-  { value: 'list', label: 'Mi lista', icon: Icon.Bookmark },
-  { value: 'settings', label: 'Ajustes', icon: Icon.Settings }
+  { value: 'home', label: t('nav.home'), icon: Icon.Home },
+  { value: 'list', label: t('nav.my_list'), icon: Icon.Bookmark },
+  { value: 'settings', label: t('nav.settings'), icon: Icon.Settings }
 ]
 
 interface BottomNavProps {
@@ -17,7 +18,7 @@ interface BottomNavProps {
 export const BottomNav: React.FC<BottomNavProps> = ({ tab, savedCount, onChange }) => {
   return (
     <nav
-      aria-label="Navegación principal"
+      aria-label={t('nav.main_aria_label')}
       className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-md border-t border-line/80 bg-canvas/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl"
     >
       <div className="grid grid-cols-3">

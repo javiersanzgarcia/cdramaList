@@ -1,5 +1,6 @@
 import type React from 'react'
 import * as Icon from '@/components/Icons'
+import { t } from '@/i18n'
 
 interface PlayerControlsProps {
   complete: boolean
@@ -46,7 +47,7 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
           className="flex items-center justify-center gap-1.5 rounded-2xl border border-line px-3 py-2.5 text-xs font-semibold text-ink-soft transition hover:border-line-strong hover:text-ink-bright active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-30"
         >
           <Icon.ChevronLeft className="size-4" />
-          Anterior
+          {t('playback.controls.previous')}
         </button>
         <button
           type="button"
@@ -54,7 +55,7 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
           disabled={!hasNext}
           className="flex items-center justify-center gap-1.5 rounded-2xl border border-line px-3 py-2.5 text-xs font-semibold text-ink-soft transition hover:border-line-strong hover:text-ink-bright active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-30"
         >
-          Siguiente
+          {t('playback.controls.next')}
           <Icon.ChevronRight className="size-4" />
         </button>
       </div>
@@ -67,7 +68,7 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
           className="flex w-full items-center justify-center gap-2 rounded-2xl bg-brand px-4 py-3 text-sm font-semibold text-ink-bright shadow-lg shadow-brand/25 transition hover:bg-brand-bright active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-30"
         >
           <Icon.Check className="size-4" />
-          {hasNext ? 'Vista y siguiente' : 'Última parte'}
+          {hasNext ? t('playback.controls.mark_and_next') : t('playback.controls.last_part')}
         </button>
       </div>
     </>
