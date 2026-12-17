@@ -498,7 +498,7 @@
       "availability_none": "No se encontraron partes no disponibles.",
       "availability_removed_one": "Se quitó 1 parte no disponible.",
       "availability_removed_other": "Se quitaron {{count}} partes no disponibles.",
-      "check_availability": "Comprobar disponibilidad",
+      "check_availability": "Disponibilidad",
       "checking_availability": "Comprobando…",
       "empty_body": "Añade un vídeo o una lista de reproducción para empezar.",
       "empty_title": "Esta serie no tiene partes",
