@@ -105,17 +105,17 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
 
   return (
     <>
-      <div className="mt-4 flex items-center justify-between gap-3">
+      <div className="mt-4 space-y-2">
         <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-subtle">
           {t('series.parts.title')}
         </h3>
-        <div className="flex items-center gap-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           {total > 0 && (
             <button
               type="button"
               onClick={() => void handleCheckAvailability()}
               disabled={checkingAvailability}
-              className="inline-flex items-center gap-1.5 rounded-full bg-surface-raised px-3 py-1.5 text-[11px] font-semibold text-ink-soft transition hover:bg-surface-strong hover:text-ink-bright active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex min-h-10 min-w-0 items-center justify-center gap-1.5 rounded-xl bg-surface-raised px-2 py-2 text-center text-[11px] font-semibold leading-tight text-ink-soft transition hover:bg-surface-strong hover:text-ink-bright active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <Icon.RefreshCw
                 className={`size-3.5 ${checkingAvailability ? 'animate-spin' : ''}`}
@@ -129,7 +129,7 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
             <button
               type="button"
               onClick={openBulkOrder}
-              className="inline-flex items-center gap-1.5 rounded-full bg-surface-raised px-3 py-1.5 text-[11px] font-semibold text-ink-soft"
+              className="flex min-h-10 min-w-0 items-center justify-center gap-1.5 rounded-xl bg-surface-raised px-2 py-2 text-center text-[11px] font-semibold leading-tight text-ink-soft"
             >
               <Icon.Pencil className="size-3.5" />
               {t('series.parts.reorder')}
@@ -138,7 +138,7 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
           <button
             type="button"
             onClick={() => onAddParts(series)}
-            className="inline-flex items-center gap-1.5 rounded-full bg-surface-raised px-3 py-1.5 text-[11px] font-semibold text-ink-soft transition hover:bg-surface-strong hover:text-ink-bright active:scale-95"
+            className="flex min-h-10 min-w-0 items-center justify-center gap-1.5 rounded-xl bg-surface-raised px-2 py-2 text-center text-[11px] font-semibold leading-tight text-ink-soft transition hover:bg-surface-strong hover:text-ink-bright active:scale-95"
           >
             <Icon.Plus className="size-3.5" />
             {t('series.add_header.eyebrow_add')}
