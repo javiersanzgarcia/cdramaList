@@ -32,13 +32,13 @@ export const AccountSyncSection: React.FC<AccountSyncSectionProps> = ({
     ? 'Sincronizando…'
     : drive.conflict
       ? 'Conflicto'
-    : drive.status === 'error'
-      ? 'Error'
-      : drive.dirty
-        ? 'Cambios pendientes'
-        : drive.connected
-          ? 'Conectado'
-          : 'Sin conectar'
+      : drive.status === 'error'
+        ? 'Error'
+        : drive.dirty
+          ? 'Cambios pendientes'
+          : drive.connected
+            ? 'Conectado'
+            : 'Sin conectar'
 
   const statusClass = busy
     ? 'bg-warning/15 text-warning-soft'
@@ -130,7 +130,7 @@ export const AccountSyncSection: React.FC<AccountSyncSectionProps> = ({
             >
               <span
                 className={`absolute top-0.5 size-5 rounded-full bg-paper shadow transition-all ${
-                  drive.auto ? 'left-[1.375rem]' : 'left-0.5'
+                  drive.auto ? 'left-5.5' : 'left-0.5'
                 }`}
               />
             </button>
@@ -142,8 +142,8 @@ export const AccountSyncSection: React.FC<AccountSyncSectionProps> = ({
                 Cambios diferentes en este dispositivo y en Google Drive
               </p>
               <p className="mt-1 text-[11px] leading-relaxed text-ink-muted">
-                Se han detectado cambios por ambos lados desde la última sincronización.
-                Elige qué datos conservar; no se sobrescribirá nada sin tu decisión.
+                Se han detectado cambios por ambos lados desde la última sincronización. Elige
+                qué datos conservar; no se sobrescribirá nada sin tu decisión.
               </p>
               <div className="mt-2 grid grid-cols-3 gap-2 text-center text-[11px]">
                 <div className="rounded-xl bg-canvas/60 p-2">
@@ -157,7 +157,8 @@ export const AccountSyncSection: React.FC<AccountSyncSectionProps> = ({
                 <div className="rounded-xl bg-canvas/60 p-2">
                   <p className="font-semibold text-ink-strong">Drive</p>
                   <p className="text-ink-subtle">
-                    {drive.conflict.remoteSeries} series · {drive.conflict.remoteTags} etiquetas
+                    {drive.conflict.remoteSeries} series · {drive.conflict.remoteTags}{' '}
+                    etiquetas
                     {' · '}
                     {drive.conflict.remoteCollections} colecciones
                   </p>
@@ -165,7 +166,8 @@ export const AccountSyncSection: React.FC<AccountSyncSectionProps> = ({
                 <div className="rounded-xl bg-canvas/60 p-2">
                   <p className="font-semibold text-ink-strong">Combinado</p>
                   <p className="text-ink-subtle">
-                    {drive.conflict.combinedSeries} series · {drive.conflict.combinedTags} etiquetas
+                    {drive.conflict.combinedSeries} series · {drive.conflict.combinedTags}{' '}
+                    etiquetas
                     {' · '}
                     {drive.conflict.combinedCollections} colecciones
                   </p>

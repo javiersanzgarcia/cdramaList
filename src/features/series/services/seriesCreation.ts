@@ -41,17 +41,40 @@ function acceptedCandidateTitles(
     )
 }
 
+function normalizeTitleKey(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLocaleLowerCase()
+    .replace(/[^\p{Letter}\p{Number}]+/gu, ' ')
+    .trim()
+}
+
 export function findExistingSeries(series: Series[], draft: SeriesDraft): Series | undefined {
   if (draft.existingSeriesId) {
     return series.find((item) => item.id === draft.existingSeriesId)
   }
 
   const draftIds = new Set(draft.parts.map((part) => part.videoId))
-  const byPart = series.find((item) => item.parts.some((part) => draftIds.has(part.videoId)))
+  const byPart = series.find((item) =>
+    !item.deletedAt && item.parts.some((part) => draftIds.has(part.videoId))
+  )
   if (byPart) return byPart
+
+  const draftTitleKey = normalizeTitleKey(draft.title)
+  const exactTitle = draftTitleKey
+    ? series.find((item) => {
+        if (item.deletedAt) return false
+        if (normalizeTitleKey(item.title) !== draftTitleKey) return false
+        if (draft.channelId && item.channelId) return draft.channelId === item.channelId
+        return true
+      })
+    : undefined
+  if (exactTitle) return exactTitle
 
   const matches = series
     .filter((item) => {
+      if (item.deletedAt) return false
       const similarity = titleSimilarity(item.title, draft.title)
       if (similarity < SERIES_MATCH_MIN_SIMILARITY) return false
 

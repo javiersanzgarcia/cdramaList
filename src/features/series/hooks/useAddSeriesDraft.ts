@@ -169,6 +169,7 @@ export function useAddSeriesDraft({ series, targetSeries, onSave }: UseAddSeries
 
     setDraft({ ...draft, existingSeriesId: suggestedSeries.id, allowDuplicate: false })
     setTitle(suggestedSeries.title)
+    setSuggestedSeries(null)
     setSelected((current) => {
       const next = new Set(current)
       suggestionIds.forEach((videoId) => next.delete(videoId))
@@ -180,6 +181,11 @@ export function useAddSeriesDraft({ series, targetSeries, onSave }: UseAddSeries
 
   function createNewFromSuggestion() {
     if (!draft || targetSeries) return
+
+    const confirmed = window.confirm(
+      `«${suggestedSeries?.title ?? draft.title}» ya está en tu lista. ¿Quieres crear otra serie con el mismo título?`
+    )
+    if (!confirmed) return
 
     const candidateState = buildCandidateState(candidates, draft.parts)
     setDraft({ ...draft, existingSeriesId: undefined, allowDuplicate: true })
@@ -254,7 +260,7 @@ export function useAddSeriesDraft({ series, targetSeries, onSave }: UseAddSeries
   }
 
   function handleSave() {
-    if (!draft) return
+    if (!draft || suggestedSeries) return
     const parts = draft.parts.filter(
       (part) => selected.has(part.videoId) && !existingVideoIds.has(part.videoId)
     )

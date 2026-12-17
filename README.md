@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.29.1
+
+- **Duplicados al añadir, sin decisiones accidentales.** Si el vídeo, el canal con el mismo título o un título idéntico ya está en la lista, el botón de guardar queda bloqueado hasta elegir «Añadir a la existente» o confirmar «Crear otra serie». Las series borradas ya no se proponen como duplicado.
+
 ## Novedades de la 1.29.0
 
 - **Modo sin conexión visible.** Ajustes muestra el estado de conexión y permite abrir la biblioteca o exportar datos sin Internet.

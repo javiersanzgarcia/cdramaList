@@ -87,9 +87,7 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
 
   function openBulkOrder() {
     setBulkOrder(
-      Object.fromEntries(
-        series.parts.map((part, index) => [part.videoId, String(index + 1)])
-      )
+      Object.fromEntries(series.parts.map((part, index) => [part.videoId, String(index + 1)]))
     )
     setBulkOrderOpen(true)
   }
@@ -159,7 +157,10 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
           </p>
           <div className="mt-3 max-h-64 space-y-2 overflow-y-auto">
             {series.parts.map((part, index) => (
-              <label key={part.videoId} className="flex items-center gap-2 text-[11px] text-ink-soft">
+              <label
+                key={part.videoId}
+                className="flex items-center gap-2 text-[11px] text-ink-soft"
+              >
                 <input
                   type="number"
                   min="1"
@@ -286,7 +287,7 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
                         )}
                       </span>
                       <span
-                        className={`mt-0.5 block break-words text-xs leading-snug ${
+                        className={`mt-0.5 block wrap-break-word text-xs leading-snug ${
                           part.unavailable
                             ? 'text-ink-subtle line-through decoration-line-strong'
                             : 'text-ink-soft'
@@ -297,7 +298,7 @@ export const SeriesPartsList: React.FC<SeriesPartsListProps> = ({
                       {part.channelTitle && part.channelTitle !== series.channelTitle && (
                         <span className="mt-0.5 flex items-start gap-1 text-[10px] leading-snug text-ink-faint">
                           <Icon.Youtube className="mt-0.5 size-3 shrink-0" />
-                          <span className="break-words">{part.channelTitle}</span>
+                          <span className="wrap-break-word">{part.channelTitle}</span>
                         </span>
                       )}
                     </span>

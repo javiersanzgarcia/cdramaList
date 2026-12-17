@@ -26,12 +26,12 @@ export const AddSeriesSuggestion: React.FC<AddSeriesSuggestionProps> = ({
           <Icon.Info className="mt-0.5 size-4 shrink-0 text-warning-soft" />
           <div className="min-w-0">
             <p className="text-xs font-semibold text-warning-softest">
-              Puede que esta serie ya exista
+              Esta serie ya parece estar en tu lista
             </p>
             <p className="mt-0.5 text-[11px] leading-relaxed text-warning-softer/75">
-              «{suggestedSeries.title}» ya tiene {suggestedSeries.parts.length}{' '}
-              {suggestedSeries.parts.length === 1 ? 'parte' : 'partes'}. ¿Añadimos estas partes
-              a esa serie o creamos una nueva?
+              «{suggestedSeries.title}» ya existe ({suggestedSeries.parts.length}{' '}
+              {suggestedSeries.parts.length === 1 ? 'parte' : 'partes'}). Elige una opción para
+              continuar.
             </p>
           </div>
         </div>
@@ -48,7 +48,7 @@ export const AddSeriesSuggestion: React.FC<AddSeriesSuggestionProps> = ({
             onClick={onCreateNew}
             className="rounded-xl border border-line-strong px-3 py-2 text-xs font-semibold text-ink-soft transition hover:border-line-contrast hover:text-ink-bright active:scale-[0.99]"
           >
-            Crear serie nueva
+            Crear otra serie
           </button>
         </div>
       </div>

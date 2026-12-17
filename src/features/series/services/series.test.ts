@@ -78,6 +78,44 @@ describe('series model', () => {
     expect(findExistingSeries([existing], draft)?.id).toBe('existing')
   })
 
+  it('detecta duplicado por título exacto aunque no coincida el canal', () => {
+    const existing = makeSeries({
+      id: 'existing',
+      title: 'Mi Drama Favorito',
+      channelId: 'channel-1',
+      channelTitle: 'Canal A'
+    })
+    const draft = {
+      title: 'mi drama favorito',
+      channelTitle: 'Canal B',
+      parts: [makePart('nuevo-video')],
+      source: 'manual' as const,
+      warnings: [],
+      selectedIds: ['nuevo-video']
+    }
+
+    expect(findExistingSeries([existing], draft)?.id).toBe('existing')
+  })
+
+  it('no marca como duplicada una serie borrada', () => {
+    const existing = makeSeries({
+      id: 'deleted',
+      title: 'Mi Drama Favorito',
+      deletedAt: Date.now(),
+      parts: [makePart('shared')]
+    })
+    const draft = {
+      title: 'Mi Drama Favorito',
+      channelTitle: 'Canal',
+      parts: [makePart('shared')],
+      source: 'manual' as const,
+      warnings: [],
+      selectedIds: ['shared']
+    }
+
+    expect(findExistingSeries([existing], draft)).toBeUndefined()
+  })
+
   it('bloquea guardar como nueva serie cuando ya existe una coincidencia', () => {
     const existing = makeSeries({
       id: 'existing',

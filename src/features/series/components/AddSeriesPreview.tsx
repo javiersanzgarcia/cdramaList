@@ -160,13 +160,15 @@ export const AddSeriesPreview: React.FC<AddSeriesPreviewProps> = ({
         <button
           type="button"
           onClick={onSave}
-          disabled={selected.size === 0}
+          disabled={selected.size === 0 || Boolean(suggestedSeries)}
           className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-brand px-4 py-3 text-sm font-semibold text-ink-bright shadow-lg shadow-brand/25 transition hover:bg-brand-bright active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Icon.Check className="size-4" />
-          {isAddMode
-            ? `Añadir ${selected.size} ${selected.size === 1 ? 'parte' : 'partes'}`
-            : 'Guardar serie'}
+          {suggestedSeries
+            ? 'Elige una opción para continuar'
+            : isAddMode
+              ? `Añadir ${selected.size} ${selected.size === 1 ? 'parte' : 'partes'}`
+              : 'Guardar serie'}
         </button>
       </div>
     </div>
