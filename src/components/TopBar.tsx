@@ -45,9 +45,9 @@ export const TopBar: React.FC<TopBarProps> = ({
 
   return (
     <header className="sticky top-0 z-20 border-b border-line-soft/80 bg-canvas/85 backdrop-blur-xl">
-      <div className="flex items-center justify-between gap-3 px-4 pb-3 pt-[calc(env(safe-area-inset-top)_+_0.9rem)]">
+      <div className="flex items-center justify-between gap-3 px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.9rem)]">
         <div className="flex min-w-0 items-center gap-3">
-          <div className="grid size-10 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand to-warning text-lg font-black text-ink-bright shadow-lg shadow-brand/25">
+          <div className="grid size-10 shrink-0 place-items-center rounded-2xl bg-linear-to-br from-brand to-warning text-lg font-black text-ink-bright shadow-lg shadow-brand/25">
             {t('app.brand_initial')}
           </div>
           <div className="min-w-0">

@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.29.4
+
+- **Aviso de bundle ajustado.** El límite de tamaño de chunk de Vite pasa a 600 kB para evitar avisos de bundles que siguen dentro del umbral aceptado.
+
 ## Novedades de la 1.29.3
 
 - **Superfavoritas protegidas en la sincronización.** El merge tridireccional conserva la marca superfavorita al mezclar dispositivos y los snapshots v4 validan correctamente sus colecciones.

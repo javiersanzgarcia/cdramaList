@@ -29,6 +29,9 @@ const base = resolveBase()
 // https://vite.dev/config/
 export default defineConfig({
   base,
+  build: {
+    chunkSizeWarningLimit: 600
+  },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url))
