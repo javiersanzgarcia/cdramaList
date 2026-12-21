@@ -9,9 +9,13 @@ const FILTERS: { value: Filter; label: string }[] = [
   { value: 'planned', label: t('library.filter.planned') },
   { value: 'watching', label: t('library.filter.watching') },
   { value: 'completed', label: t('library.filter.completed') },
-  { value: 'favorites', label: UI_LABELS.favorites },
-  { value: 'untagged', label: t('library.filter.untagged') }
+  { value: 'favorites', label: UI_LABELS.favorites }
 ]
+
+const UNTAGGED_FILTER: { value: Filter; label: string } = {
+  value: 'untagged',
+  label: t('library.filter.untagged')
+}
 
 const SUPER_FAVORITES_FILTER: { value: Filter; label: string } = {
   value: 'superfavorites',
@@ -22,14 +26,20 @@ interface FilterChipsProps {
   value: Filter
   onChange: (filter: Filter) => void
   includeSuperFavorites?: boolean
+  includeUntagged?: boolean
 }
 
 export const FilterChips: React.FC<FilterChipsProps> = ({
   value,
   onChange,
-  includeSuperFavorites = false
+  includeSuperFavorites = false,
+  includeUntagged = true
 }) => {
-  const options = includeSuperFavorites ? [...FILTERS, SUPER_FAVORITES_FILTER] : FILTERS
+  const options = [
+    ...FILTERS,
+    ...(includeUntagged ? [UNTAGGED_FILTER] : []),
+    ...(includeSuperFavorites ? [SUPER_FAVORITES_FILTER] : [])
+  ]
 
   return (
     <div className="relative mt-3 min-w-0 flex-1">

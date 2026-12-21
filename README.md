@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.29.6
+
+- **Filtros de la portada ajustados.** «Superfavoritas» sigue disponible en la página principal y «Sin etiquetar» queda reservado para la vista de lista.
+
 ## Novedades de la 1.29.5
 
 - **Filtro de superfavoritas en la portada.** La página principal vuelve a mostrar la opción «Superfavoritas» en el selector de filtros.
