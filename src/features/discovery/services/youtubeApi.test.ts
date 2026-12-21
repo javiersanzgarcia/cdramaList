@@ -217,6 +217,18 @@ describe('fetchJson', () => {
     )
   })
 
+  it('reutiliza la caché de sesión en videos.list sin repetir la petición', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify({ items: [] }), { status: 200 }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await fetchJson('videos', { part: 'snippet', id: 'abc' }, 'clave')
+    await fetchJson('videos', { part: 'snippet', id: 'abc' }, 'clave')
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
   it('envía la consulta al proxy sin exponer la clave cuando está configurado', async () => {
     const fetchMock = vi
       .fn()

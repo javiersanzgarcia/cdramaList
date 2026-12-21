@@ -41,8 +41,10 @@ export {
 } from '@/features/discovery/services/seriesUpdateQueries'
 import { t } from '@/i18n'
 import {
-  MAX_CANDIDATES,
+  MAX_GLOBAL_SEARCHES,
+  MAX_GLOBAL_SEARCHES_WITH_CHANNEL,
   MAX_RECENT_CHANNEL_CANDIDATES,
+  MAX_TOTAL_CANDIDATES,
   SERIES_UPDATE_DESCRIPTION_MATCH_BONUS,
   SERIES_UPDATE_DESCRIPTION_OVERLAP,
   SERIES_UPDATE_DESCRIPTION_RELEVANT_BONUS,
@@ -161,6 +163,12 @@ export async function discoverSeriesUpdates(
   const originalTitles = [...referenceVideos.values(), ...uploads].map(
     (video) => video.originalTitle
   )
+  const channelHasNewVideos = uploads.some(
+    (video) => !known.has(video.videoId) && !discarded.has(video.videoId)
+  )
+  const maxGlobalSearches =
+    options.maxGlobalSearches ??
+    (channelHasNewVideos ? MAX_GLOBAL_SEARCHES_WITH_CHANNEL : MAX_GLOBAL_SEARCHES)
   const queries = buildSeriesUpdateQueries({
     title: series.title,
     manualAliases,
@@ -169,7 +177,7 @@ export async function discoverSeriesUpdates(
     originalTitles,
     partTitles: series.parts.map((part) => part.title),
     synonyms,
-    maxSearches: options.maxGlobalSearches
+    maxSearches: maxGlobalSearches
   })
 
   const searchOutcomes = await Promise.allSettled(
@@ -239,6 +247,17 @@ export async function discoverSeriesUpdates(
   const exactKeys = new Set(
     [series.title, ...manualAliases].map((title) => normalizedBaseTitle(title)).filter(Boolean)
   )
+  const rankingContext = {
+    knownDurations: parts
+      .map((part) => part.durationSeconds)
+      .filter((value): value is number => typeof value === 'number' && value > 0),
+    knownPartNumbers: parts
+      .map((part) => part.partNumber)
+      .filter((value): value is number => typeof value === 'number'),
+    knownPublishedAt: parts
+      .map((part) => part.publishedAt)
+      .filter((value): value is string => Boolean(value))
+  }
 
   const byId = new Map<string, { video: VideoMeta; source: 'channel' | 'search' }>()
   for (const video of uploads) {
@@ -328,7 +347,12 @@ export async function discoverSeriesUpdates(
       shared,
       referenceTokenCount,
       sameChannel,
-      learningBonus
+      learningBonus,
+      {
+        ...rankingContext,
+        durationSeconds: video.durationSeconds,
+        publishedAt: video.publishedAt
+      }
     )
     if (descriptionMatch) score = Math.min(100, score + SERIES_UPDATE_DESCRIPTION_MATCH_BONUS)
     else if (descriptionRelevant)
@@ -388,7 +412,7 @@ export async function discoverSeriesUpdates(
 
   ranked.sort((a, b) => b.score - a.score)
   const candidates = ranked
-    .slice(0, MAX_CANDIDATES)
+    .slice(0, MAX_TOTAL_CANDIDATES)
     .map((entry) =>
       toCandidate(
         entry.video,
@@ -400,9 +424,12 @@ export async function discoverSeriesUpdates(
       )
     )
 
-  if (ranked.length > MAX_CANDIDATES) {
+  if (ranked.length > MAX_TOTAL_CANDIDATES) {
     warnings.push(
-      `Se muestran los ${MAX_CANDIDATES} candidatos más parecidos de ${ranked.length}.`
+      t('discovery.series_updates.candidates_truncated', {
+        max: MAX_TOTAL_CANDIDATES,
+        total: ranked.length
+      })
     )
   }
 
@@ -411,6 +438,7 @@ export async function discoverSeriesUpdates(
     titlesUpdated,
     added,
     candidates,
+    totalCandidates: ranked.length,
     channelId,
     channelTitle: channelTitle || undefined,
     channelUrl,

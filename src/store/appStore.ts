@@ -10,6 +10,7 @@ import { normalizeTags, pruneDeletedTags } from '@/features/tags/services/tags'
 import { STORE_KEY } from '@/utils/constants'
 import { LEGACY_STORAGE, LEGACY_STORAGE_KEYS, STORE_VERSION } from '@/store/constants'
 import type { SynonymCacheEntry } from '@/features/discovery/types'
+import { clearYouTubeCache } from '@/features/discovery/services/youtubeCache'
 import type { Series, SeriesHistoryEntry } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
 import type { DrivePersistenceState } from '@/features/sync/types'
@@ -230,13 +231,15 @@ export const useAppStore = create<AppStore>()(
       libraryViewMode: 'cards',
       collections: [],
       history: [],
-      setSeries: (next) =>
+      setSeries: (next) => {
+        clearYouTubeCache()
         set((state) => ({
           series:
             typeof next === 'function'
               ? (next as (current: Series[]) => Series[])(state.series)
               : next
-        })),
+        }))
+      },
       setTags: (next) =>
         set((state) => ({
           tags:

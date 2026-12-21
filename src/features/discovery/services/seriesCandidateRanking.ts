@@ -1,13 +1,23 @@
-import type { ChapterCandidate, VideoMeta } from '@/features/discovery/types'
+import type {
+  CandidateRankingContext,
+  ChapterCandidate,
+  VideoMeta
+} from '@/features/discovery/types'
 import type { Part, PartInfo } from '@/features/series/types'
 import { normalizedBaseTitle, tokenCount } from '@/features/series/services/titleMatching'
 import { channelUrlFor, youtubeThumbnail } from '@/features/discovery/services/youtubeApi'
 import {
+  CANDIDATE_SCORE_DURATION_BONUS,
+  CANDIDATE_SCORE_DUPLICATE_NUMBER_PENALTY,
   CANDIDATE_SCORE_FINAL,
+  CANDIDATE_SCORE_GAP_BONUS,
   CANDIDATE_SCORE_OVERLAP_WEIGHT,
   CANDIDATE_SCORE_PART_NUMBER,
+  CANDIDATE_SCORE_RECENT_BONUS,
   CANDIDATE_SCORE_SAME_CHANNEL,
+  CANDIDATE_SCORE_SEQUENCE_BONUS,
   CANDIDATE_SCORE_SHARED_WEIGHT,
+  CANDIDATE_SCORE_SIMILARITY_BONUS,
   MAX_SEARCH_QUERY_LENGTH,
   MAX_SEARCH_TERMS
 } from '@/features/discovery/services/constants'
@@ -80,18 +90,47 @@ export function candidateScore(
   shared: number,
   referenceTokenCount: number,
   sameChannel: boolean,
-  confidenceBonus: number
+  confidenceBonus: number,
+  context?: CandidateRankingContext
 ): number {
   const sharedRatio = referenceTokenCount > 0 ? shared / referenceTokenCount : 0
-
-  return Math.round(
+  const base =
     Math.min(overlap, 1) * CANDIDATE_SCORE_OVERLAP_WEIGHT +
-      Math.min(sharedRatio, 1) * CANDIDATE_SCORE_SHARED_WEIGHT +
-      (info.partNumber != null ? CANDIDATE_SCORE_PART_NUMBER : 0) +
-      (info.isFinal ? CANDIDATE_SCORE_FINAL : 0) +
-      (sameChannel ? CANDIDATE_SCORE_SAME_CHANNEL : 0) +
-      confidenceBonus
-  )
+    Math.min(sharedRatio, 1) * CANDIDATE_SCORE_SHARED_WEIGHT +
+    (info.partNumber != null ? CANDIDATE_SCORE_PART_NUMBER : 0) +
+    (info.isFinal ? CANDIDATE_SCORE_FINAL : 0) +
+    (sameChannel ? CANDIDATE_SCORE_SAME_CHANNEL : 0) +
+    confidenceBonus
+
+  let bonus = Math.round(Math.min(overlap, 1) * CANDIDATE_SCORE_SIMILARITY_BONUS)
+  if (context) {
+    if (context.durationSeconds && context.knownDurations.length > 0) {
+      const sorted = [...context.knownDurations].sort((a, b) => a - b)
+      const median = sorted[Math.floor(sorted.length / 2)]
+      if (median > 0 && Math.abs(context.durationSeconds - median) / median <= 0.25) {
+        bonus += CANDIDATE_SCORE_DURATION_BONUS
+      }
+    }
+    if (info.partNumber != null && context.knownPartNumbers.length > 0) {
+      const maxNumber = Math.max(...context.knownPartNumbers)
+      const minNumber = Math.min(...context.knownPartNumbers)
+      if (context.knownPartNumbers.includes(info.partNumber)) {
+        bonus -= CANDIDATE_SCORE_DUPLICATE_NUMBER_PENALTY
+      } else if (info.partNumber === maxNumber + 1) {
+        bonus += CANDIDATE_SCORE_SEQUENCE_BONUS
+      } else if (info.partNumber > minNumber && info.partNumber < maxNumber) {
+        bonus += CANDIDATE_SCORE_GAP_BONUS
+      }
+    }
+    if (context.publishedAt && context.knownPublishedAt.length > 0) {
+      const latest = context.knownPublishedAt.reduce((current, value) =>
+        value > current ? value : current
+      )
+      if (context.publishedAt > latest) bonus += CANDIDATE_SCORE_RECENT_BONUS
+    }
+  }
+
+  return Math.max(0, Math.round(base + bonus))
 }
 
 export function toCandidate(

@@ -2,12 +2,16 @@ import type React from 'react'
 import { useState } from 'react'
 import {
   buildCandidateState,
+  filterCandidatesByChannel,
   parseCandidateNumber,
   validateCandidateNumber
 } from '@/features/discovery/services/candidates'
+import { getYouTubeUsage } from '@/features/discovery/services/youtubeUsage'
 import type { ChapterCandidate, SeriesRefreshResult } from '@/features/discovery/types'
 import type { CandidateMessage, Series } from '@/features/series/types'
 import { CandidateCard } from '@/features/series/components/CandidateCard'
+import { CandidateListControls } from '@/features/series/components/CandidateListControls'
+import { CANDIDATES_PER_PAGE } from '@/features/discovery/services/constants'
 import * as Icon from '@/components/Icons'
 import { t } from '@/i18n'
 
@@ -52,6 +56,9 @@ export const SeriesRefreshPanel: React.FC<SeriesRefreshPanelProps> = ({
   )
   const [addingCandidateId, setAddingCandidateId] = useState<string | null>(null)
   const [candidateMessage, setCandidateMessage] = useState<CandidateMessage | null>(null)
+  const [visibleCount, setVisibleCount] = useState(CANDIDATES_PER_PAGE)
+  const [onlyThisChannel, setOnlyThisChannel] = useState(false)
+  const [usage, setUsage] = useState(() => getYouTubeUsage())
 
   function prepareCandidates(list: ChapterCandidate[], parts: Series['parts']) {
     const { numbers, finals } = buildCandidateState(list, parts)
@@ -59,6 +66,7 @@ export const SeriesRefreshPanel: React.FC<SeriesRefreshPanelProps> = ({
     setCandidateNumbers(numbers)
     setCandidateFinal(finals)
     setCandidateMessage(null)
+    setVisibleCount(CANDIDATES_PER_PAGE)
   }
 
   function discardCandidate(videoId: string) {
@@ -186,6 +194,7 @@ export const SeriesRefreshPanel: React.FC<SeriesRefreshPanelProps> = ({
     } finally {
       setRefreshing(false)
       onBusyChange?.(false)
+      setUsage(getYouTubeUsage())
     }
   }
 
@@ -193,6 +202,19 @@ export const SeriesRefreshPanel: React.FC<SeriesRefreshPanelProps> = ({
     ? new Date(series.lastFavoritesRefreshAt).toLocaleString('es-ES', {
         dateStyle: 'short',
         timeStyle: 'short'
+      })
+    : null
+  const filteredCandidates = onlyThisChannel
+    ? filterCandidatesByChannel(candidates, {
+        channelId: series.channelId,
+        channelTitle: series.channelTitle
+      })
+    : candidates
+  const visibleCandidates = filteredCandidates.slice(0, visibleCount)
+  const lastRequestLabel = usage.lastRequestAt
+    ? new Date(usage.lastRequestAt).toLocaleTimeString('es-ES', {
+        hour: '2-digit',
+        minute: '2-digit'
       })
     : null
 
@@ -213,6 +235,15 @@ export const SeriesRefreshPanel: React.FC<SeriesRefreshPanelProps> = ({
           {t('series.refresh.last_auto_review', { date: lastRefreshLabel })}
         </p>
       )}
+
+      <p className="px-1 text-[11px] leading-relaxed text-ink-faint">
+        {t('discovery.candidates.usage_count', {
+          count: usage.count,
+          last_request_suffix: lastRequestLabel
+            ? t('discovery.candidates.usage_last', { time: lastRequestLabel })
+            : ''
+        })}
+      </p>
 
       {!semanticConfigured && (
         <p className="text-[11px] leading-relaxed text-ink-subtle">
@@ -240,7 +271,7 @@ export const SeriesRefreshPanel: React.FC<SeriesRefreshPanelProps> = ({
             <Icon.Sparkles className="mt-0.5 size-4 shrink-0 text-warning-soft" />
             <div className="min-w-0">
               <p className="text-xs font-semibold text-warning-softest">
-                {t('series.refresh.candidates_title', { count: candidates.length })}
+                {t('series.refresh.candidates_title', { count: filteredCandidates.length })}
               </p>
               <p className="mt-0.5 text-[11px] leading-relaxed text-warning-softer/70">
                 {t('series.refresh.candidates_help')}
@@ -248,32 +279,46 @@ export const SeriesRefreshPanel: React.FC<SeriesRefreshPanelProps> = ({
             </div>
           </div>
 
-          <ul className="mt-2 space-y-2">
-            {candidates.map((candidate) => (
-              <CandidateCard
-                key={candidate.videoId}
-                candidate={candidate}
-                number={candidateNumbers[candidate.videoId] ?? ''}
-                isFinal={Boolean(candidateFinal[candidate.videoId] ?? candidate.isFinal)}
-                adding={addingCandidateId === candidate.videoId}
-                busy={addingCandidateId !== null}
-                onNumberChange={(value) =>
-                  setCandidateNumbers((current) => ({
-                    ...current,
-                    [candidate.videoId]: value
-                  }))
-                }
-                onToggleFinal={() =>
-                  setCandidateFinal((current) => ({
-                    ...current,
-                    [candidate.videoId]: !(current[candidate.videoId] ?? candidate.isFinal)
-                  }))
-                }
-                onAdd={() => void handleAddCandidate(candidate)}
-                onDiscard={() => discardCandidate(candidate.videoId)}
-              />
-            ))}
-          </ul>
+          <CandidateListControls
+            total={filteredCandidates.length}
+            visibleCount={visibleCount}
+            onlyThisChannel={onlyThisChannel}
+            onToggleOnlyThisChannel={() => setOnlyThisChannel((current) => !current)}
+            onLoadMore={() => setVisibleCount((current) => current + CANDIDATES_PER_PAGE)}
+          />
+
+          {filteredCandidates.length === 0 ? (
+            <p className="mt-2 text-[11px] text-warning-softer">
+              {t('discovery.candidates.filter_empty')}
+            </p>
+          ) : (
+            <ul className="mt-2 space-y-2">
+              {visibleCandidates.map((candidate) => (
+                <CandidateCard
+                  key={candidate.videoId}
+                  candidate={candidate}
+                  number={candidateNumbers[candidate.videoId] ?? ''}
+                  isFinal={Boolean(candidateFinal[candidate.videoId] ?? candidate.isFinal)}
+                  adding={addingCandidateId === candidate.videoId}
+                  busy={addingCandidateId !== null}
+                  onNumberChange={(value) =>
+                    setCandidateNumbers((current) => ({
+                      ...current,
+                      [candidate.videoId]: value
+                    }))
+                  }
+                  onToggleFinal={() =>
+                    setCandidateFinal((current) => ({
+                      ...current,
+                      [candidate.videoId]: !(current[candidate.videoId] ?? candidate.isFinal)
+                    }))
+                  }
+                  onAdd={() => void handleAddCandidate(candidate)}
+                  onDiscard={() => discardCandidate(candidate.videoId)}
+                />
+              ))}
+            </ul>
+          )}
         </div>
       )}
 

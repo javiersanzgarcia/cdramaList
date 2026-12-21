@@ -1,6 +1,10 @@
 import { parseIsoDuration } from '@/utils/format'
 import {
   YOUTUBE_API_BASE,
+  YOUTUBE_CACHE_TTL_CHANNELS_MS,
+  YOUTUBE_CACHE_TTL_PLAYLIST_ITEMS_MS,
+  YOUTUBE_CACHE_TTL_PLAYLISTS_MS,
+  YOUTUBE_CACHE_TTL_VIDEOS_MS,
   YOUTUBE_CHANNEL_BASE,
   YOUTUBE_CHANNEL_FALLBACK,
   YOUTUBE_HOSTS,
@@ -16,6 +20,10 @@ import {
   YOUTUBE_VIDEO_FALLBACK_TITLE,
   YOUTUBE_WATCH_URL
 } from '@/features/discovery/services/constants'
+import {
+  readYouTubeCache,
+  writeYouTubeCache
+} from '@/features/discovery/services/youtubeCache'
 import { recordYouTubeRequest } from '@/features/discovery/services/youtubeUsage'
 import type {
   ParsedYouTubeUrl,
@@ -81,6 +89,13 @@ export class YouTubeError extends Error {
 
 const VIDEO_ID = /^[\w-]{11}$/
 const PLAYLIST_ID = /^[\w-]{10,}$/
+
+const CACHE_TTL_BY_ENDPOINT: Record<string, number> = {
+  videos: YOUTUBE_CACHE_TTL_VIDEOS_MS,
+  channels: YOUTUBE_CACHE_TTL_CHANNELS_MS,
+  playlists: YOUTUBE_CACHE_TTL_PLAYLISTS_MS,
+  playlistItems: YOUTUBE_CACHE_TTL_PLAYLIST_ITEMS_MS
+}
 
 export function youtubeThumbnail(videoId: string): string {
   return `${YOUTUBE_THUMBNAIL_BASE}/${videoId}/hqdefault.jpg`
@@ -164,6 +179,17 @@ export async function fetchJson<T>(
   params: Record<string, string>,
   apiKey: string
 ): Promise<T> {
+  const ttlMs = CACHE_TTL_BY_ENDPOINT[endpoint]
+  let cacheKey: string | undefined
+  if (ttlMs) {
+    const cacheParams = { ...params, hl: params.hl ?? YOUTUBE_SEARCH_LANGUAGE }
+    cacheKey = `${endpoint}:${JSON.stringify(
+      Object.fromEntries(Object.entries(cacheParams).sort(([a], [b]) => a.localeCompare(b)))
+    )}`
+    const cached = readYouTubeCache<T>(cacheKey, ttlMs)
+    if (cached !== undefined) return cached
+  }
+
   const url = new URL(`${YOUTUBE_API_BASE}/${endpoint}`)
 
   for (const [key, value] of Object.entries(params)) {
@@ -278,7 +304,9 @@ export async function fetchJson<T>(
     throw new YouTubeError(detail, reason, response.status)
   }
 
-  return (await response.json()) as T
+  const data = (await response.json()) as T
+  if (cacheKey) writeYouTubeCache(cacheKey, data)
+  return data
 }
 
 export function parseYouTubeUrl(input: string): ParsedYouTubeUrl | null {

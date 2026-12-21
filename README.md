@@ -4,6 +4,15 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.30.0
+
+- **Menos búsquedas cuando el canal ya ayuda.** Actualizar serie baja de 4 a 2 búsquedas globales si las subidas recientes del canal ya contienen capítulos nuevos; el modo masivo mantiene su límite de 2 por serie.
+- **Caché de sesión de YouTube.** Las respuestas de metadatos, canales, listas y elementos de lista se reutilizan con una caducidad distinta por tipo. Las búsquedas no se cachean y la caché se limpia al guardar series.
+- **Ranking de candidatos más preciso.** Además del título, se tienen en cuenta una duración parecida, la continuidad de la numeración y una fecha de publicación posterior; los números repetidos se penalizan.
+- **Cargar más candidatos.** La ficha de serie y el alta muestran 12 candidatos y permiten ampliar la lista hasta 60 sin repetir búsquedas.
+- **Filtro «Solo este canal».** En la ficha y en el alta de serie puedes centrarte en los candidatos del canal y ver un aviso cuando no hay ninguno.
+- **Indicador local de uso de YouTube.** La ficha de serie muestra las consultas estimadas del día y la hora de la última petición, sin claves ni datos personales.
+
 ## Novedades de la 1.29.7
 
 - **Errores de YouTube más claros.** Los rechazos 400/403 distinguen entre clave inválida, API no habilitada, permisos denegados y restricciones de dominio/IP, y conservan el detalle en el diagnóstico.
@@ -532,7 +541,7 @@ https://<nombre-del-worker>.<tu-subdominio>.workers.dev/api/semantic-fingerprint
 
 Los títulos enviados al Worker salen del dispositivo. La cuota gratuita de Workers AI es limitada y puede cambiar; el Worker limita el tamaño de la petición y la frecuencia por IP.
 
-> Cada búsqueda consume 100 unidades de la cuota gratuita diaria (10.000). Las peticiones de metadatos consumen mucho menos. **Actualizar serie** hace hasta 4 búsquedas globales por actualización (según las consultas que genere).
+> Cada búsqueda consume 100 unidades de la cuota gratuita diaria (10.000). Las peticiones de metadatos consumen mucho menos y se reutilizan durante la sesión. **Actualizar serie** hace hasta 4 búsquedas globales por actualización (2 si el canal ya aporta capítulos nuevos, según las consultas que genere).
 
 ## Buscar capítulos nuevos
 

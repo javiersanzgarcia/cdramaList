@@ -59,9 +59,11 @@ export function useSeriesRefreshActions({
       return {
         added: 0,
         candidates: update.candidates,
+        totalCandidates: update.totalCandidates,
         parts: update.parts,
         warnings: update.warnings,
-        synced: false
+        synced: false,
+        quotaExceeded: update.quotaExceeded
       }
     }
 
@@ -106,9 +108,11 @@ export function useSeriesRefreshActions({
     return {
       added: update.added.length,
       candidates: update.candidates,
+      totalCandidates: update.totalCandidates,
       parts: nextSeries.find((existing) => existing.id === item.id)?.parts ?? update.parts,
       warnings: update.warnings,
-      synced
+      synced,
+      quotaExceeded: update.quotaExceeded
     }
   }
 

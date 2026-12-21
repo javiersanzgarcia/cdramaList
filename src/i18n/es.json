@@ -51,9 +51,15 @@
   },
   "discovery": {
     "candidates": {
+      "filter_empty": "No hay candidatos de este canal.",
+      "filter_only_channel": "Solo este canal",
       "invalid_number": "Escribe un número de capítulo válido.",
+      "load_more_one": "Cargar 1 candidato más",
+      "load_more_other": "Cargar {{count}} candidatos más",
       "number_already_assigned": "El número {{number}} ya está asignado a otro candidato.",
-      "number_already_used": "El número {{number}} ya está ocupado por otra parte."
+      "number_already_used": "El número {{number}} ya está ocupado por otra parte.",
+      "usage_count": "Consultas de YouTube hoy: {{count}} (estimación local).{{last_request_suffix}}",
+      "usage_last": " Última a las {{time}}."
     },
     "semantic": {
       "error_status": "El servicio semántico respondió con código {{status}}.",

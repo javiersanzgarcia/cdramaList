@@ -43,7 +43,8 @@ export const YOUTUBE_REQUEST_TIMEOUT_MS = 20_000
 /** Petición a través de un proxy CORS (más frágil, caduca antes). */
 export const YOUTUBE_PROXY_TIMEOUT_MS = 8_000
 
-export const MAX_CANDIDATES = 12
+export const MAX_TOTAL_CANDIDATES = 60
+export const CANDIDATES_PER_PAGE = 12
 export const MAX_SEMANTIC_CANDIDATES = 12
 /**
  * Ventana de re-subidas recientes del canal que se clasifica semánticamente.
@@ -58,6 +59,8 @@ export const MAX_FINGERPRINT_CANDIDATES = 20
  * de cuota, así que se limita para no agotar la cuota diaria.
  */
 export const MAX_GLOBAL_SEARCHES = 4
+/** El canal ya aporta capítulos: dos búsquedas globales bastan para completar la revisión. */
+export const MAX_GLOBAL_SEARCHES_WITH_CHANNEL = 2
 /**
  * Búsquedas globales por serie en el modo masivo de favoritas. Con 31 favoritas,
  * cuatro búsquedas agotan la cuota diaria en una sola pulsación.
@@ -86,6 +89,18 @@ export const CANDIDATE_SCORE_SHARED_WEIGHT = 20
 export const CANDIDATE_SCORE_PART_NUMBER = 12
 export const CANDIDATE_SCORE_FINAL = 5
 export const CANDIDATE_SCORE_SAME_CHANNEL = 8
+export const CANDIDATE_SCORE_SIMILARITY_BONUS = 8
+export const CANDIDATE_SCORE_DURATION_BONUS = 6
+export const CANDIDATE_SCORE_SEQUENCE_BONUS = 8
+export const CANDIDATE_SCORE_GAP_BONUS = 4
+export const CANDIDATE_SCORE_DUPLICATE_NUMBER_PENALTY = 8
+export const CANDIDATE_SCORE_RECENT_BONUS = 3
+
+/** Caché de sesión: caduca antes en listas de reproducción, que cambian cada día. */
+export const YOUTUBE_CACHE_TTL_VIDEOS_MS = 10 * 60_000
+export const YOUTUBE_CACHE_TTL_CHANNELS_MS = 30 * 60_000
+export const YOUTUBE_CACHE_TTL_PLAYLIST_ITEMS_MS = 5 * 60_000
+export const YOUTUBE_CACHE_TTL_PLAYLISTS_MS = 30 * 60_000
 
 export const MAX_PLAYLIST_ITEMS = 200
 

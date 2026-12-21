@@ -2,6 +2,19 @@ import type { CandidateState, ChapterCandidate } from '@/features/discovery/type
 import type { Part } from '@/features/series/types'
 import { t } from '@/i18n'
 
+export function filterCandidatesByChannel(
+  candidates: ChapterCandidate[],
+  channel?: { channelId?: string; channelTitle?: string }
+): ChapterCandidate[] {
+  if (!channel?.channelId && !channel?.channelTitle) return candidates
+  return candidates.filter((candidate) =>
+    Boolean(
+      (channel.channelId && candidate.channelId === channel.channelId) ||
+      (channel.channelTitle && candidate.channelTitle === channel.channelTitle)
+    )
+  )
+}
+
 export function buildCandidateState(
   candidates: ChapterCandidate[],
   parts: Part[]

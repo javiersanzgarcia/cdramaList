@@ -1,9 +1,13 @@
 import type React from 'react'
+import { useState } from 'react'
 import { formatDuration } from '@/utils/format'
 import { partLabel } from '@/features/series/services/parts'
+import { filterCandidatesByChannel } from '@/features/discovery/services/candidates'
+import { CANDIDATES_PER_PAGE } from '@/features/discovery/services/constants'
 import type { ChapterCandidate } from '@/features/discovery/types'
 import type { Part } from '@/features/series/types'
 import { CandidateCard } from '@/features/series/components/CandidateCard'
+import { CandidateListControls } from '@/features/series/components/CandidateListControls'
 import * as Icon from '@/components/Icons'
 import { t } from '@/i18n'
 
@@ -41,6 +45,26 @@ export const SeriesDraftPartsReview: React.FC<SeriesDraftPartsReviewProps> = ({
   onDiscardCandidate
 }) => {
   const selectableParts = parts.filter((part) => !existingVideoIds.has(part.videoId))
+  const candidateKey = candidates.map((candidate) => candidate.videoId).join('|')
+  const [candidatePage, setCandidatePage] = useState({
+    key: candidateKey,
+    visibleCount: CANDIDATES_PER_PAGE
+  })
+  const [onlyThisChannel, setOnlyThisChannel] = useState(false)
+
+  if (candidatePage.key !== candidateKey) {
+    setCandidatePage({ key: candidateKey, visibleCount: CANDIDATES_PER_PAGE })
+  }
+  const visibleCount =
+    candidatePage.key === candidateKey ? candidatePage.visibleCount : CANDIDATES_PER_PAGE
+
+  const filteredCandidates = onlyThisChannel
+    ? filterCandidatesByChannel(candidates, {
+        channelId: parts.find((part) => part.channelId)?.channelId,
+        channelTitle: parts.find((part) => part.channelTitle)?.channelTitle
+      })
+    : candidates
+  const visibleCandidates = filteredCandidates.slice(0, visibleCount)
 
   return (
     <>
@@ -141,7 +165,9 @@ export const SeriesDraftPartsReview: React.FC<SeriesDraftPartsReviewProps> = ({
             <Icon.Sparkles className="mt-0.5 size-4 shrink-0 text-warning-soft" />
             <div className="min-w-0">
               <p className="text-xs font-semibold text-warning-softest">
-                {t('series.draft_parts.candidates_title', { count: candidates.length })}
+                {t('series.draft_parts.candidates_title', {
+                  count: filteredCandidates.length
+                })}
               </p>
               <p className="mt-0.5 text-[11px] leading-relaxed text-warning-softer/70">
                 {t('series.draft_parts.candidates_help')}
@@ -149,22 +175,41 @@ export const SeriesDraftPartsReview: React.FC<SeriesDraftPartsReviewProps> = ({
             </div>
           </div>
 
-          <ul className="mt-2 space-y-2">
-            {candidates.map((candidate) => (
-              <CandidateCard
-                key={candidate.videoId}
-                candidate={candidate}
-                number={candidateNumbers[candidate.videoId] ?? ''}
-                isFinal={Boolean(candidateFinal[candidate.videoId] ?? candidate.isFinal)}
-                adding={false}
-                busy={false}
-                onNumberChange={(value) => onCandidateNumberChange(candidate.videoId, value)}
-                onToggleFinal={() => onToggleCandidateFinal(candidate.videoId)}
-                onAdd={() => onAddCandidate(candidate)}
-                onDiscard={() => onDiscardCandidate(candidate.videoId)}
-              />
-            ))}
-          </ul>
+          <CandidateListControls
+            total={filteredCandidates.length}
+            visibleCount={visibleCount}
+            onlyThisChannel={onlyThisChannel}
+            onToggleOnlyThisChannel={() => setOnlyThisChannel((current) => !current)}
+            onLoadMore={() =>
+              setCandidatePage((current) => ({
+                ...current,
+                visibleCount: current.visibleCount + CANDIDATES_PER_PAGE
+              }))
+            }
+          />
+
+          {filteredCandidates.length === 0 ? (
+            <p className="mt-2 text-[11px] text-warning-softer">
+              {t('discovery.candidates.filter_empty')}
+            </p>
+          ) : (
+            <ul className="mt-2 space-y-2">
+              {visibleCandidates.map((candidate) => (
+                <CandidateCard
+                  key={candidate.videoId}
+                  candidate={candidate}
+                  number={candidateNumbers[candidate.videoId] ?? ''}
+                  isFinal={Boolean(candidateFinal[candidate.videoId] ?? candidate.isFinal)}
+                  adding={false}
+                  busy={false}
+                  onNumberChange={(value) => onCandidateNumberChange(candidate.videoId, value)}
+                  onToggleFinal={() => onToggleCandidateFinal(candidate.videoId)}
+                  onAdd={() => onAddCandidate(candidate)}
+                  onDiscard={() => onDiscardCandidate(candidate.videoId)}
+                />
+              ))}
+            </ul>
+          )}
         </div>
       )}
 

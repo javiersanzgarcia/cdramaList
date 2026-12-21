@@ -74,6 +74,14 @@ export interface RankedCandidate {
   matchedBy: 'title' | 'description'
 }
 
+export interface CandidateRankingContext {
+  durationSeconds?: number
+  publishedAt?: string
+  knownDurations: number[]
+  knownPartNumbers: number[]
+  knownPublishedAt: string[]
+}
+
 export interface CandidateState {
   numbers: Record<string, string>
   finals: Record<string, boolean>
@@ -84,6 +92,7 @@ export interface SeriesUpdate {
   added: Part[]
   titlesUpdated?: boolean
   candidates: ChapterCandidate[]
+  totalCandidates: number
   channelId?: string
   channelTitle?: string
   channelUrl?: string
@@ -96,9 +105,11 @@ export interface SeriesUpdate {
 export interface SeriesRefreshResult {
   added: number
   candidates: ChapterCandidate[]
+  totalCandidates: number
   parts: Part[]
   warnings: string[]
   synced: boolean
+  quotaExceeded?: boolean
 }
 
 export interface SynonymCacheEntry {
