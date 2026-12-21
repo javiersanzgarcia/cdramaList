@@ -62,7 +62,7 @@ export const HomeIntro: React.FC<HomeIntroProps> = ({
       )}
 
       <SearchBar value={query} onChange={onQueryChange} />
-      <FilterChips value={filter} onChange={onFilterChange} />
+      <FilterChips value={filter} onChange={onFilterChange} includeSuperFavorites />
     </section>
   )
 }
