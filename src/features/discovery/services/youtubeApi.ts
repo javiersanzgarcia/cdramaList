@@ -125,6 +125,40 @@ function toVideoMeta(item: VideoItem): VideoMeta {
   }
 }
 
+function rejectedRequestMessage(
+  reason: string | undefined,
+  detail: string,
+  useProxy: boolean
+): string {
+  const normalizedReason = reason?.toLowerCase() ?? ''
+
+  if (normalizedReason === 'accessnotconfigured') {
+    return t(
+      useProxy
+        ? 'discovery.youtube.api_not_enabled_worker'
+        : 'discovery.youtube.api_not_enabled_local'
+    )
+  }
+  if (normalizedReason === 'keyinvalid' || normalizedReason === 'invalidkey') {
+    return t(
+      useProxy ? 'discovery.youtube.key_invalid_worker' : 'discovery.youtube.key_invalid_local'
+    )
+  }
+  if (normalizedReason === 'iprefererblocked') {
+    return t(
+      useProxy ? 'discovery.youtube.ip_blocked_worker' : 'discovery.youtube.ip_blocked_local'
+    )
+  }
+  if (normalizedReason === 'forbidden' || /permission denied/i.test(detail)) {
+    return t(
+      useProxy
+        ? 'discovery.youtube.permission_denied_worker'
+        : 'discovery.youtube.permission_denied_local'
+    )
+  }
+  return t('discovery.youtube.request_rejected', { detail })
+}
+
 export async function fetchJson<T>(
   endpoint: string,
   params: Record<string, string>,
@@ -207,14 +241,15 @@ export async function fetchJson<T>(
       console.warn('[cdramalist]', detail)
       recordDiagnostic({
         source: 'youtube',
-        message: t('discovery.youtube.request_rejected_diagnostic'),
+        message: t('discovery.youtube.rejected_diagnostic', {
+          reason: reason ?? 'http_error',
+          detail
+        }),
         code: reason ?? 'http_error',
         httpStatus: response.status
       })
       throw new YouTubeError(
-        useProxy
-          ? t('discovery.youtube.bad_key_worker')
-          : t('discovery.youtube.bad_key_local'),
+        rejectedRequestMessage(reason, detail, useProxy),
         reason,
         response.status
       )
@@ -421,9 +456,8 @@ async function checkVideoAvailability(videoId: string): Promise<VideoAvailabilit
 
     try {
       const response = await fetch(candidate, { signal: controller.signal })
-      if (response.status === 404 || response.status === 401 || response.status === 403) {
-        return 'unavailable'
-      }
+      if (response.status === 404) return 'unavailable'
+      if (response.status === 401 || response.status === 403) continue
       if (!response.ok) continue
 
       const data = (await response.json()) as { error?: string; title?: string }

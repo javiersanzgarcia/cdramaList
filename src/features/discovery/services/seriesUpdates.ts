@@ -104,6 +104,9 @@ export async function discoverSeriesUpdates(
       : Promise.resolve([] as VideoMeta[]),
     fetchVideosByIds([...known], apiKey).catch((cause) => {
       console.warn('[cdramalist]', cause)
+      failed = true
+      failure ??= cause
+      warnings.push(t('discovery.series_updates.reference_videos_failed'))
       return new Map<string, VideoMeta>()
     })
   ])

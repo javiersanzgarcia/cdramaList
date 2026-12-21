@@ -4,6 +4,12 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.29.7
+
+- **Errores de YouTube más claros.** Los rechazos 400/403 distinguen entre clave inválida, API no habilitada, permisos denegados y restricciones de dominio/IP, y conservan el detalle en el diagnóstico.
+- **Avisos al actualizar referencias.** La búsqueda avisa cuando no puede refrescar los metadatos de las partes conocidas y no marca como no disponibles los vídeos que el fallback no puede verificar.
+- **Configuración del proxy unificada.** La URL del proxy de YouTube tiene una única fuente de verdad, compartida por la UI y las peticiones.
+
 ## Novedades de la 1.29.6
 
 - **Filtros de la portada ajustados.** «Superfavoritas» sigue disponible en la página principal y «Sin etiquetar» queda reservado para la vista de lista.

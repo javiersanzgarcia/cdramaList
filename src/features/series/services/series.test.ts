@@ -1,5 +1,6 @@
 import type { Part, Series } from '@/features/series/types'
 import { FAVORITES_REFRESH_COOLDOWN_MS } from '@/features/series/services/constants'
+import { setYouTubeProxyUrl } from '@/features/discovery/services/constants'
 import {
   applyPartDurations,
   collectSeriesChannels,
@@ -44,6 +45,10 @@ function makeSeries(overrides: Partial<Series> = {}): Series {
 }
 
 describe('series model', () => {
+  beforeEach(() => {
+    setYouTubeProxyUrl('')
+  })
+
   it('detecta una serie existente por parte compartida', () => {
     const existing = makeSeries({ id: 'existing', parts: [makePart('shared')] })
     const draft = {

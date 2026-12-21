@@ -127,10 +127,94 @@ describe('fetchJson', () => {
           source: 'youtube',
           code: 'forbidden',
           httpStatus: 403,
-          proxyConfigured: true
+          proxyConfigured: true,
+          message: expect.stringContaining('Permission denied on the service.')
         })
       )
     }
+  })
+
+  it('explica cuando la API no está habilitada', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            error: {
+              message: 'The request is not authorized.',
+              errors: [{ reason: 'accessNotConfigured' }]
+            }
+          }),
+          { status: 403 }
+        )
+      )
+    )
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+
+    try {
+      await fetchJson('videos', { id: 'abc' }, 'clave')
+      throw new Error('Debería haber lanzado un error')
+    } catch (cause) {
+      expect((cause as YouTubeError).message).toContain('no está habilitada')
+      expect((cause as YouTubeError).reason).toBe('accessNotConfigured')
+    }
+  })
+
+  it('distingue una clave inválida de una clave restringida por dominio', async () => {
+    const invalidKeyFetch = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          error: { message: 'API key not valid', errors: [{ reason: 'keyInvalid' }] }
+        }),
+        { status: 400 }
+      )
+    )
+    vi.stubGlobal('fetch', invalidKeyFetch)
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+
+    await expect(fetchJson('videos', { id: 'abc' }, 'clave')).rejects.toThrow(
+      expect.objectContaining({ message: expect.stringContaining('Ajustes') })
+    )
+
+    invalidKeyFetch.mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          error: {
+            message: 'The request came from a referrer not allowed.',
+            errors: [{ reason: 'ipRefererBlocked' }]
+          }
+        }),
+        { status: 400 }
+      )
+    )
+
+    await expect(fetchJson('videos', { id: 'abc' }, 'clave')).rejects.toThrow(
+      expect.objectContaining({ message: expect.stringContaining('dominio o IP') })
+    )
+  })
+
+  it('muestra el detalle de YouTube cuando el motivo es desconocido', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            error: {
+              message: 'Parámetro part no reconocido',
+              errors: [{ reason: 'badRequest' }]
+            }
+          }),
+          { status: 400 }
+        )
+      )
+    )
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+
+    await expect(fetchJson('videos', { part: 'x' }, 'clave')).rejects.toThrow(
+      expect.objectContaining({
+        message: expect.stringContaining('Parámetro part no reconocido')
+      })
+    )
   })
 
   it('envía la consulta al proxy sin exponer la clave cuando está configurado', async () => {
@@ -268,6 +352,24 @@ describe('getVideoAvailability', () => {
 
     expect(result.get('dQw4w9WgXcQ')).toBe('unavailable')
     expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('deja como desconocido un vídeo si el fallback responde 403', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: { errors: [{ reason: 'forbidden' }] } }), {
+          status: 403
+        })
+      )
+      .mockResolvedValue(new Response('', { status: 403 }))
+    vi.stubGlobal('fetch', fetchMock)
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+
+    const result = await getVideoAvailability(['dQw4w9WgXcQ'], 'clave')
+
+    expect(result.get('dQw4w9WgXcQ')).toBe('unknown')
+    expect(fetchMock).toHaveBeenCalledTimes(3)
   })
 })
 

@@ -1,9 +1,9 @@
 import { useAppStore } from '@/store/appStore'
+import { ENV_YOUTUBE_PROXY_URL } from '@/features/discovery/services/constants'
 
 const ENV_YOUTUBE_API_KEY = import.meta.env.DEV
   ? (import.meta.env.VITE_YOUTUBE_API_KEY ?? '').trim()
   : ''
-const ENV_YOUTUBE_PROXY_URL = (import.meta.env.VITE_YOUTUBE_PROXY_URL ?? '').trim()
 
 export function resolveYouTubeConfiguration(
   apiKeyOverride: string,

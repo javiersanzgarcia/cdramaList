@@ -3,7 +3,9 @@ import { t } from '@/i18n'
 
 export const YOUTUBE_API_BASE = 'https://www.googleapis.com/youtube/v3'
 
-let youtubeProxyUrl = ''
+export const ENV_YOUTUBE_PROXY_URL = (import.meta.env.VITE_YOUTUBE_PROXY_URL ?? '').trim()
+
+let youtubeProxyUrl = ENV_YOUTUBE_PROXY_URL
 
 export function setYouTubeProxyUrl(url: string): void {
   youtubeProxyUrl = url.trim()

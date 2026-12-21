@@ -9,16 +9,11 @@ import { useTagActions } from '@/features/tags/hooks/useTagActions'
 import { useDriveSync } from '@/features/sync/hooks/useDriveSync'
 import { useAppStore } from '@/store/appStore'
 import { LEGACY_CLEANUP_KEYS } from '@/store/constants'
-import { setYouTubeProxyUrl } from '@/features/discovery/services/constants'
 import { APP_CONFIGURATION } from '@/config/appConfiguration'
 import { useAppOverlaysState } from '@/hooks/useAppOverlaysState'
 import { useAppRefreshState } from '@/hooks/useAppRefreshState'
 import { useLibraryState } from '@/hooks/useLibraryState'
 import { useAppDerivedData } from '@/hooks/useAppDerivedData'
-
-const ENV_YOUTUBE_PROXY_URL = (import.meta.env.VITE_YOUTUBE_PROXY_URL ?? '').trim()
-
-setYouTubeProxyUrl(ENV_YOUTUBE_PROXY_URL)
 
 export function useAppController() {
   const library = useLibraryState()
