@@ -51,6 +51,11 @@ export const CandidateCard: React.FC<CandidateCardProps> = ({
               className="size-full object-cover"
             />
           )}
+          {duration && (
+            <span className="absolute bottom-1 right-1 rounded bg-overlay/80 px-1 py-0.5 text-[9px] font-semibold tabular-nums text-ink-bright">
+              {duration}
+            </span>
+          )}
           <span className="absolute inset-0 grid place-items-center bg-overlay/25 opacity-0 transition hover:opacity-100">
             <Icon.ExternalLink className="size-4 text-ink-bright" />
           </span>
