@@ -4,6 +4,12 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.32.0
+
+- **Seguir la playlist real.** Las series creadas desde una lista de reproducción guardan su `playlistId` y consultan `playlistItems` en cada actualización. En la búsqueda profunda, si el canal no tiene lista guardada, se detecta automáticamente entre las listas destacadas del canal por similitud con el título de la serie. Los vídeos de la lista se priorizan y se proponen aunque cambien de título.
+- **Fecha del último capítulo conocido.** Las búsquedas normales usan `publishedAfter` con la fecha de la última parte conocida y descartan re-subidas antiguas, salvo que ocupen un hueco de numeración o provengan de la playlist de la serie.
+- **Búsqueda profunda manual.** Un botón en la ficha de la serie amplía temporalmente las subidas del canal, los elementos de la lista y el número de consultas (hasta 6) sin `publishedAfter`, para casos difíciles sin gastar cuota extra en las actualizaciones automáticas.
+
 ## Novedades de la 1.31.0
 
 - **Búsquedas acotadas al canal.** Cuando la serie tiene canal conocido, las búsquedas de YouTube se limitan a ese canal para encontrar continuaciones con más precisión.
@@ -547,13 +553,14 @@ https://<nombre-del-worker>.<tu-subdominio>.workers.dev/api/semantic-fingerprint
 
 Los títulos enviados al Worker salen del dispositivo. La cuota gratuita de Workers AI es limitada y puede cambiar; el Worker limita el tamaño de la petición y la frecuencia por IP.
 
-> Cada búsqueda consume 100 unidades de la cuota gratuita diaria (10.000). Las peticiones de metadatos consumen mucho menos y se reutilizan durante la sesión. **Actualizar serie** hace hasta 4 búsquedas por actualización (2 si el canal ya aporta capítulos nuevos, según las consultas que genere), acotadas al canal cuando está identificado.
+> Cada búsqueda consume 100 unidades de la cuota gratuita diaria (10.000). Las peticiones de metadatos consumen mucho menos y se reutilizan durante la sesión. **Actualizar serie** hace hasta 4 búsquedas por actualización (2 si el canal ya aporta capítulos nuevos, según las consultas que genere), acotadas al canal cuando está identificado. El botón manual **Búsqueda profunda** sube temporalmente el límite a 6 consultas y amplía la revisión del canal y de la playlist solo cuando lo pulsas.
 
 ## Buscar capítulos nuevos
 
 Al **añadir una serie** desde un vídeo, al pulsar **Actualizar serie** y al pulsar **Actualizar todas las favoritas** se usa la misma búsqueda ampliada:
 
-- Revisa las subidas recientes del canal de la serie.
+- Revisa las subidas recientes del canal de la serie y, si la serie tiene una playlist guardada, los elementos de esa lista en cada actualización.
+- Usa la fecha de publicación de la última parte conocida como `publishedAfter` en las búsquedas y descarta vídeos anteriores salvo huecos de numeración o vídeos de la playlist de la serie.
 - Lee las descripciones de las partes conocidas para extraer el título real del drama (por ejemplo, `【Títulos】 Apocalipsis de la Lluvia Negra`), porque muchos canales usan el título del vídeo solo como resumen.
 - Busca en YouTube con el título principal y añade el título real extraído de las descripciones como referencia. Si el canal de la serie está identificado, acota esas búsquedas a ese canal para localizar mejor las continuaciones. También añade consultas dirigidas al siguiente capítulo y a huecos de numeración.
 - Busca también por los **alias manuales** de cada serie. Puedes añadir otros títulos de la misma historia (traducciones o títulos alternativos) desde la ficha de la serie; se combinan con el título principal en la misma consulta OR, así que no se multiplican las llamadas a la API.
@@ -561,6 +568,7 @@ Al **añadir una serie** desde un vídeo, al pulsar **Actualizar serie** y al pu
 - Si se configura el servicio semántico, genera el fingerprint de la serie en el primer refresco y clasifica en lote los candidatos para priorizar historias con atributos compartidos. El fingerprint queda guardado con la serie y se sincroniza con Drive.
 - Añade automáticamente solo los vídeos cuyo título base coincide exactamente con el de la serie o con uno de sus alias (por ejemplo, «Mi drama» → «Mi drama - Parte 3» o «Mi drama | Final»).
 - Las coincidencias por el título de la descripción y el resto de coincidencias parciales aparecen como **posibles capítulos**: puedes revisar el vídeo, ver el título detectado en la descripción, escribir o editar el número de capítulo, marcarlo como final, añadirlo o descartarlo. Al añadir una serie, los candidatos se incorporan a la vista previa y se guardan junto con ella.
+- El botón **Búsqueda profunda** de la ficha de la serie amplía solo bajo demanda el número de subidas del canal y de elementos de la lista, probando hasta 6 consultas sin filtro de fecha y detectando la playlist del canal cuando aún no esté guardada.
 
 Los candidatos no se guardan hasta que los validas. Al añadir uno en una serie existente, la serie se sincroniza con Drive si hay una sesión activa.
 

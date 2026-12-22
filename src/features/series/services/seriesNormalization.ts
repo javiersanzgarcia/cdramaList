@@ -117,6 +117,10 @@ export function normalizeSeries(value: Series): Series {
     channelId: value.channelId,
     channelTitle,
     channelUrl: value.channelUrl,
+    playlistId:
+      typeof value.playlistId === 'string' && value.playlistId.trim()
+        ? value.playlistId.trim()
+        : undefined,
     thumbnail: value.thumbnail,
     parts,
     watched: value.watched.filter((id) => typeof id === 'string'),

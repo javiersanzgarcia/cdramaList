@@ -136,7 +136,7 @@ export function candidateScore(
 export function toCandidate(
   video: VideoMeta,
   info: PartInfo,
-  source: 'channel' | 'search',
+  source: 'channel' | 'search' | 'playlist',
   score: number,
   descriptionTitle: string | undefined,
   matchedBy: 'title' | 'description'

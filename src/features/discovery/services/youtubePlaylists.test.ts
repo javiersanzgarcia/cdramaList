@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fetchPlaylist } from '@/features/discovery/services/youtubePlaylists'
+import {
+  fetchChannelPlaylists,
+  fetchPlaylist,
+  fetchPlaylistVideos
+} from '@/features/discovery/services/youtubePlaylists'
 
 function json(body: unknown): Response {
   return new Response(JSON.stringify(body), { status: 200 })
@@ -177,3 +181,108 @@ describe('fetchPlaylist', () => {
     })
   })
 })
+
+describe('fetchChannelPlaylists y fetchPlaylistVideos', () => {
+  it('lee las listas destacadas del canal desde channelSections', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        json({
+          items: [
+            {
+              contentDetails: {
+                playlists: ['PLserie1234567890', 'PLserie1234567890', 'PLcorto']
+              }
+            },
+            { contentDetails: { playlists: ['PLotra12345678901'] } }
+          ]
+        })
+      )
+      .mockResolvedValueOnce(
+        json({
+          items: [
+            { id: 'PLserie1234567890', snippet: { title: 'Drama Coreano completa' } },
+            { id: 'PLotra12345678901', snippet: { title: 'Recopilación' } }
+          ]
+        })
+      )
+    vi.stubGlobal('fetch', fetchMock)
+
+    const playlists = await fetchChannelPlaylists('canal', 'clave')
+
+    const requestText = (index: number) =>
+      decodeURIComponent(
+        `${String(fetchMock.mock.calls[index][0])} ${String(
+          (fetchMock.mock.calls[index][1]?.body as string | undefined) ?? ''
+        )}`
+      )
+    expect(requestText(0)).toContain('channelSections')
+    expect(requestText(1)).toContain('PLserie1234567890,PLotra12345678901')
+    expect(playlists).toEqual([
+      { playlistId: 'PLserie1234567890', title: 'Drama Coreano completa' },
+      { playlistId: 'PLotra12345678901', title: 'Recopilación' }
+    ])
+  })
+
+  it('devuelve los vídeos de una lista con fecha y metadatos', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        json({
+          items: [
+            {
+              id: 'item2',
+              snippet: {
+                title: 'Capítulo 2',
+                publishedAt: '2026-01-02T00:00:00Z'
+              },
+              contentDetails: { videoId: 'vid00000002' }
+            },
+            {
+              id: 'item1',
+              snippet: { title: 'Video removido', publishedAt: '2026-01-01T00:00:00Z' },
+              contentDetails: { videoId: 'vid00000001' }
+            }
+          ]
+        })
+      )
+      .mockResolvedValueOnce(
+        json({
+          items: [
+            {
+              id: 'vid00000002',
+              snippet: {
+                title: 'Capítulo 2',
+                channelId: 'canal',
+                channelTitle: 'Canal',
+                publishedAt: '2026-01-02T00:00:00Z'
+              },
+              contentDetails: { duration: 'PT10M' }
+            },
+            {
+              id: 'vid00000001',
+              snippet: {
+                title: 'Deleted video',
+                channelId: 'canal',
+                channelTitle: 'Canal',
+                publishedAt: '2026-01-01T00:00:00Z'
+              },
+              contentDetails: { duration: 'PT10M' }
+            }
+          ]
+        })
+      )
+    vi.stubGlobal('fetch', fetchMock)
+
+    const videos = await fetchPlaylistVideos('PLserie123', 'clave')
+
+    expect(videos).toHaveLength(1)
+    expect(videos[0]).toMatchObject({
+      videoId: 'vid00000002',
+      title: 'Capítulo 2',
+      publishedAt: '2026-01-02T00:00:00Z',
+      durationSeconds: 600
+    })
+  })
+})
+

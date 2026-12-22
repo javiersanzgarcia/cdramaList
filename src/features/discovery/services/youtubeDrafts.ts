@@ -75,6 +75,7 @@ export function buildPlaylistDraft(playlist: PlaylistData): SeriesDraft {
     channelId: playlist.channelId,
     channelTitle: playlist.channelTitle,
     channelUrl: channelUrlFor(playlist.channelId),
+    playlistId: playlist.playlistId,
     thumbnail: playlist.thumbnail,
     parts: playlist.parts,
     source: 'playlist',

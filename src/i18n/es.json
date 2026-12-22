@@ -73,6 +73,7 @@
     },
     "series_updates": {
       "candidates_truncated": "Se muestran los {{max}} candidatos más parecidos de {{total}}.",
+      "playlist_failed": "No se ha podido revisar la lista de reproducción de la serie.",
       "channel_identification_failed": "No se ha podido identificar el canal; se buscará solo en todo YouTube.",
       "channel_uploads_failed": "No se han podido leer los vídeos recientes del canal.",
       "full_search_failure_fallback": "No se han podido leer los vídeos del canal ni buscar en YouTube. Comprueba la clave de YouTube.",
@@ -558,6 +559,9 @@
     },
     "refresh": {
       "action": "Actualizar serie",
+      "deep_action": "Búsqueda profunda",
+      "deep_hint": "Amplía la revisión del canal y las búsquedas solo cuando lo pulses.",
+      "deep_searching": "Buscando en profundidad…",
       "added_extra_candidates_one": "Además hay 1 posible capítulo para revisar.",
       "added_extra_candidates_other": "Además hay {{count}} posibles capítulos para revisar.",
       "added_one": "1 capítulo nuevo",

@@ -19,7 +19,7 @@ interface SeriesRefreshPanelProps {
   series: Series
   semanticConfigured: boolean
   initialCandidates?: ChapterCandidate[]
-  onRefresh: (series: Series) => Promise<SeriesRefreshResult>
+  onRefresh: (series: Series, options?: { deep?: boolean }) => Promise<SeriesRefreshResult>
   onAddCandidate: (
     series: Series,
     candidate: ChapterCandidate,
@@ -41,6 +41,7 @@ export const SeriesRefreshPanel: React.FC<SeriesRefreshPanelProps> = ({
   onNewsHandled
 }) => {
   const [refreshing, setRefreshing] = useState(false)
+  const [deepRefresh, setDeepRefresh] = useState(false)
   const [refreshMessage, setRefreshMessage] = useState<{
     kind: 'ok' | 'info' | 'error'
     text: string
@@ -133,16 +134,17 @@ export const SeriesRefreshPanel: React.FC<SeriesRefreshPanelProps> = ({
     }
   }
 
-  async function handleRefresh() {
+  async function handleRefresh(deep = false) {
     if (refreshing) return
 
+    setDeepRefresh(deep)
     setRefreshing(true)
     onBusyChange?.(true)
     setRefreshMessage(null)
     setCandidateMessage(null)
 
     try {
-      const result = await onRefresh(series)
+      const result = await onRefresh(series, { deep })
       prepareCandidates(result.candidates, result.parts)
       const warningText = result.warnings.length > 0 ? ` ${result.warnings.join(' ')}` : ''
 
@@ -222,13 +224,32 @@ export const SeriesRefreshPanel: React.FC<SeriesRefreshPanelProps> = ({
     <div className="space-y-2">
       <button
         type="button"
-        onClick={() => void handleRefresh()}
+        onClick={() => void handleRefresh(false)}
         disabled={refreshing}
         className="flex w-full items-center justify-center gap-2 rounded-2xl border border-brand/30 bg-brand/10 px-4 py-3 text-sm font-semibold text-brand-softer transition hover:border-brand/50 hover:bg-brand/15 hover:text-ink-bright active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
       >
-        <Icon.RefreshCw className={`size-4 ${refreshing ? 'animate-spin' : ''}`} />
-        {refreshing ? t('series.refresh.searching') : t('series.refresh.action')}
+        <Icon.RefreshCw
+          className={`size-4 ${refreshing && !deepRefresh ? 'animate-spin' : ''}`}
+        />
+        {refreshing && !deepRefresh
+          ? t('series.refresh.searching')
+          : t('series.refresh.action')}
       </button>
+
+      <button
+        type="button"
+        onClick={() => void handleRefresh(true)}
+        disabled={refreshing}
+        className="flex w-full items-center justify-center gap-2 rounded-2xl border border-line-strong bg-canvas/50 px-4 py-2.5 text-xs font-semibold text-ink-soft transition hover:border-brand/40 hover:text-ink-bright active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        <Icon.Search className={`size-4 ${refreshing && deepRefresh ? 'animate-pulse' : ''}`} />
+        {refreshing && deepRefresh
+          ? t('series.refresh.deep_searching')
+          : t('series.refresh.deep_action')}
+      </button>
+      <p className="px-1 text-[11px] leading-relaxed text-ink-faint">
+        {t('series.refresh.deep_hint')}
+      </p>
 
       {lastRefreshLabel && (
         <p className="px-1 text-[11px] leading-relaxed text-ink-faint">

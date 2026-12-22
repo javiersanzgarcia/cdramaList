@@ -39,12 +39,16 @@ export function useSeriesRefreshActions({
     setSeries((current) => updater(current))
   }
 
-  async function handleRefreshSeries(item: Series): Promise<SeriesRefreshResult> {
+  async function handleRefreshSeries(
+    item: Series,
+    options: { deep?: boolean } = {}
+  ): Promise<SeriesRefreshResult> {
     if (!youtubeConfigured) {
       throw new Error(t('series.refresh_actions.youtube_not_configured'))
     }
 
-    const update = await discoverSeriesUpdates(item, apiKey, semanticEndpoint)
+    const update = await discoverSeriesUpdates(item, apiKey, semanticEndpoint, options)
+    const learnedPlaylistId = Boolean(update.playlistId && update.playlistId !== item.playlistId)
     const learnedFingerprint = !item.semanticFingerprint && Boolean(update.semanticFingerprint)
     const learnedOrigin =
       shouldRedetectOriginCountry(item.originCountry, item.originCountryManual) &&
@@ -52,6 +56,7 @@ export function useSeriesRefreshActions({
 
     if (
       update.added.length === 0 &&
+      !learnedPlaylistId &&
       !learnedFingerprint &&
       !learnedOrigin &&
       !update.titlesUpdated
@@ -85,6 +90,7 @@ export function useSeriesRefreshActions({
               ? update.channelTitle
               : existing.channelTitle,
           channelUrl: existing.channelUrl ?? update.channelUrl,
+          playlistId: existing.playlistId ?? update.playlistId,
           parts,
           originCountry: shouldRedetectOriginCountry(
             existing.originCountry,
@@ -199,13 +205,20 @@ export function useSeriesRefreshActions({
           for (const warning of update.warnings) warnings.add(warning)
 
           const hasNews = update.added.length > 0 || update.candidates.length > 0
+          const learnedPlaylistId = Boolean(
+            update.playlistId && update.playlistId !== current.playlistId
+          )
           const learnedFingerprint =
             !current.semanticFingerprint && Boolean(update.semanticFingerprint)
           const learnedOrigin =
             shouldRedetectOriginCountry(current.originCountry, current.originCountryManual) &&
             Boolean(update.originCountry && update.originCountry !== 'unknown')
           const hasChanges =
-            hasNews || learnedFingerprint || learnedOrigin || update.titlesUpdated
+            hasNews ||
+            learnedPlaylistId ||
+            learnedFingerprint ||
+            learnedOrigin ||
+            update.titlesUpdated
           const parts = hasChanges
             ? filterRemovedParts(mergeParts(current.parts, update.parts), current.removedParts)
             : current.parts
@@ -220,6 +233,7 @@ export function useSeriesRefreshActions({
                       ? update.channelTitle
                       : current.channelTitle,
                   channelUrl: current.channelUrl ?? update.channelUrl,
+                  playlistId: current.playlistId ?? update.playlistId,
                   parts,
                   originCountry: shouldRedetectOriginCountry(
                     current.originCountry,

@@ -62,13 +62,13 @@ export interface ChapterCandidate {
   isFinal?: boolean
   score: number
   matchedBy: 'title' | 'description'
-  source: 'channel' | 'search'
+  source: 'channel' | 'search' | 'playlist'
 }
 
 export interface RankedCandidate {
   video: VideoMeta
   info: PartInfo
-  source: 'channel' | 'search'
+  source: 'channel' | 'search' | 'playlist'
   score: number
   descriptionTitle?: string
   matchedBy: 'title' | 'description'
@@ -96,6 +96,7 @@ export interface SeriesUpdate {
   channelId?: string
   channelTitle?: string
   channelUrl?: string
+  playlistId?: string
   semanticFingerprint?: SemanticFingerprint
   originCountry?: SeriesOriginCountry
   warnings: string[]

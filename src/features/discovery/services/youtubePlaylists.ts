@@ -55,21 +55,11 @@ interface ChannelResource {
   }
 }
 
-export async function fetchPlaylist(
+async function loadPlaylistItems(
   playlistId: string,
-  apiKey: string
-): Promise<PlaylistData> {
-  const meta = await fetchJson<{ items?: PlaylistResource[] }>(
-    'playlists',
-    { part: 'snippet,contentDetails', id: playlistId },
-    apiKey
-  )
-  const playlist = meta.items?.[0]
-
-  if (!playlist) {
-    throw new YouTubeError(t('discovery.youtube_playlists.playlist_not_found'))
-  }
-
+  apiKey: string,
+  limit: number
+): Promise<PlaylistItem[]> {
   const items: PlaylistItem[] = []
   const seenTokens = new Set<string>()
   let pageToken: string | undefined
@@ -88,22 +78,48 @@ export async function fetchPlaylist(
     }>('playlistItems', params, apiKey)
 
     for (const item of page.items ?? []) {
-      if (items.length >= MAX_PLAYLIST_ITEMS) break
+      if (items.length >= limit) break
       items.push(item)
     }
 
     pageToken = page.nextPageToken
     if (pageToken && seenTokens.has(pageToken)) pageToken = undefined
     if (pageToken) seenTokens.add(pageToken)
-  } while (pageToken && items.length < MAX_PLAYLIST_ITEMS)
+  } while (pageToken && items.length < limit)
 
+  return items
+}
+
+async function fetchPlaylistVideoDetails(
+  items: PlaylistItem[],
+  apiKey: string
+): Promise<Map<string, VideoMeta>> {
   const videoIds = items
     .map((item) => item.contentDetails?.videoId ?? item.snippet.resourceId?.videoId)
     .filter((id): id is string => Boolean(id))
-  const durations = await fetchVideosByIds(videoIds, apiKey).catch((cause) => {
+  return fetchVideosByIds(videoIds, apiKey).catch((cause) => {
     console.warn('[cdramalist]', cause)
     return new Map<string, VideoMeta>()
   })
+}
+
+export async function fetchPlaylist(
+  playlistId: string,
+  apiKey: string
+): Promise<PlaylistData> {
+  const meta = await fetchJson<{ items?: PlaylistResource[] }>(
+    'playlists',
+    { part: 'snippet,contentDetails', id: playlistId },
+    apiKey
+  )
+  const playlist = meta.items?.[0]
+
+  if (!playlist) {
+    throw new YouTubeError(t('discovery.youtube_playlists.playlist_not_found'))
+  }
+
+  const items = await loadPlaylistItems(playlistId, apiKey, MAX_PLAYLIST_ITEMS)
+  const durations = await fetchPlaylistVideoDetails(items, apiKey)
   const parts: Part[] = []
 
   for (let index = 0; index < items.length; index += 1) {
@@ -153,6 +169,84 @@ export async function fetchPlaylist(
   }
 }
 
+interface ChannelSectionResource {
+  contentDetails?: { playlists?: string[] }
+}
+
+export async function fetchChannelPlaylists(
+  channelId: string,
+  apiKey: string
+): Promise<Array<{ playlistId: string; title: string }>> {
+  const sections = await fetchJson<{ items?: ChannelSectionResource[] }>(
+    'channelSections',
+    { part: 'contentDetails', channelId, maxResults: '50' },
+    apiKey
+  )
+  const ids = [
+    ...new Set(
+      (sections.items ?? [])
+        .flatMap((item) => item.contentDetails?.playlists ?? [])
+        .filter((id): id is string => typeof id === 'string' && id.length >= 10)
+    )
+  ].slice(0, 50)
+  if (ids.length === 0) return []
+
+  const details = await fetchJson<{ items?: PlaylistResource[] }>(
+    'playlists',
+    { part: 'snippet', id: ids.join(',') },
+    apiKey
+  )
+  return (details.items ?? []).map((item) => ({
+    playlistId: item.id,
+    title: pickLocalizedTitle(item.snippet)
+  }))
+}
+
+export async function fetchPlaylistVideos(
+  playlistId: string,
+  apiKey: string,
+  limit = MAX_PLAYLIST_ITEMS
+): Promise<VideoMeta[]> {
+  const items = await loadPlaylistItems(playlistId, apiKey, limit)
+  const details = await fetchPlaylistVideoDetails(items, apiKey)
+  const videos: VideoMeta[] = []
+
+  for (const item of items) {
+    const videoId = item.contentDetails?.videoId ?? item.snippet.resourceId?.videoId
+    if (!videoId) continue
+    const detail = details.get(videoId)
+    const title = detail?.title ?? item.snippet.title
+    if (
+      title === YOUTUBE_DELETED_VIDEO_TITLE ||
+      title === YOUTUBE_PRIVATE_VIDEO_TITLE
+    )
+      continue
+    const channelId =
+      detail?.channelId ?? item.snippet.videoOwnerChannelId ?? item.snippet.channelId
+    videos.push({
+      videoId,
+      title,
+      originalTitle: detail?.originalTitle,
+      channelId,
+      channelTitle:
+        detail?.channelTitle ||
+        item.snippet.videoOwnerChannelTitle ||
+        item.snippet.channelTitle ||
+        '',
+      channelUrl: detail?.channelUrl ?? (channelId ? channelUrlFor(channelId) : undefined),
+      publishedAt: item.snippet.publishedAt,
+      description: detail?.description ?? item.snippet.description,
+      tags: detail?.tags,
+      defaultLanguage: detail?.defaultLanguage,
+      thumbnail:
+        detail?.thumbnail ?? pickThumbnail(item.snippet.thumbnails) ?? youtubeThumbnail(videoId),
+      durationSeconds: detail?.durationSeconds
+    })
+  }
+
+  return videos
+}
+
 export async function fetchChannelUploads(
   channelId: string,
   apiKey: string,
@@ -166,40 +260,8 @@ export async function fetchChannelUploads(
   const uploads = channelData.items?.[0]?.contentDetails?.relatedPlaylists?.uploads
   if (!uploads) return []
 
-  const items: PlaylistItem[] = []
-  const seenTokens = new Set<string>()
-  let pageToken: string | undefined
-
-  do {
-    const params: Record<string, string> = {
-      part: 'snippet,contentDetails',
-      playlistId: uploads,
-      maxResults: String(YOUTUBE_PLAYLIST_PAGE_SIZE)
-    }
-    if (pageToken) params.pageToken = pageToken
-
-    const page = await fetchJson<{
-      items?: PlaylistItem[]
-      nextPageToken?: string
-    }>('playlistItems', params, apiKey)
-
-    for (const item of page.items ?? []) {
-      if (items.length >= limit) break
-      items.push(item)
-    }
-
-    pageToken = page.nextPageToken
-    if (pageToken && seenTokens.has(pageToken)) pageToken = undefined
-    if (pageToken) seenTokens.add(pageToken)
-  } while (pageToken && items.length < limit)
-
-  const videoIds = items
-    .map((item) => item.contentDetails?.videoId ?? item.snippet.resourceId?.videoId)
-    .filter((id): id is string => Boolean(id))
-  const durations = await fetchVideosByIds(videoIds, apiKey).catch((cause) => {
-    console.warn('[cdramalist]', cause)
-    return new Map<string, VideoMeta>()
-  })
+  const items = await loadPlaylistItems(uploads, apiKey, limit)
+  const durations = await fetchPlaylistVideoDetails(items, apiKey)
   const videos: VideoMeta[] = []
 
   for (const item of items) {

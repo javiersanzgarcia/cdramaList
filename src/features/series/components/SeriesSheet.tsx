@@ -51,7 +51,10 @@ interface SeriesSheetActionsProps {
     series: Series
   ) => Promise<{ checked: number; removed: number; deleted: boolean }>
   onAddParts: (series: Series) => void
-  onRefresh: (series: Series) => Promise<SeriesRefreshResult>
+  onRefresh: (
+    series: Series,
+    options?: { deep?: boolean }
+  ) => Promise<SeriesRefreshResult>
   onAddCandidate: (
     series: Series,
     candidate: ChapterCandidate,

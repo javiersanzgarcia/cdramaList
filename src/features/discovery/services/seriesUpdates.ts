@@ -11,6 +11,7 @@ import {
   normalizedBaseTitle,
   sharedTokenCount,
   titleJaccard,
+  titleSimilarity,
   tokenCount
 } from '@/features/series/services/titleMatching'
 import {
@@ -25,7 +26,11 @@ import {
   searchYouTubeVideos
 } from '@/features/discovery/services/youtubeApi'
 import type { SearchYouTubeVideosOptions } from '@/features/discovery/services/youtubeApi'
-import { fetchChannelUploads } from '@/features/discovery/services/youtubePlaylists'
+import {
+  fetchChannelPlaylists,
+  fetchChannelUploads,
+  fetchPlaylistVideos
+} from '@/features/discovery/services/youtubePlaylists'
 import {
   candidateScore,
   pickDescriptionReference,
@@ -42,8 +47,13 @@ export {
 } from '@/features/discovery/services/seriesUpdateQueries'
 import { t } from '@/i18n'
 import {
+  CANDIDATE_SCORE_PLAYLIST_BONUS,
+  DEEP_CHANNEL_UPLOAD_LIMIT,
+  DEEP_MAX_GLOBAL_SEARCHES,
+  DEEP_PLAYLIST_LIMIT,
   MAX_GLOBAL_SEARCHES,
   MAX_GLOBAL_SEARCHES_WITH_CHANNEL,
+  MAX_PLAYLIST_ITEMS,
   MAX_RECENT_CHANNEL_CANDIDATES,
   MAX_TOTAL_CANDIDATES,
   SERIES_UPDATE_DESCRIPTION_MATCH_BONUS,
@@ -90,6 +100,28 @@ function isPlausibleContinuationNumber(
 
 interface DiscoverSeriesUpdatesOptions {
   maxGlobalSearches?: number
+  deep?: boolean
+}
+
+async function detectSeriesPlaylistId(
+  channelId: string,
+  titles: string[],
+  apiKey: string
+): Promise<string | undefined> {
+  const playlists = await fetchChannelPlaylists(channelId, apiKey).catch((cause) => {
+    console.warn('[cdramalist]', cause)
+    return []
+  })
+  let best: { playlistId: string; score: number } | undefined
+  for (const playlist of playlists) {
+    const similarity = Math.max(
+      ...titles.map((title) => titleSimilarity(title, playlist.title))
+    )
+    if (similarity >= 0.6 && (!best || similarity > best.score)) {
+      best = { playlistId: playlist.playlistId, score: similarity }
+    }
+  }
+  return best?.playlistId
 }
 
 export async function discoverSeriesUpdates(
@@ -123,11 +155,23 @@ export async function discoverSeriesUpdates(
     }
   }
 
+  const deep = options.deep === true
   const known = new Set(series.parts.map((part) => part.videoId))
   const discarded = new Set(series.discardedCandidates ?? [])
+  const latestPublishedAt = series.parts
+    .map((part) => part.publishedAt)
+    .filter((value): value is string => Boolean(value))
+    .reduce<string | undefined>(
+      (latest, value) => (!latest || value > latest ? value : latest),
+      undefined
+    )
   const [uploads, referenceVideos] = await Promise.all([
     channelId
-      ? fetchChannelUploads(channelId, apiKey).catch((cause) => {
+      ? fetchChannelUploads(
+          channelId,
+          apiKey,
+          deep ? DEEP_CHANNEL_UPLOAD_LIMIT : MAX_PLAYLIST_ITEMS
+        ).catch((cause) => {
           failed = true
           failure = cause
           warnings.push(t('discovery.series_updates.channel_uploads_failed'))
@@ -180,15 +224,38 @@ export async function discoverSeriesUpdates(
 
   const descriptionReference = pickDescriptionReference(descriptionTitles)
   const manualAliases = uniqueTitles(series.aliases ?? [])
-  const synonyms = await fetchSynonyms(
-    pickSynonymWordsFromTexts([
-      descriptionReference,
-      series.title,
-      ...manualAliases,
-      ...descriptionTitles,
-      ...parts.map((part) => part.title)
-    ])
-  )
+  let playlistId = series.playlistId
+  if (deep && !playlistId && channelId) {
+    playlistId = await detectSeriesPlaylistId(
+      channelId,
+      [series.title, ...manualAliases, ...descriptionTitles, ...parts.map((part) => part.title)],
+      apiKey
+    )
+  }
+  const [synonyms, playlistVideos] = await Promise.all([
+    fetchSynonyms(
+      pickSynonymWordsFromTexts([
+        descriptionReference,
+        series.title,
+        ...manualAliases,
+        ...descriptionTitles,
+        ...parts.map((part) => part.title)
+      ])
+    ),
+    playlistId
+      ? fetchPlaylistVideos(
+          playlistId,
+          apiKey,
+          deep ? DEEP_PLAYLIST_LIMIT : MAX_PLAYLIST_ITEMS
+        ).catch((cause) => {
+          console.warn('[cdramalist]', cause)
+          failed = true
+          failure ??= cause
+          warnings.push(t('discovery.series_updates.playlist_failed'))
+          return [] as VideoMeta[]
+        })
+      : Promise.resolve([] as VideoMeta[])
+  ])
   const aliases = buildSynonymAliases(synonyms)
   const originalTitles = [...referenceVideos.values(), ...uploads].map(
     (video) => video.originalTitle
@@ -202,7 +269,11 @@ export async function discoverSeriesUpdates(
   )
   const maxGlobalSearches =
     options.maxGlobalSearches ??
-    (channelHasNewVideos ? MAX_GLOBAL_SEARCHES_WITH_CHANNEL : MAX_GLOBAL_SEARCHES)
+    (deep
+      ? DEEP_MAX_GLOBAL_SEARCHES
+      : channelHasNewVideos
+        ? MAX_GLOBAL_SEARCHES_WITH_CHANNEL
+        : MAX_GLOBAL_SEARCHES)
   const queries = buildSeriesUpdateQueries({
     title: series.title,
     manualAliases,
@@ -215,15 +286,14 @@ export async function discoverSeriesUpdates(
     nextPartNumbers: targetPartNumbers
   })
 
-  const searchOptions: SearchYouTubeVideosOptions | undefined = channelId
-    ? { channelId }
-    : undefined
+  const publishedAfter = !deep ? latestPublishedAt : undefined
+  const searchOptions: SearchYouTubeVideosOptions = {
+    ...(channelId ? { channelId } : {}),
+    ...(publishedAfter ? { publishedAfter } : {}),
+    ...(deep && channelId ? { order: 'date' as const } : {})
+  }
   const searchOutcomes = await Promise.allSettled(
-    queries.map((query) =>
-      searchOptions
-        ? searchYouTubeVideos(query, apiKey, searchOptions)
-        : searchYouTubeVideos(query, apiKey)
-    )
+    queries.map((query) => searchYouTubeVideos(query, apiKey, searchOptions))
   )
   const globalResults: VideoMeta[] = []
   const seenGlobal = new Set<string>()
@@ -255,7 +325,12 @@ export async function discoverSeriesUpdates(
     )
   }
 
-  if (uploads.length === 0 && globalResults.length === 0 && failed) {
+  if (
+    uploads.length === 0 &&
+    playlistVideos.length === 0 &&
+    globalResults.length === 0 &&
+    failed
+  ) {
     if (failure instanceof YouTubeError) {
       throw new YouTubeError(failure.message, failure.reason)
     }
@@ -300,15 +375,28 @@ export async function discoverSeriesUpdates(
       .map((part) => part.publishedAt)
       .filter((value): value is string => Boolean(value))
   }
+  const gapNumbers = new Set<number>()
+  if (rankingContext.knownPartNumbers.length > 0) {
+    const min = Math.min(...rankingContext.knownPartNumbers)
+    const max = Math.max(...rankingContext.knownPartNumbers)
+    const knownNumbers = new Set(rankingContext.knownPartNumbers)
+    for (let value = min; value < max; value += 1) {
+      if (!knownNumbers.has(value)) gapNumbers.add(value)
+    }
+  }
 
-  const byId = new Map<string, { video: VideoMeta; source: 'channel' | 'search' }>()
+  const byId = new Map<
+    string,
+    { video: VideoMeta; source: 'playlist' | 'channel' | 'search' }
+  >()
+  for (const video of playlistVideos) {
+    byId.set(video.videoId, { video, source: 'playlist' })
+  }
   for (const video of uploads) {
-    byId.set(video.videoId, { video, source: 'channel' })
+    if (!byId.has(video.videoId)) byId.set(video.videoId, { video, source: 'channel' })
   }
   for (const video of globalResults) {
-    if (!byId.has(video.videoId)) {
-      byId.set(video.videoId, { video, source: 'search' })
-    }
+    if (!byId.has(video.videoId)) byId.set(video.videoId, { video, source: 'search' })
   }
 
   const added: Part[] = []
@@ -327,6 +415,14 @@ export async function discoverSeriesUpdates(
 
     const titles = videoTitles(video)
     const info = detectPartFromTitles(video.originalTitle, video.title)
+    const isGapNumber = info.partNumber != null && gapNumbers.has(info.partNumber)
+    const olderThanLatest =
+      !deep &&
+      Boolean(latestPublishedAt) &&
+      Boolean(video.publishedAt) &&
+      (video.publishedAt as string) < (latestPublishedAt as string)
+    if (olderThanLatest && !isGapNumber && source !== 'playlist') continue
+
     const descriptionTitle = extractDescriptionTitle(video.description)
     const descriptionKey = descriptionTitle ? normalizedBaseTitle(descriptionTitle) : ''
     const titleOverlap = Math.max(
@@ -405,7 +501,9 @@ export async function discoverSeriesUpdates(
         publishedAt: video.publishedAt
       }
     )
-    if (descriptionMatch) score = Math.min(100, score + SERIES_UPDATE_DESCRIPTION_MATCH_BONUS)
+    if (source === 'playlist') score = Math.min(100, score + CANDIDATE_SCORE_PLAYLIST_BONUS)
+    else if (descriptionMatch)
+      score = Math.min(100, score + SERIES_UPDATE_DESCRIPTION_MATCH_BONUS)
     else if (descriptionRelevant)
       score = Math.min(100, score + SERIES_UPDATE_DESCRIPTION_RELEVANT_BONUS)
 
@@ -418,7 +516,12 @@ export async function discoverSeriesUpdates(
       matchedBy
     }
 
-    if (!descriptionRelevant && !titleRelevant && !channelContinuationRelevant) {
+    if (
+      source !== 'playlist' &&
+      !descriptionRelevant &&
+      !titleRelevant &&
+      !channelContinuationRelevant
+    ) {
       if (semanticEndpoint) {
         if (info.partNumber != null || info.isFinal || descriptionTitle) {
           semanticPool.push(candidate)
@@ -493,6 +596,7 @@ export async function discoverSeriesUpdates(
     channelId,
     channelTitle: channelTitle || undefined,
     channelUrl,
+    playlistId,
     semanticFingerprint: semanticResult.semanticFingerprint,
     originCountry,
     warnings,

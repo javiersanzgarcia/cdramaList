@@ -73,6 +73,7 @@ export interface Series {
   channelId?: string
   channelTitle: string
   channelUrl?: string
+  playlistId?: string
   thumbnail?: string
   parts: Part[]
   watched: string[]
@@ -97,6 +98,7 @@ export interface SeriesDraft {
   channelId?: string
   channelTitle: string
   channelUrl?: string
+  playlistId?: string
   thumbnail?: string
   parts: Part[]
   candidates?: ChapterCandidate[]

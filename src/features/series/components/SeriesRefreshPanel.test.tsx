@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { SeriesRefreshPanel } from '@/features/series/components/SeriesRefreshPanel'
 import type { ChapterCandidate } from '@/features/discovery/types'
 import type { Series } from '@/features/series/types'
+import { t } from '@/i18n'
 
 const series: Series = {
   id: 'serie',
@@ -60,5 +61,30 @@ describe('SeriesRefreshPanel', () => {
 
     expect(screen.getAllByText(/Candidato \d+/)).toHaveLength(2)
     expect(screen.getByText('Candidato 1')).toBeInTheDocument()
+  })
+
+  it('permite lanzar una búsqueda profunda bajo demanda', async () => {
+    const user = userEvent.setup()
+    const onRefresh = vi.fn().mockResolvedValue({
+      added: 0,
+      candidates: [],
+      totalCandidates: 0,
+      parts: series.parts,
+      warnings: [],
+      synced: false
+    })
+    render(
+      <SeriesRefreshPanel
+        series={series}
+        semanticConfigured
+        onRefresh={onRefresh}
+        onAddCandidate={vi.fn()}
+        onDiscardCandidate={vi.fn()}
+      />
+    )
+
+    await user.click(screen.getByRole('button', { name: t('series.refresh.deep_action') }))
+
+    expect(onRefresh).toHaveBeenCalledWith(series, { deep: true })
   })
 })

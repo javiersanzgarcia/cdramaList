@@ -61,6 +61,10 @@ export const MAX_FINGERPRINT_CANDIDATES = 20
 export const MAX_GLOBAL_SEARCHES = 4
 /** El canal ya aporta capítulos: dos búsquedas globales bastan para completar la revisión. */
 export const MAX_GLOBAL_SEARCHES_WITH_CHANNEL = 2
+/** Búsqueda profunda manual: más consultas y más páginas solo bajo demanda. */
+export const DEEP_MAX_GLOBAL_SEARCHES = 6
+export const DEEP_CHANNEL_UPLOAD_LIMIT = 500
+export const DEEP_PLAYLIST_LIMIT = 500
 /**
  * Búsquedas globales por serie en el modo masivo de favoritas. Con 31 favoritas,
  * cuatro búsquedas agotan la cuota diaria en una sola pulsación.
@@ -95,10 +99,12 @@ export const CANDIDATE_SCORE_SEQUENCE_BONUS = 8
 export const CANDIDATE_SCORE_GAP_BONUS = 4
 export const CANDIDATE_SCORE_DUPLICATE_NUMBER_PENALTY = 8
 export const CANDIDATE_SCORE_RECENT_BONUS = 3
+export const CANDIDATE_SCORE_PLAYLIST_BONUS = 10
 
 /** Caché de sesión: caduca antes en listas de reproducción, que cambian cada día. */
 export const YOUTUBE_CACHE_TTL_VIDEOS_MS = 10 * 60_000
 export const YOUTUBE_CACHE_TTL_CHANNELS_MS = 30 * 60_000
+export const YOUTUBE_CACHE_TTL_CHANNEL_SECTIONS_MS = 30 * 60_000
 export const YOUTUBE_CACHE_TTL_PLAYLIST_ITEMS_MS = 5 * 60_000
 export const YOUTUBE_CACHE_TTL_PLAYLISTS_MS = 30 * 60_000
 
