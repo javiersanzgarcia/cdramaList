@@ -555,27 +555,39 @@ export async function getVideoAvailability(
   return result
 }
 
+export interface SearchYouTubeVideosOptions {
+  maxResults?: number
+  channelId?: string
+  publishedAfter?: string
+  order?: 'date' | 'rating' | 'relevance' | 'title' | 'videoCount' | 'viewCount'
+}
+
 /** Cada consulta cuesta 100 unidades de cuota. */
 export async function searchYouTubeVideos(
   query: string,
   apiKey: string,
-  maxResults = YOUTUBE_SEARCH_MAX_RESULTS
+  maxResultsOrOptions: number | SearchYouTubeVideosOptions = YOUTUBE_SEARCH_MAX_RESULTS
 ): Promise<VideoMeta[]> {
   const term = query.trim()
   if (!term) return []
+  const options =
+    typeof maxResultsOrOptions === 'number'
+      ? { maxResults: maxResultsOrOptions }
+      : maxResultsOrOptions
+  const maxResults = options.maxResults ?? YOUTUBE_SEARCH_MAX_RESULTS
 
-  const data = await fetchJson<{ items?: SearchItem[] }>(
-    'search',
-    {
-      part: 'snippet',
-      q: term,
-      type: 'video',
-      maxResults: String(Math.min(Math.max(maxResults, 1), YOUTUBE_MAX_VIDEOS_PER_REQUEST)),
-      order: 'relevance',
-      relevanceLanguage: YOUTUBE_SEARCH_LANGUAGE
-    },
-    apiKey
-  )
+  const params: Record<string, string> = {
+    part: 'snippet',
+    q: term,
+    type: 'video',
+    maxResults: String(Math.min(Math.max(maxResults, 1), YOUTUBE_MAX_VIDEOS_PER_REQUEST)),
+    order: options.order ?? 'relevance',
+    relevanceLanguage: YOUTUBE_SEARCH_LANGUAGE
+  }
+  if (options.channelId) params.channelId = options.channelId
+  if (options.publishedAfter) params.publishedAfter = options.publishedAfter
+
+  const data = await fetchJson<{ items?: SearchItem[] }>('search', params, apiKey)
 
   const videos = (data.items ?? [])
     .filter((item) => item.id.videoId)

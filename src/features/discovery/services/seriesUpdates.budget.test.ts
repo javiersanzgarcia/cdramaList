@@ -41,6 +41,11 @@ const series: Series = {
   updatedAt: 1
 }
 
+const numberedSeries: Series = {
+  ...series,
+  parts: [{ videoId: 'abcdefghijk', title: 'Parte 5', partNumber: 5, addedAt: 1 }]
+}
+
 const channelVideo: VideoMeta = {
   videoId: 'nuevo123456',
   title: 'Candidato del canal',
@@ -73,6 +78,22 @@ describe('presupuesto adaptativo de búsquedas', () => {
     await discoverSeriesUpdates(series, 'clave')
 
     expect(searchYouTubeVideos).toHaveBeenCalledTimes(2)
+  })
+
+  it('usa búsqueda acotada al canal e incluye el siguiente número', async () => {
+    vi.mocked(fetchVideosByIds).mockResolvedValue(new Map())
+    vi.mocked(fetchChannelUploads).mockResolvedValue([])
+    vi.mocked(fetchSynonyms).mockResolvedValue(new Map())
+    vi.mocked(searchYouTubeVideos).mockResolvedValue([])
+
+    await discoverSeriesUpdates(numberedSeries, 'clave')
+
+    expect(searchYouTubeVideos).toHaveBeenCalled()
+    const calls = vi.mocked(searchYouTubeVideos).mock.calls
+    expect(
+      calls.some(([, , options]) => (options as { channelId?: string })?.channelId === 'canal')
+    ).toBe(true)
+    expect(calls.some(([query]) => String(query).includes('6'))).toBe(true)
   })
 
   it('respeta el límite explícito del modo masivo', async () => {

@@ -24,6 +24,7 @@ import {
   fetchVideosByIds,
   searchYouTubeVideos
 } from '@/features/discovery/services/youtubeApi'
+import type { SearchYouTubeVideosOptions } from '@/features/discovery/services/youtubeApi'
 import { fetchChannelUploads } from '@/features/discovery/services/youtubePlaylists'
 import {
   candidateScore,
@@ -56,6 +57,35 @@ import {
 
 function videoTitles(video: VideoMeta): string[] {
   return video.originalTitle ? [video.title, video.originalTitle] : [video.title]
+}
+
+function getTargetPartNumbers(knownPartNumbers: number[]): number[] {
+  if (knownPartNumbers.length === 0) return []
+  const unique = [...new Set(knownPartNumbers.filter((value) => Number.isFinite(value)))].sort(
+    (a, b) => a - b
+  )
+  if (unique.length === 0) return []
+  const max = unique[unique.length - 1]
+  const min = unique[0]
+  const targets = [max + 1]
+  for (let value = min; value < max && targets.length < 3; value += 1) {
+    if (!unique.includes(value)) targets.push(value)
+  }
+  return targets
+}
+
+function isPlausibleContinuationNumber(
+  partNumber: number,
+  knownPartNumbers: number[]
+): boolean {
+  if (knownPartNumbers.length === 0) return false
+  const unique = new Set(knownPartNumbers)
+  if (unique.has(partNumber)) return false
+  const max = Math.max(...unique)
+  const min = Math.min(...unique)
+  if (partNumber === max + 1) return true
+  if (partNumber > min && partNumber < max) return true
+  return partNumber > max && partNumber <= max + 3
 }
 
 interface DiscoverSeriesUpdatesOptions {
@@ -163,6 +193,10 @@ export async function discoverSeriesUpdates(
   const originalTitles = [...referenceVideos.values(), ...uploads].map(
     (video) => video.originalTitle
   )
+  const knownPartNumbers = parts
+    .map((part) => part.partNumber)
+    .filter((value): value is number => typeof value === 'number')
+  const targetPartNumbers = getTargetPartNumbers(knownPartNumbers)
   const channelHasNewVideos = uploads.some(
     (video) => !known.has(video.videoId) && !discarded.has(video.videoId)
   )
@@ -177,11 +211,19 @@ export async function discoverSeriesUpdates(
     originalTitles,
     partTitles: series.parts.map((part) => part.title),
     synonyms,
-    maxSearches: maxGlobalSearches
+    maxSearches: maxGlobalSearches,
+    nextPartNumbers: targetPartNumbers
   })
 
+  const searchOptions: SearchYouTubeVideosOptions | undefined = channelId
+    ? { channelId }
+    : undefined
   const searchOutcomes = await Promise.allSettled(
-    queries.map((query) => searchYouTubeVideos(query, apiKey))
+    queries.map((query) =>
+      searchOptions
+        ? searchYouTubeVideos(query, apiKey, searchOptions)
+        : searchYouTubeVideos(query, apiKey)
+    )
   )
   const globalResults: VideoMeta[] = []
   const seenGlobal = new Set<string>()
@@ -336,6 +378,15 @@ export async function discoverSeriesUpdates(
           (titleOverlap >= SERIES_UPDATE_TITLE_OVERLAP_SAME_CHANNEL &&
             (sameChannel || titleShared >= SERIES_UPDATE_TITLE_SHARED_SAME_CHANNEL)))) ||
       (learningBonus >= SERIES_UPDATE_LEARNING_BONUS_MIN && titleShared >= 1)
+    const nextPartNumber = Math.max(...knownPartNumbers, 0) + 1
+    const channelContinuationRelevant =
+      sameChannel &&
+      info.partNumber != null &&
+      isPlausibleContinuationNumber(info.partNumber, knownPartNumbers) &&
+      (shared >= 1 ||
+        overlap >= 0.12 ||
+        learningBonus >= SERIES_UPDATE_LEARNING_BONUS_MIN ||
+        info.partNumber === nextPartNumber)
     const matchedBy: 'title' | 'description' =
       descriptionRelevant && (descriptionMatch || descriptionOverlap >= titleOverlap)
         ? 'description'
@@ -367,7 +418,7 @@ export async function discoverSeriesUpdates(
       matchedBy
     }
 
-    if (!descriptionRelevant && !titleRelevant) {
+    if (!descriptionRelevant && !titleRelevant && !channelContinuationRelevant) {
       if (semanticEndpoint) {
         if (info.partNumber != null || info.isFinal || descriptionTitle) {
           semanticPool.push(candidate)

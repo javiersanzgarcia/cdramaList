@@ -66,4 +66,37 @@ describe('discoverSeriesUpdates', () => {
     )
     expect(update.added.map((part) => part.videoId)).toContain('nuevo123456')
   })
+
+  it('acepta una continuación del mismo canal por numeración aunque el título cambie', async () => {
+    vi.mocked(fetchVideosByIds).mockResolvedValue(new Map())
+    vi.mocked(fetchChannelUploads).mockResolvedValue([
+      {
+        videoId: 'cap6nuevo00',
+        title: 'Nombre localizado distinto Capítulo 6',
+        channelId: 'canal',
+        channelTitle: 'Canal',
+        publishedAt: '2026-06-01T00:00:00Z'
+      }
+    ])
+    vi.mocked(fetchSynonyms).mockResolvedValue(new Map())
+    vi.mocked(searchYouTubeVideos).mockResolvedValue([])
+
+    const numberedSeries: Series = {
+      ...series,
+      title: 'Drama Coreano',
+      parts: [
+        {
+          videoId: 'abcdefghijk',
+          title: 'Drama Coreano Capítulo 5',
+          partNumber: 5,
+          addedAt: 1,
+          publishedAt: '2026-05-01T00:00:00Z'
+        }
+      ]
+    }
+
+    const update = await discoverSeriesUpdates(numberedSeries, 'clave')
+
+    expect(update.candidates.map((candidate) => candidate.videoId)).toContain('cap6nuevo00')
+  })
 })

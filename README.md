@@ -4,6 +4,12 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.31.0
+
+- **Búsquedas acotadas al canal.** Cuando la serie tiene canal conocido, las búsquedas de YouTube se limitan a ese canal para encontrar continuaciones con más precisión.
+- **Consultas por siguiente capítulo.** La actualización incluye consultas dirigidas al siguiente número y a huecos de numeración detectados en la serie.
+- **Continuaciones del mismo canal con título distinto.** Si un vídeo del canal encaja con el siguiente capítulo o un hueco, se propone como candidato aunque el título localizado haya cambiado.
+
 ## Novedades de la 1.30.0
 
 - **Menos búsquedas cuando el canal ya ayuda.** Actualizar serie baja de 4 a 2 búsquedas globales si las subidas recientes del canal ya contienen capítulos nuevos; el modo masivo mantiene su límite de 2 por serie.
@@ -541,7 +547,7 @@ https://<nombre-del-worker>.<tu-subdominio>.workers.dev/api/semantic-fingerprint
 
 Los títulos enviados al Worker salen del dispositivo. La cuota gratuita de Workers AI es limitada y puede cambiar; el Worker limita el tamaño de la petición y la frecuencia por IP.
 
-> Cada búsqueda consume 100 unidades de la cuota gratuita diaria (10.000). Las peticiones de metadatos consumen mucho menos y se reutilizan durante la sesión. **Actualizar serie** hace hasta 4 búsquedas globales por actualización (2 si el canal ya aporta capítulos nuevos, según las consultas que genere).
+> Cada búsqueda consume 100 unidades de la cuota gratuita diaria (10.000). Las peticiones de metadatos consumen mucho menos y se reutilizan durante la sesión. **Actualizar serie** hace hasta 4 búsquedas por actualización (2 si el canal ya aporta capítulos nuevos, según las consultas que genere), acotadas al canal cuando está identificado.
 
 ## Buscar capítulos nuevos
 
@@ -549,7 +555,7 @@ Al **añadir una serie** desde un vídeo, al pulsar **Actualizar serie** y al pu
 
 - Revisa las subidas recientes del canal de la serie.
 - Lee las descripciones de las partes conocidas para extraer el título real del drama (por ejemplo, `【Títulos】 Apocalipsis de la Lluvia Negra`), porque muchos canales usan el título del vídeo solo como resumen.
-- Hace una búsqueda global en YouTube con el título principal y añade el título real extraído de las descripciones como referencia. Si no hay título en las descripciones, sigue usando el título principal (una sola consulta por actualización).
+- Busca en YouTube con el título principal y añade el título real extraído de las descripciones como referencia. Si el canal de la serie está identificado, acota esas búsquedas a ese canal para localizar mejor las continuaciones. También añade consultas dirigidas al siguiente capítulo y a huecos de numeración.
 - Busca también por los **alias manuales** de cada serie. Puedes añadir otros títulos de la misma historia (traducciones o títulos alternativos) desde la ficha de la serie; se combinan con el título principal en la misma consulta OR, así que no se multiplican las llamadas a la API.
 - Amplía la búsqueda con **sinónimos en español** de las palabras principales del título (por ejemplo, `lluvia` → `precipitación`, `aguacero`, `chaparrón`; `apocalipsis` → `catástrofe`, `cataclismo`), porque las traducciones automáticas suelen cambiar unas palabras por otras. Los sinónimos se consultan en [rae-api.com](https://rae-api.com), se guardan en caché durante 60 días y, si la API falla o se agota su cuota, la búsqueda continúa con el título original.
 - Si se configura el servicio semántico, genera el fingerprint de la serie en el primer refresco y clasifica en lote los candidatos para priorizar historias con atributos compartidos. El fingerprint queda guardado con la serie y se sincroniza con Drive.

@@ -15,6 +15,7 @@ interface SeriesSearchQueryInput {
   partTitles?: string[]
   synonyms?: Map<string, string[]>
   maxSearches?: number
+  nextPartNumbers?: number[]
 }
 
 export function pickSearchQueries(
@@ -54,7 +55,12 @@ export function buildSeriesUpdateQueries(input: SeriesSearchQueryInput): string[
   const descriptionQueries = (input.descriptionTitles ?? []).map((title) =>
     buildGlobalSearchQuery(title)
   )
+  const continuationBase = buildGlobalSearchQuery(input.descriptionReference || input.title)
+  const continuationQueries = (input.nextPartNumbers ?? [])
+    .filter((value) => Number.isFinite(value) && value > 0)
+    .map((number) => (continuationBase ? `${continuationBase} ${number}` : ''))
   const referenceQueries = [
+    ...continuationQueries,
     ...originalQueries.slice(0, 1),
     ...(input.manualAliases ?? []).map((alias) => buildGlobalSearchQuery(alias)),
     ...descriptionQueries,
