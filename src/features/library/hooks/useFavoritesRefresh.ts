@@ -28,27 +28,39 @@ export function useFavoritesRefresh({ onRefreshFavorites }: UseFavoritesRefreshO
       if (result.updated > 0 && !hasNotices) return
 
       const lines: string[] = []
-      if (result.updated > 0) {
+      const noNews = Math.max(0, result.reviewed - result.failed - result.updated)
+
+      if (result.reviewed > 0) {
+        lines.push(
+          t('library.favorites_refresh.summary', {
+            reviewed: result.reviewed,
+            totalFavorites: result.totalFavorites,
+            reviewedRegular: result.reviewedRegular,
+            reviewedSuper: result.reviewedSuper
+          })
+        )
+        lines.push(
+          t('library.favorites_refresh.summary_result', {
+            updated: result.updated,
+            noNews,
+            failed: result.failed
+          })
+        )
+        lines.push(
+          t('library.favorites_refresh.summary_pending', {
+            pendingRegular: result.pendingRegular,
+            totalRegular: result.totalRegular,
+            totalSuper: result.totalSuper
+          })
+        )
+      } else if (result.updated > 0) {
         lines.push(t('library.favorites_refresh.updated', { count: result.updated }))
       } else if (result.failed > 0) {
         lines.push(t('library.favorites_refresh.review_failed', { count: result.failed }))
       } else {
         lines.push(t('library.favorites_refresh.no_updates'))
       }
-      if (result.reviewed > 0 && result.remaining > 0) {
-        const base =
-          result.reviewed === 1
-            ? 'library.favorites_refresh.summary_one_pending'
-            : 'library.favorites_refresh.summary_pending'
-        lines.push(
-          t(base, {
-            count: result.remaining,
-            reviewed: result.reviewed
-          })
-        )
-      } else if (result.reviewed > 0) {
-        lines.push(t('library.favorites_refresh.summary_done', { count: result.reviewed }))
-      }
+
       if (result.skipped > 0) {
         lines.push(t('library.favorites_refresh.skipped', { count: result.skipped }))
       }

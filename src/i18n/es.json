@@ -208,12 +208,9 @@
       "sync_failed": "No se pudo sincronizar con Google Drive.",
       "updated_one": "Novedades en {{count}} serie.",
       "updated_other": "Novedades en {{count}} series.",
-      "summary_pending_one": "Hoy se ha revisado {{reviewed}} favorita y queda pendiente otra {{count}} serie.",
-      "summary_pending_other": "Hoy se han revisado {{reviewed}} favoritas y quedan pendientes otras {{count}} series.",
-      "summary_done_one": "Hoy se ha revisado {{count}} favorita. No quedan series pendientes en esta tanda.",
-      "summary_done_other": "Hoy se han revisado {{count}} favoritas. No quedan series pendientes en esta tanda.",
-      "summary_one_pending_one": "Hoy se ha revisado {{reviewed}} favorita y queda pendiente otra {{count}} serie.",
-      "summary_one_pending_other": "Hoy se ha revisado {{reviewed}} favorita y quedan pendientes otras {{count}} series."
+      "summary": "Revisadas hoy: {{reviewed}} de {{totalFavorites}} favoritas ({{reviewedRegular}} normales y {{reviewedSuper}} superfavoritas).",
+      "summary_result": "Resultado: {{updated}} con novedades, {{noNews}} sin novedades, {{failed}} con error.",
+      "summary_pending": "Pendientes para otra tanda: {{pendingRegular}} de {{totalRegular}} favoritas normales. Las {{totalSuper}} superfavoritas se revisan siempre."
     },
     "filter": {
       "all": "Todas",

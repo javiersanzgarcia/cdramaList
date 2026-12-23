@@ -153,7 +153,13 @@ export function useSeriesRefreshActions({
         syncFailed: false,
         skipped: 0,
         remaining: 0,
-        reviewed: 0
+        pendingRegular: 0,
+        reviewed: 0,
+        reviewedSuper: 0,
+        reviewedRegular: 0,
+        totalSuper: 0,
+        totalRegular: 0,
+        totalFavorites: 0
       }
     }
 
@@ -174,11 +180,18 @@ export function useSeriesRefreshActions({
           syncFailed: false,
           skipped: 0,
           remaining: 0,
-          reviewed: 0
+          pendingRegular: 0,
+          reviewed: 0,
+          reviewedSuper: 0,
+          reviewedRegular: 0,
+          totalSuper: 0,
+          totalRegular: 0,
+          totalFavorites: 0
         }
       }
 
-      const { selected, skipped, remaining } = selectFavoritesForRefresh(favorites)
+      const selection = selectFavoritesForRefresh(favorites)
+      const { selected, skipped, remaining } = selection
       if (selected.length === 0) {
         return {
           updatedIds: [],
@@ -188,7 +201,13 @@ export function useSeriesRefreshActions({
           syncFailed: false,
           skipped,
           remaining: 0,
-          reviewed: 0
+          pendingRegular: selection.remaining,
+          reviewed: 0,
+          reviewedSuper: 0,
+          reviewedRegular: 0,
+          totalSuper: selection.totalSuper,
+          totalRegular: selection.totalRegular,
+          totalFavorites: selection.totalFavorites
         }
       }
 
@@ -199,13 +218,21 @@ export function useSeriesRefreshActions({
       const warnings = new Set<string>()
       let failed = 0
       let markedCount = 0
+      let markedRegularCount = 0
       let reviewed = 0
+      let reviewedSuper = 0
+      let reviewedRegular = 0
       let quotaReached = false
 
       for (const favorite of selected) {
         const current = next.find((item) => item.id === favorite.id) ?? favorite
         const refreshedAt = Date.now()
         reviewed += 1
+        if (current.favorite && current.superFavorite) {
+          reviewedSuper += 1
+        } else {
+          reviewedRegular += 1
+        }
 
         try {
           const update = await discoverSeriesUpdates(current, apiKey, semanticEndpoint, {
@@ -273,7 +300,12 @@ export function useSeriesRefreshActions({
             next = next.map((item) => (item.id === current.id ? merged : item))
             markedById.set(current.id, merged)
           }
-          if (shouldMark) markedCount += 1
+          if (shouldMark) {
+            markedCount += 1
+            if (!(current.favorite && current.superFavorite)) {
+              markedRegularCount += 1
+            }
+          }
 
           if (hasNews) {
             updatedIds.push(current.id)
@@ -311,7 +343,13 @@ export function useSeriesRefreshActions({
         syncFailed,
         skipped,
         remaining: remaining + (selected.length - markedCount),
-        reviewed
+        pendingRegular: remaining + (selection.selectedRegular - markedRegularCount),
+        reviewed,
+        reviewedSuper,
+        reviewedRegular,
+        totalSuper: selection.totalSuper,
+        totalRegular: selection.totalRegular,
+        totalFavorites: selection.totalFavorites
       }
     } finally {
       favoritesRunningRef.current = false

@@ -4,12 +4,23 @@ import {
   FAVORITES_REFRESH_MAX_SERIES
 } from '@/features/series/services/constants'
 
+export interface FavoritesRefreshSelection {
+  selected: Series[]
+  skipped: number
+  remaining: number
+  selectedSuper: number
+  selectedRegular: number
+  totalSuper: number
+  totalRegular: number
+  totalFavorites: number
+}
+
 export function selectFavoritesForRefresh(
   favorites: Series[],
   now: number = Date.now(),
   limit = FAVORITES_REFRESH_MAX_SERIES,
   cooldownMs = FAVORITES_REFRESH_COOLDOWN_MS
-): { selected: Series[]; skipped: number; remaining: number } {
+): FavoritesRefreshSelection {
   const superFavorites = favorites
     .filter((item) => item.favorite && item.superFavorite)
     .sort((a, b) => (a.lastFavoritesRefreshAt ?? 0) - (b.lastFavoritesRefreshAt ?? 0))
@@ -27,6 +38,11 @@ export function selectFavoritesForRefresh(
   return {
     selected: [...superFavorites, ...regularSelected],
     skipped: regular.length - pending.length,
-    remaining: pending.length - regularSelected.length
+    remaining: pending.length - regularSelected.length,
+    selectedSuper: superFavorites.length,
+    selectedRegular: regularSelected.length,
+    totalSuper: superFavorites.length,
+    totalRegular: regular.length,
+    totalFavorites: favorites.length
   }
 }

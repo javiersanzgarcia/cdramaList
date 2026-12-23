@@ -30,7 +30,13 @@ export function useFavoritesBatch({
         syncFailed: false,
         skipped: 0,
         remaining: 0,
-        reviewed: 0
+        pendingRegular: 0,
+        reviewed: 0,
+        reviewedSuper: 0,
+        reviewedRegular: 0,
+        totalSuper: 0,
+        totalRegular: 0,
+        totalFavorites: 0
       }
     }
 
@@ -52,7 +58,13 @@ export function useFavoritesBatch({
         syncFailed: result.syncFailed,
         skipped: result.skipped,
         remaining: result.remaining,
-        reviewed: result.reviewed
+        pendingRegular: result.pendingRegular,
+        reviewed: result.reviewed,
+        reviewedSuper: result.reviewedSuper,
+        reviewedRegular: result.reviewedRegular,
+        totalSuper: result.totalSuper,
+        totalRegular: result.totalRegular,
+        totalFavorites: result.totalFavorites
       }
     } finally {
       favoritesRefreshRef.current = false
