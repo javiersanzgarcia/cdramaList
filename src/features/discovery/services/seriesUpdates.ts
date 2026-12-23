@@ -225,7 +225,7 @@ export async function discoverSeriesUpdates(
   const descriptionReference = pickDescriptionReference(descriptionTitles)
   const manualAliases = uniqueTitles(series.aliases ?? [])
   let playlistId = series.playlistId
-  if (deep && !playlistId && channelId) {
+  if (!playlistId && channelId) {
     playlistId = await detectSeriesPlaylistId(
       channelId,
       [series.title, ...manualAliases, ...descriptionTitles, ...parts.map((part) => part.title)],
@@ -243,11 +243,7 @@ export async function discoverSeriesUpdates(
       ])
     ),
     playlistId
-      ? fetchPlaylistVideos(
-          playlistId,
-          apiKey,
-          deep ? DEEP_PLAYLIST_LIMIT : MAX_PLAYLIST_ITEMS
-        ).catch((cause) => {
+      ? fetchPlaylistVideos(playlistId, apiKey, DEEP_PLAYLIST_LIMIT).catch((cause) => {
           console.warn('[cdramalist]', cause)
           failed = true
           failure ??= cause
@@ -264,13 +260,28 @@ export async function discoverSeriesUpdates(
     .map((part) => part.partNumber)
     .filter((value): value is number => typeof value === 'number')
   const targetPartNumbers = getTargetPartNumbers(knownPartNumbers)
+  const gapNumbers = new Set<number>()
+  if (knownPartNumbers.length > 0) {
+    const min = Math.min(...knownPartNumbers)
+    const max = Math.max(...knownPartNumbers)
+    const knownNumbers = new Set(knownPartNumbers)
+    for (let value = min; value < max; value += 1) {
+      if (!knownNumbers.has(value)) gapNumbers.add(value)
+    }
+  }
   const channelHasNewVideos = uploads.some(
     (video) => !known.has(video.videoId) && !discarded.has(video.videoId)
   )
+  const playlistHasNewVideos = playlistVideos.some(
+    (video) => !known.has(video.videoId) && !discarded.has(video.videoId)
+  )
+  const cheapSourcesHaveNews = channelHasNewVideos || playlistHasNewVideos
   const maxGlobalSearches =
     options.maxGlobalSearches ??
     (deep
-      ? DEEP_MAX_GLOBAL_SEARCHES
+      ? cheapSourcesHaveNews
+        ? MAX_GLOBAL_SEARCHES_WITH_CHANNEL
+        : DEEP_MAX_GLOBAL_SEARCHES
       : channelHasNewVideos
         ? MAX_GLOBAL_SEARCHES_WITH_CHANNEL
         : MAX_GLOBAL_SEARCHES)
@@ -286,7 +297,8 @@ export async function discoverSeriesUpdates(
     nextPartNumbers: targetPartNumbers
   })
 
-  const publishedAfter = !deep ? latestPublishedAt : undefined
+  const publishedAfter =
+    !deep && gapNumbers.size === 0 ? latestPublishedAt : undefined
   const searchOptions: SearchYouTubeVideosOptions = {
     ...(channelId ? { channelId } : {}),
     ...(publishedAfter ? { publishedAfter } : {}),
@@ -375,15 +387,6 @@ export async function discoverSeriesUpdates(
       .map((part) => part.publishedAt)
       .filter((value): value is string => Boolean(value))
   }
-  const gapNumbers = new Set<number>()
-  if (rankingContext.knownPartNumbers.length > 0) {
-    const min = Math.min(...rankingContext.knownPartNumbers)
-    const max = Math.max(...rankingContext.knownPartNumbers)
-    const knownNumbers = new Set(rankingContext.knownPartNumbers)
-    for (let value = min; value < max; value += 1) {
-      if (!knownNumbers.has(value)) gapNumbers.add(value)
-    }
-  }
 
   const byId = new Map<
     string,
@@ -421,7 +424,7 @@ export async function discoverSeriesUpdates(
       Boolean(latestPublishedAt) &&
       Boolean(video.publishedAt) &&
       (video.publishedAt as string) < (latestPublishedAt as string)
-    if (olderThanLatest && !isGapNumber && source !== 'playlist') continue
+    if (olderThanLatest && !isGapNumber && source === 'search') continue
 
     const descriptionTitle = extractDescriptionTitle(video.description)
     const descriptionKey = descriptionTitle ? normalizedBaseTitle(descriptionTitle) : ''

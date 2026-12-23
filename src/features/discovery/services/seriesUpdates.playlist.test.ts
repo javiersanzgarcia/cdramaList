@@ -34,7 +34,6 @@ import {
 import { fetchSynonyms } from '@/features/discovery/services/synonyms'
 import {
   DEEP_CHANNEL_UPLOAD_LIMIT,
-  DEEP_MAX_GLOBAL_SEARCHES,
   DEEP_PLAYLIST_LIMIT
 } from '@/features/discovery/services/constants'
 
@@ -119,34 +118,64 @@ describe('playlist real, fecha y búsqueda profunda', () => {
     ])
   })
 
-  it('pasa publishedAfter a las búsquedas y descarta vídeos anteriores salvo huecos', async () => {
+  it('usa publishedAfter en búsquedas normales y descarta resultados antiguos de búsqueda salvo huecos', async () => {
     resetMocks()
-    vi.mocked(fetchChannelUploads).mockResolvedValue([
-      channelVideo,
+    vi.mocked(searchYouTubeVideos).mockResolvedValue([
       {
         ...channelVideo,
         videoId: 'vid0000003',
-        title: 'Drama Coreano Parte 3'
+        title: 'Drama Coreano Parte 3',
+        publishedAt: '2026-01-03T00:00:00Z'
+      },
+      {
+        ...channelVideo,
+        videoId: 'vid0000020old',
+        title: 'Drama Coreano antiguo',
+        publishedAt: '2025-11-01T00:00:00Z'
       }
     ])
 
-    const update = await discoverSeriesUpdates(
-      {
-        ...series,
-        parts: [series.parts[0], { ...series.parts[1], partNumber: 4, title: 'Drama Coreano Parte 4' }]
-      },
-      'clave'
-    )
+    const update = await discoverSeriesUpdates(series, 'clave')
 
     const options = vi.mocked(searchYouTubeVideos).mock.calls[0][2]
     expect(options).toEqual(
       expect.objectContaining({ publishedAfter: '2026-01-02T00:00:00Z', channelId: 'canal' })
     )
     expect(update.added.map((part) => part.videoId)).toContain('vid0000003')
-    expect(update.candidates.map((candidate) => candidate.videoId)).not.toContain('vid0000020')
+    expect(update.candidates.map((candidate) => candidate.videoId)).not.toContain(
+      'vid0000020old'
+    )
   })
 
-  it('detecta la playlist del canal en modo profundo y amplía páginas, consultas y fecha', async () => {
+  it('no usa publishedAfter cuando hay huecos y detecta la parte que falta', async () => {
+    resetMocks()
+    vi.mocked(fetchChannelUploads).mockResolvedValue([
+      channelVideo,
+      {
+        ...channelVideo,
+        videoId: 'vid0000003',
+        title: 'Drama Coreano Parte 3',
+        publishedAt: '2025-12-15T00:00:00Z'
+      }
+    ])
+
+    const update = await discoverSeriesUpdates(
+      {
+        ...series,
+        parts: [
+          series.parts[0],
+          { ...series.parts[1], partNumber: 4, title: 'Drama Coreano Parte 4' }
+        ]
+      },
+      'clave'
+    )
+
+    const options = vi.mocked(searchYouTubeVideos).mock.calls[0][2]
+    expect(options).not.toHaveProperty('publishedAfter')
+    expect(update.added.map((part) => part.videoId)).toContain('vid0000003')
+  })
+
+  it('detecta la playlist del canal en modo profundo y amplía el escaneo sin publishedAfter', async () => {
     resetMocks()
     vi.mocked(fetchChannelPlaylists).mockResolvedValue([
       { playlistId: 'PLserie123', title: 'Drama Coreano completa' },
@@ -160,7 +189,8 @@ describe('playlist real, fecha y búsqueda profunda', () => {
     expect(fetchChannelPlaylists).toHaveBeenCalledWith('canal', 'clave')
     expect(fetchPlaylistVideos).toHaveBeenCalledWith('PLserie123', 'clave', DEEP_PLAYLIST_LIMIT)
     expect(update.playlistId).toBe('PLserie123')
-    expect(searchYouTubeVideos).toHaveBeenCalledTimes(DEEP_MAX_GLOBAL_SEARCHES)
+    // Con fuentes baratas ya útiles, limita las búsquedas globales.
+    expect(searchYouTubeVideos).toHaveBeenCalledTimes(2)
     for (const [, , options] of vi.mocked(searchYouTubeVideos).mock.calls) {
       expect(options).not.toHaveProperty('publishedAfter')
       expect(options).toEqual(expect.objectContaining({ order: 'date' }))

@@ -61,8 +61,8 @@ export const MAX_FINGERPRINT_CANDIDATES = 20
 export const MAX_GLOBAL_SEARCHES = 4
 /** El canal ya aporta capítulos: dos búsquedas globales bastan para completar la revisión. */
 export const MAX_GLOBAL_SEARCHES_WITH_CHANNEL = 2
-/** Búsqueda profunda manual: más consultas y más páginas solo bajo demanda. */
-export const DEEP_MAX_GLOBAL_SEARCHES = 6
+/** Búsqueda profunda manual: amplía el escaneo de canal/lista solo bajo demanda. */
+export const DEEP_MAX_GLOBAL_SEARCHES = 4
 export const DEEP_CHANNEL_UPLOAD_LIMIT = 500
 export const DEEP_PLAYLIST_LIMIT = 500
 /**

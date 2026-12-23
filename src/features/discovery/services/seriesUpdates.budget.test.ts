@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Series } from '@/features/series/types'
 import type { VideoMeta } from '@/features/discovery/types'
 
@@ -12,7 +12,9 @@ vi.mock('@/features/discovery/services/youtubeApi', async (importOriginal) => {
   }
 })
 vi.mock('@/features/discovery/services/youtubePlaylists', () => ({
-  fetchChannelUploads: vi.fn()
+  fetchChannelPlaylists: vi.fn(),
+  fetchChannelUploads: vi.fn(),
+  fetchPlaylistVideos: vi.fn()
 }))
 vi.mock('@/features/discovery/services/synonyms', async (importOriginal) => {
   const actual =
@@ -25,7 +27,11 @@ import {
   fetchVideosByIds,
   searchYouTubeVideos
 } from '@/features/discovery/services/youtubeApi'
-import { fetchChannelUploads } from '@/features/discovery/services/youtubePlaylists'
+import {
+  fetchChannelPlaylists,
+  fetchChannelUploads,
+  fetchPlaylistVideos
+} from '@/features/discovery/services/youtubePlaylists'
 import { fetchSynonyms } from '@/features/discovery/services/synonyms'
 
 const series: Series = {
@@ -54,6 +60,11 @@ const channelVideo: VideoMeta = {
 }
 
 describe('presupuesto adaptativo de búsquedas', () => {
+  beforeEach(() => {
+    vi.mocked(fetchChannelPlaylists).mockResolvedValue([])
+    vi.mocked(fetchPlaylistVideos).mockResolvedValue([])
+  })
+
   afterEach(() => {
     vi.restoreAllMocks()
   })
