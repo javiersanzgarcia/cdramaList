@@ -15,7 +15,10 @@ export function selectFavoritesForRefresh(
     .sort((a, b) => (a.lastFavoritesRefreshAt ?? 0) - (b.lastFavoritesRefreshAt ?? 0))
   const regular = favorites.filter((item) => !(item.favorite && item.superFavorite))
   const pending = regular.filter(
-    (item) => !item.lastFavoritesRefreshAt || now - item.lastFavoritesRefreshAt >= cooldownMs
+    (item) =>
+      cooldownMs <= 0 ||
+      !item.lastFavoritesRefreshAt ||
+      now - item.lastFavoritesRefreshAt >= cooldownMs
   )
   const regularSelected = [...pending]
     .sort((a, b) => (a.lastFavoritesRefreshAt ?? 0) - (b.lastFavoritesRefreshAt ?? 0))

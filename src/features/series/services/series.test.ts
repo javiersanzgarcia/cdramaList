@@ -1,5 +1,4 @@
 import type { Part, Series } from '@/features/series/types'
-import { FAVORITES_REFRESH_COOLDOWN_MS } from '@/features/series/services/constants'
 import { setYouTubeProxyUrl } from '@/features/discovery/services/constants'
 import {
   applyPartDurations,
@@ -179,14 +178,14 @@ describe('series model', () => {
     expect(pickPlaybackPosition(undefined, older)).toEqual(older)
   })
 
-  it('selecciona favoritas por antigüedad, respetando cooldown y límite', () => {
+  it('selecciona favoritas por antigüedad respetando el límite y sin cooldown por defecto', () => {
     const now = 2_000_000_000
     const favorites = [
       makeSeries({ id: 'reciente', favorite: true, lastFavoritesRefreshAt: now - 1_000 }),
       makeSeries({
         id: 'antigua',
         favorite: true,
-        lastFavoritesRefreshAt: now - FAVORITES_REFRESH_COOLDOWN_MS - 1
+        lastFavoritesRefreshAt: now - 100_000
       }),
       makeSeries({ id: 'nunca', favorite: true }),
       makeSeries({ id: 'reciente-2', favorite: true, lastFavoritesRefreshAt: now - 10_000 }),
@@ -196,8 +195,8 @@ describe('series model', () => {
     const result = selectFavoritesForRefresh(favorites, now, 2)
 
     expect(result.selected.map((item) => item.id)).toEqual(['nunca', 'pendiente'])
-    expect(result.skipped).toBe(2)
-    expect(result.remaining).toBe(1)
+    expect(result.skipped).toBe(0)
+    expect(result.remaining).toBe(3)
   })
 
   it('revisa siempre las superfavoritas aunque tengan la marca reciente', () => {
@@ -220,8 +219,8 @@ describe('series model', () => {
     const result = selectFavoritesForRefresh(favorites, now, 1)
 
     expect(result.selected.map((item) => item.id)).toEqual(['super', 'normal-pendiente'])
-    expect(result.skipped).toBe(1)
-    expect(result.remaining).toBe(0)
+    expect(result.skipped).toBe(0)
+    expect(result.remaining).toBe(1)
   })
 
   it('filtra solo las superfavoritas de «Mi lista»', () => {

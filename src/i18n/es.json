@@ -58,7 +58,7 @@
       "load_more_other": "Cargar {{count}} candidatos más",
       "number_already_assigned": "El número {{number}} ya está asignado a otro candidato.",
       "number_already_used": "El número {{number}} ya está ocupado por otra parte.",
-      "usage_count": "Consultas de YouTube hoy: {{count}} (estimación local).{{last_request_suffix}}",
+      "usage_count": "Consultas de YouTube hoy: {{count}} / {{limit}} ({{percent}} %, estimación local).{{last_request_suffix}}",
       "usage_last": " Última a las {{time}}."
     },
     "semantic": {
@@ -681,7 +681,7 @@
       "show_key": "Mostrar clave",
       "storage_note": "La clave se guarda solo en este dispositivo y nunca se sube a Google Drive.",
       "title": "Búsqueda automática",
-      "usage_count": "Consultas de YouTube hoy (estimación local): {{count}}{{last_request_suffix}}."
+      "usage_count": "Consultas de YouTube hoy: {{count}} / {{limit}} ({{percent}} %, estimación local).{{last_request_suffix}}"
     },
     "common": {
       "busy": "Un momento…",

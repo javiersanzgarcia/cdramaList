@@ -4,11 +4,11 @@ export const DELETED_SERIES_TTL = 30 * DAY_MS
 
 /**
  * Tiempo mínimo entre búsquedas de una misma favorita desde «Actualizar todas
- * las favoritas». Cada búsqueda global cuesta 100 unidades de cuota.
+ * las favoritas». 0 desactiva el cooldown.
  */
-export const FAVORITES_REFRESH_COOLDOWN_MS = 2 * DAY_MS
+export const FAVORITES_REFRESH_COOLDOWN_MS = 0
 /** Favoritas revisadas como máximo en cada pulsación del botón masivo. */
-export const FAVORITES_REFRESH_MAX_SERIES = 12
+export const FAVORITES_REFRESH_MAX_SERIES = 25
 
 /** Límite de alias por serie (editor manual y aprendizaje automático). */
 export const MAX_SERIES_ALIASES = 12

@@ -109,6 +109,8 @@ export const YOUTUBE_CACHE_TTL_CHANNEL_SECTIONS_MS = 30 * 60_000
 export const YOUTUBE_CACHE_TTL_PLAYLIST_ITEMS_MS = 5 * 60_000
 export const YOUTUBE_CACHE_TTL_PLAYLISTS_MS = 30 * 60_000
 
+export const YOUTUBE_DAILY_QUOTA = 10_000
+
 export const MAX_PLAYLIST_ITEMS = 200
 
 export const RAE_API_BASE = 'https://rae-api.com/api/words'
