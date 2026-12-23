@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.36.3
+
+- **Mensaje de tanda de favoritas más claro.** El resumen explica que las favoritas normales se revisan en lotes de 25 y van rotando, por eso pueden quedar normales fuera de cada tanda; las superfavoritas se revisan siempre.
+
 ## Novedades de la 1.36.2
 
 - **Resumen de refresco de favoritas detallado.** El mensaje explica qué ha pasado en la tanda: cuántas favoritas se han revisado del total (diferenciando normales y superfavoritas), resultado (novedades, sin novedades y errores) y cuántas favoritas normales quedan pendientes para otra tanda.

@@ -210,7 +210,7 @@
       "updated_other": "Novedades en {{count}} series.",
       "summary": "Revisadas hoy: {{reviewed}} de {{totalFavorites}} favoritas ({{reviewedRegular}} normales y {{reviewedSuper}} superfavoritas).",
       "summary_result": "Resultado: {{updated}} con novedades, {{noNews}} sin novedades, {{failed}} con error.",
-      "summary_pending": "Pendientes para otra tanda: {{pendingRegular}} de {{totalRegular}} favoritas normales. Las {{totalSuper}} superfavoritas se revisan siempre."
+      "summary_pending": "Fuera de esta tanda: {{pendingRegular}} de {{totalRegular}} favoritas normales (se revisan 25 por tanda y van rotando). Las {{totalSuper}} superfavoritas se revisan siempre en cada tanda."
     },
     "filter": {
       "all": "Todas",
