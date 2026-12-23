@@ -6,15 +6,11 @@ import {
   parseCandidateNumber,
   validateCandidateNumber
 } from '@/features/discovery/services/candidates'
-import { getYouTubeUsage } from '@/features/discovery/services/youtubeUsage'
 import type { ChapterCandidate, SeriesRefreshResult } from '@/features/discovery/types'
 import type { CandidateMessage, Series } from '@/features/series/types'
 import { CandidateCard } from '@/features/series/components/CandidateCard'
 import { CandidateListControls } from '@/features/series/components/CandidateListControls'
-import {
-  CANDIDATES_PER_PAGE,
-  YOUTUBE_DAILY_QUOTA
-} from '@/features/discovery/services/constants'
+import { CANDIDATES_PER_PAGE } from '@/features/discovery/services/constants'
 import * as Icon from '@/components/Icons'
 import { t } from '@/i18n'
 
@@ -62,7 +58,6 @@ export const SeriesRefreshPanel: React.FC<SeriesRefreshPanelProps> = ({
   const [candidateMessage, setCandidateMessage] = useState<CandidateMessage | null>(null)
   const [visibleCount, setVisibleCount] = useState(CANDIDATES_PER_PAGE)
   const [onlyThisChannel, setOnlyThisChannel] = useState(false)
-  const [usage, setUsage] = useState(() => getYouTubeUsage())
 
   function prepareCandidates(list: ChapterCandidate[], parts: Series['parts']) {
     const { numbers, finals } = buildCandidateState(list, parts)
@@ -199,7 +194,6 @@ export const SeriesRefreshPanel: React.FC<SeriesRefreshPanelProps> = ({
     } finally {
       setRefreshing(false)
       onBusyChange?.(false)
-      setUsage(getYouTubeUsage())
     }
   }
 
@@ -216,12 +210,6 @@ export const SeriesRefreshPanel: React.FC<SeriesRefreshPanelProps> = ({
       })
     : candidates
   const visibleCandidates = filteredCandidates.slice(0, visibleCount)
-  const lastRequestLabel = usage.lastRequestAt
-    ? new Date(usage.lastRequestAt).toLocaleTimeString('es-ES', {
-        hour: '2-digit',
-        minute: '2-digit'
-      })
-    : null
 
   return (
     <div className="space-y-2">
@@ -260,16 +248,6 @@ export const SeriesRefreshPanel: React.FC<SeriesRefreshPanelProps> = ({
         </p>
       )}
 
-      <p className="px-1 text-[11px] leading-relaxed text-ink-faint">
-        {t('discovery.candidates.usage_count', {
-          count: usage.count,
-          limit: YOUTUBE_DAILY_QUOTA.toLocaleString('es-ES'),
-          percent: Math.round((usage.count / YOUTUBE_DAILY_QUOTA) * 100),
-          last_request_suffix: lastRequestLabel
-            ? t('discovery.candidates.usage_last', { time: lastRequestLabel })
-            : ''
-        })}
-      </p>
 
       {!semanticConfigured && (
         <p className="text-[11px] leading-relaxed text-ink-subtle">

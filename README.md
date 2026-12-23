@@ -4,6 +4,11 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.36.0
+
+- **Mensaje de favoritas corregido.** Cuando quedan series fuera de la tanda, el aviso indica que quedan por revisar en esta tanda (no en una “próxima pulsación” con espera).
+- **Cuota visible en Ajustes.** El contador acumulado de YouTube (`consultas / 10.000` y porcentaje estimado) se muestra en Ajustes; se quita de la ficha de actualización para no repetirlo en cada búsqueda.
+
 ## Novedades de la 1.35.0
 
 - **Favoritas masivas más amplias y bajo control.** «Actualizar todas las favoritas» revisa hasta 25 favoritas pendientes por tanda y todas las superfavoritas, sin cooldown de 2 días.

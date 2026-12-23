@@ -3,7 +3,10 @@
     "locale": "es",
     "description": "Catálogo de literales visibles y auditables de CdramaList, preparado para multidioma.",
     "placeholder_syntax": "{{name}}",
-    "plural_suffixes": ["_one", "_other"]
+    "plural_suffixes": [
+      "_one",
+      "_other"
+    ]
   },
   "account": {
     "open_aria_label": "Abrir cuenta y sincronización. {{status}}"
@@ -197,8 +200,8 @@
       "no_updates": "No hay capítulos nuevos ni candidatos en tus favoritas.",
       "refresh_busy": "Buscando novedades…",
       "refresh_button": "Actualizar todas las favoritas",
-      "remaining_one": "Queda {{count}} favorita pendiente para la próxima pulsación.",
-      "remaining_other": "Quedan {{count}} favoritas pendientes para la próxima pulsación.",
+      "remaining_one": "Queda {{count}} favorita por revisar en esta tanda.",
+      "remaining_other": "Quedan {{count}} favoritas por revisar en esta tanda.",
       "review_failed_one": "No se pudo revisar {{count}} serie. Ninguna tiene novedades.",
       "review_failed_other": "No se pudieron revisar {{count}} series. Ninguna tiene novedades.",
       "skipped_one": "Se omitió {{count}} favorita ya revisada recientemente.",
@@ -681,7 +684,7 @@
       "show_key": "Mostrar clave",
       "storage_note": "La clave se guarda solo en este dispositivo y nunca se sube a Google Drive.",
       "title": "Búsqueda automática",
-      "usage_count": "Consultas de YouTube hoy: {{count}} / {{limit}} ({{percent}} %, estimación local).{{last_request_suffix}}"
+      "usage_count": "Cuota de YouTube hoy: {{count}} / {{limit}} ({{percent}} %, estimación local).{{last_request_suffix}}"
     },
     "common": {
       "busy": "Un momento…",

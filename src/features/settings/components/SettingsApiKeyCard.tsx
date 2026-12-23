@@ -3,6 +3,7 @@ import { useState } from 'react'
 import * as Icon from '@/components/Icons'
 import { useAppStore } from '@/store/appStore'
 import { getYouTubeUsage } from '@/features/discovery/services/youtubeUsage'
+import { YOUTUBE_DAILY_QUOTA } from '@/features/discovery/services/constants'
 import { useYouTubeConfiguration } from '@/features/discovery/hooks/useYouTubeConfiguration'
 import { t } from '@/i18n'
 
@@ -118,8 +119,14 @@ export const SettingsApiKeyCard: React.FC = () => {
       )}
 
       <p className="mt-3 text-[11px] leading-relaxed text-ink-faint">
-        Consultas de YouTube hoy (estimación local): {usage.count}
-        {lastRequestLabel ? ` · última ${lastRequestLabel}` : ''}.
+        {t('settings.api_key.usage_count', {
+          count: usage.count,
+          limit: YOUTUBE_DAILY_QUOTA.toLocaleString('es-ES'),
+          percent: Math.round((usage.count / YOUTUBE_DAILY_QUOTA) * 100),
+          last_request_suffix: lastRequestLabel
+            ? t('discovery.candidates.usage_last', { time: lastRequestLabel })
+            : ''
+        })}
       </p>
     </section>
   )
