@@ -200,8 +200,6 @@
       "no_updates": "No hay capítulos nuevos ni candidatos en tus favoritas.",
       "refresh_busy": "Buscando novedades…",
       "refresh_button": "Actualizar todas las favoritas",
-      "remaining_one": "Queda {{count}} favorita por revisar en esta tanda.",
-      "remaining_other": "Quedan {{count}} favoritas por revisar en esta tanda.",
       "review_failed_one": "No se pudo revisar {{count}} serie. Ninguna tiene novedades.",
       "review_failed_other": "No se pudieron revisar {{count}} series. Ninguna tiene novedades.",
       "skipped_one": "Se omitió {{count}} favorita ya revisada recientemente.",
@@ -209,7 +207,13 @@
       "superfavorites_hint": "Las superfavoritas se revisan siempre, aunque se hayan revisado hace poco.",
       "sync_failed": "No se pudo sincronizar con Google Drive.",
       "updated_one": "Novedades en {{count}} serie.",
-      "updated_other": "Novedades en {{count}} series."
+      "updated_other": "Novedades en {{count}} series.",
+      "summary_pending_one": "Hoy se ha revisado {{reviewed}} favorita y queda pendiente otra {{count}} serie.",
+      "summary_pending_other": "Hoy se han revisado {{reviewed}} favoritas y quedan pendientes otras {{count}} series.",
+      "summary_done_one": "Hoy se ha revisado {{count}} favorita. No quedan series pendientes en esta tanda.",
+      "summary_done_other": "Hoy se han revisado {{count}} favoritas. No quedan series pendientes en esta tanda.",
+      "summary_one_pending_one": "Hoy se ha revisado {{reviewed}} favorita y queda pendiente otra {{count}} serie.",
+      "summary_one_pending_other": "Hoy se ha revisado {{reviewed}} favorita y quedan pendientes otras {{count}} series."
     },
     "filter": {
       "all": "Todas",

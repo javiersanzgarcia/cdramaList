@@ -23,7 +23,8 @@ export function useFavoritesRefresh({ onRefreshFavorites }: UseFavoritesRefreshO
         result.warnings.length > 0 ||
         result.syncFailed ||
         result.skipped > 0 ||
-        result.remaining > 0
+        result.remaining > 0 ||
+        result.reviewed > 0
       if (result.updated > 0 && !hasNotices) return
 
       const lines: string[] = []
@@ -34,11 +35,22 @@ export function useFavoritesRefresh({ onRefreshFavorites }: UseFavoritesRefreshO
       } else {
         lines.push(t('library.favorites_refresh.no_updates'))
       }
+      if (result.reviewed > 0 && result.remaining > 0) {
+        const base =
+          result.reviewed === 1
+            ? 'library.favorites_refresh.summary_one_pending'
+            : 'library.favorites_refresh.summary_pending'
+        lines.push(
+          t(base, {
+            count: result.remaining,
+            reviewed: result.reviewed
+          })
+        )
+      } else if (result.reviewed > 0) {
+        lines.push(t('library.favorites_refresh.summary_done', { count: result.reviewed }))
+      }
       if (result.skipped > 0) {
         lines.push(t('library.favorites_refresh.skipped', { count: result.skipped }))
-      }
-      if (result.remaining > 0) {
-        lines.push(t('library.favorites_refresh.remaining', { count: result.remaining }))
       }
       if (result.syncFailed) {
         lines.push(t('library.favorites_refresh.sync_failed'))

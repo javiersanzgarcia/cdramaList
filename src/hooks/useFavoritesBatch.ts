@@ -29,7 +29,8 @@ export function useFavoritesBatch({
         warnings: [],
         syncFailed: false,
         skipped: 0,
-        remaining: 0
+        remaining: 0,
+        reviewed: 0
       }
     }
 
@@ -50,7 +51,8 @@ export function useFavoritesBatch({
         warnings: result.warnings,
         syncFailed: result.syncFailed,
         skipped: result.skipped,
-        remaining: result.remaining
+        remaining: result.remaining,
+        reviewed: result.reviewed
       }
     } finally {
       favoritesRefreshRef.current = false

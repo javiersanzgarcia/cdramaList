@@ -129,6 +129,7 @@ export interface RefreshFavoritesResult {
   syncFailed: boolean
   skipped: number
   remaining: number
+  reviewed: number
 }
 
 export type SeriesHistoryAction = 'created' | 'added' | 'progress' | 'moved' | 'removed'

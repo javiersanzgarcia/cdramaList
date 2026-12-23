@@ -152,7 +152,8 @@ export function useSeriesRefreshActions({
         warnings: [],
         syncFailed: false,
         skipped: 0,
-        remaining: 0
+        remaining: 0,
+        reviewed: 0
       }
     }
 
@@ -172,7 +173,8 @@ export function useSeriesRefreshActions({
           warnings: [],
           syncFailed: false,
           skipped: 0,
-          remaining: 0
+          remaining: 0,
+          reviewed: 0
         }
       }
 
@@ -185,7 +187,8 @@ export function useSeriesRefreshActions({
           warnings: [],
           syncFailed: false,
           skipped,
-          remaining: 0
+          remaining: 0,
+          reviewed: 0
         }
       }
 
@@ -196,11 +199,13 @@ export function useSeriesRefreshActions({
       const warnings = new Set<string>()
       let failed = 0
       let markedCount = 0
+      let reviewed = 0
       let quotaReached = false
 
       for (const favorite of selected) {
         const current = next.find((item) => item.id === favorite.id) ?? favorite
         const refreshedAt = Date.now()
+        reviewed += 1
 
         try {
           const update = await discoverSeriesUpdates(current, apiKey, semanticEndpoint, {
@@ -305,7 +310,8 @@ export function useSeriesRefreshActions({
         warnings: [...warnings],
         syncFailed,
         skipped,
-        remaining: remaining + (selected.length - markedCount)
+        remaining: remaining + (selected.length - markedCount),
+        reviewed
       }
     } finally {
       favoritesRunningRef.current = false

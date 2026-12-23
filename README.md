@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.36.1
+
+- **Mensaje de refresco de favoritas más claro.** Al actualizar favoritas se indica cuántas se han revisado hoy y cuántas quedan pendientes (por ejemplo: «Hoy se han revisado 9 favoritas y quedan pendientes otras 16 series»).
+
 ## Novedades de la 1.36.0
 
 - **Mensaje de favoritas corregido.** Cuando quedan series fuera de la tanda, el aviso indica que quedan por revisar en esta tanda (no en una “próxima pulsación” con espera).

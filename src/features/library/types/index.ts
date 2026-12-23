@@ -7,6 +7,7 @@ export interface FavoritesRefreshResult {
   syncFailed: boolean
   skipped: number
   remaining: number
+  reviewed: number
 }
 
 export interface AdvancedSearchFilters {

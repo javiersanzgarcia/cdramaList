@@ -91,7 +91,8 @@ describe('useSeriesActions', () => {
     expect(refreshResult).toMatchObject({
       failed: 1,
       updatedIds: [],
-      remaining: 2
+      remaining: 2,
+      reviewed: 1
     })
     expect(refreshResult?.warnings[0]).toContain('Cuota diaria')
   })
