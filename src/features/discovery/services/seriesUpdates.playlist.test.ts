@@ -147,7 +147,7 @@ describe('playlist real, fecha y búsqueda profunda', () => {
     )
   })
 
-  it('no usa publishedAfter cuando hay huecos y detecta la parte que falta', async () => {
+  it('detecta el hueco de numeración en el canal sin gastar búsquedas globales', async () => {
     resetMocks()
     vi.mocked(fetchChannelUploads).mockResolvedValue([
       channelVideo,
@@ -170,12 +170,11 @@ describe('playlist real, fecha y búsqueda profunda', () => {
       'clave'
     )
 
-    const options = vi.mocked(searchYouTubeVideos).mock.calls[0][2]
-    expect(options).not.toHaveProperty('publishedAfter')
+    expect(searchYouTubeVideos).not.toHaveBeenCalled()
     expect(update.added.map((part) => part.videoId)).toContain('vid0000003')
   })
 
-  it('detecta la playlist del canal en modo profundo y amplía el escaneo sin publishedAfter', async () => {
+  it('detecta la playlist del canal en modo profundo y no gasta búsquedas si ya hay novedades', async () => {
     resetMocks()
     vi.mocked(fetchChannelPlaylists).mockResolvedValue([
       { playlistId: 'PLserie123', title: 'Drama Coreano completa' },
@@ -189,11 +188,45 @@ describe('playlist real, fecha y búsqueda profunda', () => {
     expect(fetchChannelPlaylists).toHaveBeenCalledWith('canal', 'clave')
     expect(fetchPlaylistVideos).toHaveBeenCalledWith('PLserie123', 'clave', DEEP_PLAYLIST_LIMIT)
     expect(update.playlistId).toBe('PLserie123')
-    // Con fuentes baratas ya útiles, limita las búsquedas globales.
-    expect(searchYouTubeVideos).toHaveBeenCalledTimes(2)
+    expect(update.playlistCheckedAt).toEqual(expect.any(Number))
+    expect(searchYouTubeVideos).not.toHaveBeenCalled()
+  })
+
+  it('usa hasta cuatro búsquedas sin publishedAfter en profunda cuando canal y lista no dan nada', async () => {
+    resetMocks()
+    vi.mocked(fetchChannelPlaylists).mockResolvedValue([
+      { playlistId: 'PLserie123', title: 'Drama Coreano completa' }
+    ])
+
+    await discoverSeriesUpdates(series, 'clave', undefined, { deep: true })
+
+    expect(searchYouTubeVideos).toHaveBeenCalledTimes(4)
     for (const [, , options] of vi.mocked(searchYouTubeVideos).mock.calls) {
       expect(options).not.toHaveProperty('publishedAfter')
       expect(options).toEqual(expect.objectContaining({ order: 'date' }))
     }
+  })
+
+  it('no repite la detección de playlist antes de la ventana de reintento', async () => {
+    resetMocks()
+    vi.mocked(fetchChannelPlaylists).mockResolvedValue([
+      { playlistId: 'PLserie123', title: 'Drama Coreano completa' }
+    ])
+
+    await discoverSeriesUpdates(
+      { ...series, playlistCheckedAt: Date.now() },
+      'clave'
+    )
+
+    expect(fetchChannelPlaylists).not.toHaveBeenCalled()
+    expect(searchYouTubeVideos).toHaveBeenCalled()
+  })
+
+  it('permite presupuesto cero para el modo masivo de favoritas', async () => {
+    resetMocks()
+
+    await discoverSeriesUpdates(series, 'clave', undefined, { maxGlobalSearches: 0 })
+
+    expect(searchYouTubeVideos).not.toHaveBeenCalled()
   })
 })

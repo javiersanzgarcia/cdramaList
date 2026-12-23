@@ -65,11 +65,12 @@ export const MAX_GLOBAL_SEARCHES_WITH_CHANNEL = 2
 export const DEEP_MAX_GLOBAL_SEARCHES = 4
 export const DEEP_CHANNEL_UPLOAD_LIMIT = 500
 export const DEEP_PLAYLIST_LIMIT = 500
+export const PLAYLIST_DETECTION_COOLDOWN_MS = 7 * 24 * 60 * 60_000
 /**
- * Búsquedas globales por serie en el modo masivo de favoritas. Con 31 favoritas,
- * cuatro búsquedas agotan la cuota diaria en una sola pulsación.
+ * Búsquedas globales por serie en el modo masivo de favoritas. 0 = solo escaneo
+ * barato (playlist/canal), que ahorra cuota y suele bastar.
  */
-export const FAVORITES_MAX_GLOBAL_SEARCHES = 2
+export const FAVORITES_MAX_GLOBAL_SEARCHES = 0
 
 export const SERIES_UPDATE_DESCRIPTION_OVERLAP = 0.65
 export const SERIES_UPDATE_TITLE_OVERLAP = 0.45

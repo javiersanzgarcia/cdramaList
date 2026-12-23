@@ -49,6 +49,9 @@ export function useSeriesRefreshActions({
 
     const update = await discoverSeriesUpdates(item, apiKey, semanticEndpoint, options)
     const learnedPlaylistId = Boolean(update.playlistId && update.playlistId !== item.playlistId)
+    const learnedPlaylistCheck = Boolean(
+      update.playlistCheckedAt && update.playlistCheckedAt !== item.playlistCheckedAt
+    )
     const learnedFingerprint = !item.semanticFingerprint && Boolean(update.semanticFingerprint)
     const learnedOrigin =
       shouldRedetectOriginCountry(item.originCountry, item.originCountryManual) &&
@@ -57,6 +60,7 @@ export function useSeriesRefreshActions({
     if (
       update.added.length === 0 &&
       !learnedPlaylistId &&
+      !learnedPlaylistCheck &&
       !learnedFingerprint &&
       !learnedOrigin &&
       !update.titlesUpdated
@@ -91,6 +95,7 @@ export function useSeriesRefreshActions({
               : existing.channelTitle,
           channelUrl: existing.channelUrl ?? update.channelUrl,
           playlistId: existing.playlistId ?? update.playlistId,
+          playlistCheckedAt: update.playlistCheckedAt ?? existing.playlistCheckedAt,
           parts,
           originCountry: shouldRedetectOriginCountry(
             existing.originCountry,
@@ -208,6 +213,9 @@ export function useSeriesRefreshActions({
           const learnedPlaylistId = Boolean(
             update.playlistId && update.playlistId !== current.playlistId
           )
+          const learnedPlaylistCheck = Boolean(
+            update.playlistCheckedAt && update.playlistCheckedAt !== current.playlistCheckedAt
+          )
           const learnedFingerprint =
             !current.semanticFingerprint && Boolean(update.semanticFingerprint)
           const learnedOrigin =
@@ -216,6 +224,7 @@ export function useSeriesRefreshActions({
           const hasChanges =
             hasNews ||
             learnedPlaylistId ||
+            learnedPlaylistCheck ||
             learnedFingerprint ||
             learnedOrigin ||
             update.titlesUpdated
@@ -234,6 +243,8 @@ export function useSeriesRefreshActions({
                       : current.channelTitle,
                   channelUrl: current.channelUrl ?? update.channelUrl,
                   playlistId: current.playlistId ?? update.playlistId,
+                  playlistCheckedAt:
+                    update.playlistCheckedAt ?? current.playlistCheckedAt,
                   parts,
                   originCountry: shouldRedetectOriginCountry(
                     current.originCountry,

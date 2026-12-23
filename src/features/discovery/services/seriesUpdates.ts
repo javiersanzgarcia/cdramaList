@@ -52,6 +52,7 @@ import {
   DEEP_MAX_GLOBAL_SEARCHES,
   DEEP_PLAYLIST_LIMIT,
   MAX_GLOBAL_SEARCHES,
+  PLAYLIST_DETECTION_COOLDOWN_MS,
   MAX_GLOBAL_SEARCHES_WITH_CHANNEL,
   MAX_PLAYLIST_ITEMS,
   MAX_RECENT_CHANNEL_CANDIDATES,
@@ -225,7 +226,13 @@ export async function discoverSeriesUpdates(
   const descriptionReference = pickDescriptionReference(descriptionTitles)
   const manualAliases = uniqueTitles(series.aliases ?? [])
   let playlistId = series.playlistId
-  if (!playlistId && channelId) {
+  const shouldDetectPlaylist =
+    !playlistId &&
+    channelId &&
+    (deep ||
+      !series.playlistCheckedAt ||
+      Date.now() - series.playlistCheckedAt >= PLAYLIST_DETECTION_COOLDOWN_MS)
+  if (shouldDetectPlaylist && channelId) {
     playlistId = await detectSeriesPlaylistId(
       channelId,
       [series.title, ...manualAliases, ...descriptionTitles, ...parts.map((part) => part.title)],
@@ -275,66 +282,81 @@ export async function discoverSeriesUpdates(
   const playlistHasNewVideos = playlistVideos.some(
     (video) => !known.has(video.videoId) && !discarded.has(video.videoId)
   )
-  const cheapSourcesHaveNews = channelHasNewVideos || playlistHasNewVideos
-  const maxGlobalSearches =
-    options.maxGlobalSearches ??
-    (deep
-      ? cheapSourcesHaveNews
-        ? MAX_GLOBAL_SEARCHES_WITH_CHANNEL
-        : DEEP_MAX_GLOBAL_SEARCHES
-      : channelHasNewVideos
-        ? MAX_GLOBAL_SEARCHES_WITH_CHANNEL
-        : MAX_GLOBAL_SEARCHES)
-  const queries = buildSeriesUpdateQueries({
-    title: series.title,
-    manualAliases,
-    descriptionTitles,
-    descriptionReference,
-    originalTitles,
-    partTitles: series.parts.map((part) => part.title),
-    synonyms,
-    maxSearches: maxGlobalSearches,
-    nextPartNumbers: targetPartNumbers
-  })
+  const cheapResolved =
+    playlistHasNewVideos ||
+    uploads.some((video) => {
+      if (known.has(video.videoId) || discarded.has(video.videoId)) return false
+      const info = detectPartFromTitles(video.originalTitle, video.title)
+      return (
+        (info.partNumber != null &&
+          isPlausibleContinuationNumber(info.partNumber, knownPartNumbers)) ||
+        (info.partNumber != null && gapNumbers.has(info.partNumber))
+      )
+    })
 
-  const publishedAfter =
-    !deep && gapNumbers.size === 0 ? latestPublishedAt : undefined
-  const searchOptions: SearchYouTubeVideosOptions = {
-    ...(channelId ? { channelId } : {}),
-    ...(publishedAfter ? { publishedAfter } : {}),
-    ...(deep && channelId ? { order: 'date' as const } : {})
-  }
-  const searchOutcomes = await Promise.allSettled(
-    queries.map((query) => searchYouTubeVideos(query, apiKey, searchOptions))
-  )
-  const globalResults: VideoMeta[] = []
-  const seenGlobal = new Set<string>()
-  let searchFailed = false
-  for (const outcome of searchOutcomes) {
-    if (outcome.status === 'rejected') {
-      searchFailed = true
-      failure ??= outcome.reason
-      continue
+  const explicitBudget = options.maxGlobalSearches
+  const maxGlobalSearches =
+    explicitBudget === 0 || (explicitBudget === undefined && cheapResolved)
+      ? 0
+      : (explicitBudget ??
+        (deep
+          ? DEEP_MAX_GLOBAL_SEARCHES
+          : channelHasNewVideos
+            ? MAX_GLOBAL_SEARCHES_WITH_CHANNEL
+            : MAX_GLOBAL_SEARCHES))
+
+  let globalResults: VideoMeta[] = []
+  if (maxGlobalSearches > 0) {
+    const queries = buildSeriesUpdateQueries({
+      title: series.title,
+      manualAliases,
+      descriptionTitles,
+      descriptionReference,
+      originalTitles,
+      partTitles: series.parts.map((part) => part.title),
+      synonyms,
+      maxSearches: maxGlobalSearches,
+      nextPartNumbers: targetPartNumbers
+    })
+
+    const publishedAfter =
+      !deep && gapNumbers.size === 0 ? latestPublishedAt : undefined
+    const searchOptions: SearchYouTubeVideosOptions = {
+      ...(channelId ? { channelId } : {}),
+      ...(publishedAfter ? { publishedAfter } : {}),
+      ...(deep && channelId ? { order: 'date' as const } : {})
     }
-    for (const video of outcome.value) {
-      if (seenGlobal.has(video.videoId)) continue
-      seenGlobal.add(video.videoId)
-      globalResults.push(video)
+    const searchOutcomes = await Promise.allSettled(
+      queries.map((query) => searchYouTubeVideos(query, apiKey, searchOptions))
+    )
+    const seenGlobal = new Set<string>()
+    let searchFailed = false
+    for (const outcome of searchOutcomes) {
+      if (outcome.status === 'rejected') {
+        searchFailed = true
+        failure ??= outcome.reason
+        continue
+      }
+      for (const video of outcome.value) {
+        if (seenGlobal.has(video.videoId)) continue
+        seenGlobal.add(video.videoId)
+        globalResults.push(video)
+      }
     }
-  }
-  if (searchFailed) {
-    failed = true
-    quotaExceeded = searchOutcomes.some(
-      (outcome) =>
-        outcome.status === 'rejected' &&
-        outcome.reason instanceof YouTubeError &&
-        outcome.reason.reason === 'quotaExceeded'
-    )
-    warnings.push(
-      quotaExceeded
-        ? t('discovery.series_updates.quota_exceeded')
-        : t('discovery.series_updates.global_search_partial_failure')
-    )
+    if (searchFailed) {
+      failed = true
+      quotaExceeded = searchOutcomes.some(
+        (outcome) =>
+          outcome.status === 'rejected' &&
+          outcome.reason instanceof YouTubeError &&
+          outcome.reason.reason === 'quotaExceeded'
+      )
+      warnings.push(
+        quotaExceeded
+          ? t('discovery.series_updates.quota_exceeded')
+          : t('discovery.series_updates.global_search_partial_failure')
+      )
+    }
   }
 
   if (
@@ -600,6 +622,7 @@ export async function discoverSeriesUpdates(
     channelTitle: channelTitle || undefined,
     channelUrl,
     playlistId,
+    playlistCheckedAt: shouldDetectPlaylist ? Date.now() : undefined,
     semanticFingerprint: semanticResult.semanticFingerprint,
     originCountry,
     warnings,

@@ -97,6 +97,7 @@ export interface SeriesUpdate {
   channelTitle?: string
   channelUrl?: string
   playlistId?: string
+  playlistCheckedAt?: number
   semanticFingerprint?: SemanticFingerprint
   originCountry?: SeriesOriginCountry
   warnings: string[]

@@ -88,6 +88,7 @@ export interface Series {
   lastOpenedAt?: number
   lastWatchedAt?: number
   lastFavoritesRefreshAt?: number
+  playlistCheckedAt?: number
   deletedAt?: number
   rating?: number
   note?: string

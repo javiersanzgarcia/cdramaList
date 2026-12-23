@@ -141,6 +141,11 @@ export function normalizeSeries(value: Series): Series {
       typeof value.lastFavoritesRefreshAt === 'number'
         ? value.lastFavoritesRefreshAt
         : undefined,
+    playlistCheckedAt:
+      typeof value.playlistCheckedAt === 'number' &&
+      Number.isFinite(value.playlistCheckedAt)
+        ? value.playlistCheckedAt
+        : undefined,
     deletedAt: typeof value.deletedAt === 'number' ? value.deletedAt : undefined,
     rating,
     note

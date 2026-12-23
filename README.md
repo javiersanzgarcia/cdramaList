@@ -4,6 +4,13 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.34.0
+
+- **Cero búsquedas caras cuando ya hay pista.** Si la playlist o el canal aportan novedades (incluido un siguiente capítulo o un hueco de numeración), la actualización no lanza `search.list` (100 unidades por consulta).
+- **Favoritas masivas en modo barato.** «Actualizar todas las favoritas» escanea playlist y canal sin gastar búsquedas globales; ahorra hasta 2.400 unidades por tanda y deja las búsquedas para la ficha individual.
+- **Detección de playlist con tregua.** Si no se encuentra playlist, se guarda la marca de comprobación durante 7 días para no repetir `channelSections`/`playlists` en cada refresco (la búsqueda profunda siempre puede reintentarlo).
+- **Caché persistente entre sesiones.** Las respuestas de metadatos, channels, playlists y playlistItems se guardan en `localStorage` con su caducidad, en vez de perderse al recargar la página.
+
 ## Novedades de la 1.33.0
 
 - **Actualizar serie más eficaz y barata.** La actualización normal detecta y guarda la `playlistId` cuando falta, escanea la playlist completa como fuente fiable y no usa `publishedAfter` cuando hay huecos de numeración, para no perder capítulos antiguos mal fechados.
@@ -559,7 +566,7 @@ https://<nombre-del-worker>.<tu-subdominio>.workers.dev/api/semantic-fingerprint
 
 Los títulos enviados al Worker salen del dispositivo. La cuota gratuita de Workers AI es limitada y puede cambiar; el Worker limita el tamaño de la petición y la frecuencia por IP.
 
-> Cada búsqueda consume 100 unidades de la cuota gratuita diaria (10.000). Las peticiones de metadatos consumen mucho menos y se reutilizan durante la sesión. **Actualizar serie** hace hasta 4 búsquedas por actualización (2 si el canal ya aporta capítulos nuevos, según las consultas que genere), acotadas al canal cuando está identificado. El botón manual **Búsqueda profunda** amplía la revisión del canal y de la playlist y evita el filtro por fecha, pero limita las búsquedas globales a 2–4 según si ya hay novedades en las fuentes baratas.
+> Cada búsqueda consume 100 unidades de la cuota gratuita diaria (10.000). Las peticiones de metadatos consumen 1 unidad y se reutilizan entre sesiones. **Actualizar serie** no lanza búsquedas globales cuando la playlist o el canal ya aportan novedades; si no, hace hasta 4 (2 si el canal ya aporta vídeos nuevos), acotadas al canal cuando está identificado. **Actualizar todas las favoritas** usa solo el escaneo barato. El botón manual **Búsqueda profunda** amplía la revisión del canal y de la playlist, evita el filtro por fecha y permite hasta 4 búsquedas globales solo si las fuentes baratas no dan nada.
 
 ## Buscar capítulos nuevos
 
@@ -574,7 +581,7 @@ Al **añadir una serie** desde un vídeo, al pulsar **Actualizar serie** y al pu
 - Si se configura el servicio semántico, genera el fingerprint de la serie en el primer refresco y clasifica en lote los candidatos para priorizar historias con atributos compartidos. El fingerprint queda guardado con la serie y se sincroniza con Drive.
 - Añade automáticamente solo los vídeos cuyo título base coincide exactamente con el de la serie o con uno de sus alias (por ejemplo, «Mi drama» → «Mi drama - Parte 3» o «Mi drama | Final»).
 - Las coincidencias por el título de la descripción y el resto de coincidencias parciales aparecen como **posibles capítulos**: puedes revisar el vídeo, ver el título detectado en la descripción, escribir o editar el número de capítulo, marcarlo como final, añadirlo o descartarlo. Al añadir una serie, los candidatos se incorporan a la vista previa y se guardan junto con ella.
-- El botón **Búsqueda profunda** de la ficha de la serie amplía solo bajo demanda la revisión del canal y de la lista, detecta la playlist del canal cuando aún no esté guardada y evita el filtro por fecha. Para no gastar cuota, usa 2 búsquedas globales si las fuentes baratas ya aportan novedades o hasta 4 si no.
+- Cuando la playlist o el canal ya aportan novedades, se omite la búsqueda global para ahorrar cuota; el botón **Búsqueda profunda** amplía la revisión del canal y de la lista, puede reintentar la detección de playlist y evita el filtro por fecha, lanzando búsquedas globales (hasta 4) solo si las fuentes baratas no dan nada.
 
 Los candidatos no se guardan hasta que los validas. Al añadir uno en una serie existente, la serie se sincroniza con Drive si hay una sesión activa.
 
