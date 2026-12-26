@@ -79,8 +79,9 @@ export const SERIES_UPDATE_TITLE_SHARED_SAME_CHANNEL = 4
 export const SERIES_UPDATE_LEARNING_BONUS_MIN = 4
 /** Máximo de vídeos conocidos cuyo comentario principal se revisa en una pasada. */
 export const MAX_COMMENT_SEED_VIDEOS = 2
+export const MAX_COMMENT_LINKED_CANDIDATES = 5
 export const SERIES_UPDATE_COMMENT_BONUS = 25
-export const SERIES_UPDATE_SIGNATURE_BONUS = 10
+export const SERIES_UPDATE_SIGNATURE_BONUS = 8
 export const SERIES_UPDATE_DESCRIPTION_MATCH_BONUS = 12
 export const SERIES_UPDATE_DESCRIPTION_RELEVANT_BONUS = 6
 export const SERIES_UPDATE_FINGERPRINT_TITLE_PARTS = 8

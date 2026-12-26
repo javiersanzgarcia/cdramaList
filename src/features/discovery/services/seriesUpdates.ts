@@ -29,6 +29,7 @@ import {
 import {
   extractEmojiSignature,
   extractVideoIdsFromText,
+  hasSeasonMarker,
   hasSharedEmoji
 } from '@/features/discovery/services/seriesSignature'
 import type { SearchYouTubeVideosOptions } from '@/features/discovery/services/youtubeApi'
@@ -61,6 +62,7 @@ import {
   PLAYLIST_DETECTION_COOLDOWN_MS,
   MAX_GLOBAL_SEARCHES_WITH_CHANNEL,
   MAX_COMMENT_SEED_VIDEOS,
+  MAX_COMMENT_LINKED_CANDIDATES,
   MAX_PLAYLIST_ITEMS,
   MAX_RECENT_CHANNEL_CANDIDATES,
   MAX_TOTAL_CANDIDATES,
@@ -110,7 +112,8 @@ function isPlausibleContinuationNumber(
 
 async function collectCommentCandidates(
   parts: Part[],
-  apiKey: string
+  apiKey: string,
+  channelId: string | undefined
 ): Promise<{ linkedIds: Set<string>; videos: VideoMeta[] }> {
   const seeds = [...parts]
     .sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? ''))
@@ -128,7 +131,9 @@ async function collectCommentCandidates(
     })
   )
   const linkedIds = new Set(
-    comments.flatMap((comment) => (comment ? extractVideoIdsFromText(comment) : []))
+    comments
+      .flatMap((comment) => (comment ? extractVideoIdsFromText(comment) : []))
+      .slice(0, MAX_COMMENT_LINKED_CANDIDATES)
   )
   if (linkedIds.size === 0) return { linkedIds, videos: [] }
 
@@ -136,7 +141,11 @@ async function collectCommentCandidates(
     console.warn('[cdramalist]', cause)
     return new Map<string, VideoMeta>()
   })
-  return { linkedIds, videos: [...details.values()] }
+  const videos = [...details.values()].filter(
+    (video) =>
+      (channelId && video.channelId === channelId) || hasSeasonMarker(video.title)
+  )
+  return { linkedIds: new Set(videos.map((video) => video.videoId)), videos }
 }
 
 interface DiscoverSeriesUpdatesOptions {
@@ -298,7 +307,7 @@ export async function discoverSeriesUpdates(
           return [] as VideoMeta[]
         })
       : Promise.resolve([] as VideoMeta[]),
-    collectCommentCandidates(parts, apiKey)
+    collectCommentCandidates(parts, apiKey, channelId)
   ])
   const commentIds = new Set(
     [...commentCandidates.linkedIds].filter((id) => !known.has(id) && !discarded.has(id))
@@ -306,9 +315,7 @@ export async function discoverSeriesUpdates(
   const signature = extractEmojiSignature([
     series.title,
     ...manualAliases,
-    ...descriptionTitles,
-    ...parts.map((part) => part.title),
-    ...[...referenceVideos.values()].map((video) => video.description)
+    ...parts.map((part) => part.title)
   ])
   const aliases = buildSynonymAliases(synonyms)
   const originalTitles = [...referenceVideos.values(), ...uploads].map(
@@ -554,7 +561,13 @@ export async function discoverSeriesUpdates(
           (titleOverlap >= SERIES_UPDATE_TITLE_OVERLAP_SAME_CHANNEL &&
             (sameChannel || titleShared >= SERIES_UPDATE_TITLE_SHARED_SAME_CHANNEL)))) ||
       (learningBonus >= SERIES_UPDATE_LEARNING_BONUS_MIN && titleShared >= 1)
+    const commentLinked = source === 'comment' || commentIds.has(video.videoId)
+    const sharedEmoji = hasSharedEmoji(signature, titles)
     const nextPartNumber = Math.max(...knownPartNumbers, 0) + 1
+    const newerThanKnown =
+      !latestPublishedAt ||
+      !video.publishedAt ||
+      video.publishedAt > latestPublishedAt
     const channelContinuationRelevant =
       sameChannel &&
       info.partNumber != null &&
@@ -562,27 +575,16 @@ export async function discoverSeriesUpdates(
       (shared >= 1 ||
         overlap >= 0.12 ||
         learningBonus >= SERIES_UPDATE_LEARNING_BONUS_MIN ||
-        info.partNumber === nextPartNumber)
-    const commentLinked = source === 'comment' || commentIds.has(video.videoId)
-    const sharedEmoji = hasSharedEmoji(signature, [...titles, video.description])
-    const medianDuration = rankingContext.knownDurations.length
-      ? [...rankingContext.knownDurations].sort((a, b) => a - b)[
-          Math.floor(rankingContext.knownDurations.length / 2)
-        ]
-      : 0
-    const similarDuration =
-      Boolean(video.durationSeconds) &&
-      medianDuration > 0 &&
-      Math.abs((video.durationSeconds ?? 0) - medianDuration) / medianDuration <= 0.25
-    const newerThanKnown =
-      !latestPublishedAt ||
-      !video.publishedAt ||
-      video.publishedAt > latestPublishedAt
+        (hasSeasonMarker(video.title) && sharedEmoji) ||
+        (info.partNumber === nextPartNumber && newerThanKnown))
     const signatureRelevant =
       sameChannel &&
       sharedEmoji &&
-      (newerThanKnown || info.partNumber != null) &&
-      (info.partNumber != null || similarDuration)
+      hasSeasonMarker(video.title) &&
+      (knownPartNumbers.length === 0
+        ? info.partNumber != null
+        : info.partNumber != null &&
+          isPlausibleContinuationNumber(info.partNumber, knownPartNumbers))
     const matchedBy: 'title' | 'description' =
       descriptionRelevant && (descriptionMatch || descriptionOverlap >= titleOverlap)
         ? 'description'
@@ -605,7 +607,16 @@ export async function discoverSeriesUpdates(
     if (source === 'playlist') score += CANDIDATE_SCORE_PLAYLIST_BONUS
     else if (descriptionMatch) score += SERIES_UPDATE_DESCRIPTION_MATCH_BONUS
     else if (descriptionRelevant) score += SERIES_UPDATE_DESCRIPTION_RELEVANT_BONUS
-    if (sameChannel && sharedEmoji) score += SERIES_UPDATE_SIGNATURE_BONUS
+    const accepted =
+      commentLinked ||
+      signatureRelevant ||
+      source === 'playlist' ||
+      descriptionRelevant ||
+      titleRelevant ||
+      channelContinuationRelevant
+    if (accepted && (commentLinked || signatureRelevant) && sameChannel && sharedEmoji) {
+      score += SERIES_UPDATE_SIGNATURE_BONUS
+    }
     score = Math.min(100, score)
 
     const candidate: RankedCandidate = {
@@ -617,14 +628,7 @@ export async function discoverSeriesUpdates(
       matchedBy
     }
 
-    if (
-      !commentLinked &&
-      !signatureRelevant &&
-      source !== 'playlist' &&
-      !descriptionRelevant &&
-      !titleRelevant &&
-      !channelContinuationRelevant
-    ) {
+    if (!accepted) {
       if (semanticEndpoint) {
         if (info.partNumber != null || info.isFinal || descriptionTitle) {
           semanticPool.push(candidate)

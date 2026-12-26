@@ -167,4 +167,82 @@ describe('detección de temporadas por comentario y firma', () => {
 
     expect(update.candidates).toEqual([])
   })
+
+  it('descarta ruido del mismo canal con emoji de plantilla en la descripción y duración parecida', async () => {
+    resetMocks()
+    const noise: VideoMeta[] = Array.from({ length: 12 }, (_, index) => ({
+      videoId: `ruido${String(index + 1).padStart(6, '0')}`,
+      title: `Historia sin relación ${index + 1} · Episodio ${index + 2} 🎬`,
+      channelId: 'UCcosecha',
+      channelTitle: 'Cosecha Drama',
+      description: 'Temporada 2: suscríbete y descubre más historias 🌱',
+      publishedAt: '2026-11-04T10:00:00Z',
+      durationSeconds: 595 + index
+    }))
+    vi.mocked(fetchChannelUploads).mockResolvedValue([firstVideo, secondVideo, ...noise])
+    vi.mocked(searchYouTubeVideos).mockResolvedValue(noise)
+
+    const update = await discoverSeriesUpdates(series, 'clave', undefined, {
+      maxGlobalSearches: 1
+    })
+
+    expect(update.candidates.map((candidate) => candidate.videoId)).toEqual([
+      secondVideo.videoId
+    ])
+  })
+
+  it('descarta enlaces del comentario de otros canales sin marcador de temporada y limita el total', async () => {
+    resetMocks()
+    const unrelatedFromOtherChannel: VideoMeta = {
+      ...secondVideo,
+      videoId: 'other000002',
+      channelId: 'UCotro',
+      channelTitle: 'Otro canal',
+      title: 'Vídeo promocional sin relación 🌱'
+    }
+    const links = [
+      'other000002',
+      'ruido000001',
+      'sTLDCURbU98',
+      'ruido000002',
+      'ruido000003',
+      'ruido000004'
+    ]
+    vi.mocked(fetchTopComment).mockResolvedValue(
+      links.map((id) => `https://youtu.be/${id}`).join('\n')
+    )
+    vi.mocked(fetchVideosByIds).mockImplementation(async (ids) => {
+      const map = new Map<string, VideoMeta>()
+      if (ids.includes(firstVideo.videoId)) map.set(firstVideo.videoId, firstVideo)
+      if (ids.includes(secondVideo.videoId)) map.set(secondVideo.videoId, secondVideo)
+      if (ids.includes(unrelatedFromOtherChannel.videoId)) {
+        map.set(unrelatedFromOtherChannel.videoId, unrelatedFromOtherChannel)
+      }
+      for (const id of ['ruido000001', 'ruido000002', 'ruido000003', 'ruido000004']) {
+        if (ids.includes(id)) {
+          map.set(id, {
+            ...secondVideo,
+            videoId: id,
+            title: `Enlace del canal ${id} 🌱`
+          })
+        }
+      }
+      return map
+    })
+    vi.mocked(fetchChannelUploads).mockResolvedValue([])
+
+    const update = await discoverSeriesUpdates(series, 'clave', undefined, {
+      maxGlobalSearches: 0
+    })
+
+    expect(update.candidates.map((candidate) => candidate.videoId)).not.toContain(
+      unrelatedFromOtherChannel.videoId
+    )
+    expect(update.candidates.map((candidate) => candidate.videoId)).not.toContain(
+      'ruido000004'
+    )
+    expect(update.candidates.map((candidate) => candidate.videoId)).toContain(
+      secondVideo.videoId
+    )
+  })
 })

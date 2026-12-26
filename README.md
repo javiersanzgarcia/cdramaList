@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.39.2
+
+- **Menos candidatos sin relación del mismo canal.** La firma de emojis se toma solo de los títulos de la serie (ya no de las descripciones, que suelen repetir emojis de plantilla) y solo propone continuaciones con marcador `Season N` y numeración plausible, dejando de usar la duración parecida como motivo de inclusión. El bonus de firma se aplica únicamente a candidatos aceptados o enlazados desde el comentario, sin inflar el análisis semántico; los enlaces del comentario se limitan a 5 y se filtran al mismo canal o a vídeos con marcador de temporada, y la continuación por número siguiente exige también fecha posterior.
+
 ## Novedades de la 1.39.1
 
 - **Duración visible en los candidatos.** Se completa la duración de los candidatos que llegaran sin ella con una única petición `videos.list` (1 unidad por tanda, con caché), y se muestra en una etiqueta separada que no se recorta junto al nombre del canal, además del badge sobre la miniatura con mejor contraste.

@@ -6,6 +6,8 @@ const YOUTUBE_LINK_PATTERNS = [
 ]
 
 const EMOJI_GLOBAL = /(?:\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*)/gu
+const SEASON_MARKER =
+  /(?:^|[^\p{L}\p{N}])(?:season|temporada|temp)\s*#?\d{1,3}|第[0-9零〇一二两三四五六七八九十百千]+季/iu
 
 export function extractVideoIdsFromText(text: string): string[] {
   const ids = new Set<string>()
@@ -29,6 +31,10 @@ export function extractEmojiSignature(texts: Array<string | undefined>): string[
     }
   }
   return [...emojis]
+}
+
+export function hasSeasonMarker(text: string): boolean {
+  return SEASON_MARKER.test(text)
 }
 
 export function hasSharedEmoji(
