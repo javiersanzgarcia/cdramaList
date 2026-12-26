@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react'
 import { useInstallPrompt } from '@/hooks/useInstallPrompt'
 import { useAppPersistence } from '@/hooks/useAppPersistence'
 import { useBusyGuard } from '@/hooks/useBusyGuard'
+import { useMobileBackNavigation } from '@/hooks/useMobileBackNavigation'
 import { useFavoritesBatch } from '@/hooks/useFavoritesBatch'
 import { useReviewQueue } from '@/hooks/useReviewQueue'
 import { useSeriesActions } from '@/features/series/hooks/useSeriesActions'
@@ -118,6 +119,19 @@ export function useAppController() {
   })
 
   useBusyGuard(refresh.refreshing)
+  useMobileBackNavigation({
+    selectedSeriesId: overlays.selectedSeriesId,
+    playerOpen: Boolean(overlays.player),
+    addOpen: overlays.addOpen,
+    accountOpen: overlays.accountOpen,
+    tagManagerOpen: overlays.tagManagerOpen,
+    refreshing: refresh.refreshing,
+    closePlayer: () => overlays.setPlayer(null),
+    closeAdd,
+    closeSeries,
+    closeAccount: () => overlays.setAccountOpen(false),
+    closeTagManager: () => overlays.setTagManagerOpen(false)
+  })
 
   useEffect(() => {
     window.scrollTo({ top: 0 })

@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.38.0
+
+- **Botón Atrás de Android en móvil.** Abrir la ficha de una serie (o el reproductor, formularios, cuenta o gestor de etiquetas) añade una entrada al historial, de modo que el gesto/botón nativo de Atrás cierra la capa actual y vuelve a la lista en lugar de minimizar la app. Cerrar desde los botones de la interfaz sincroniza el historial, y se respeta la protección de refresco en curso.
+
 ## Novedades de la 1.37.1
 
 - **Compatibilidad del snapshot de Drive.** La validación de integridad acepta snapshots v4 con o sin el campo de cuota diaria, evitando rechazos por diferencias de formato entre versiones.
