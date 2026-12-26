@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.38.1
+
+- **Icono verde de «Completada».** La etiqueta «Completada» de la ficha de serie y de las tarjetas de la biblioteca se sustituye por un icono de visto/check en verde (con etiqueta accesible y tooltip).
+
 ## Novedades de la 1.38.0
 
 - **Botón Atrás de Android en móvil.** Abrir la ficha de una serie (o el reproductor, formularios, cuenta o gestor de etiquetas) añade una entrada al historial, de modo que el gesto/botón nativo de Atrás cierra la capa actual y vuelve a la lista en lugar de minimizar la app. Cerrar desde los botones de la interfaz sincroniza el historial, y se respeta la protección de refresco en curso.

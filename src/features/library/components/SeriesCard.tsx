@@ -73,11 +73,20 @@ export const SeriesCard = memo(function SeriesCard({
           )}
           <div className="absolute inset-0 bg-linear-to-t from-overlay/85 via-overlay/10 to-transparent" />
 
-          <span className="absolute left-2 top-2 rounded-full bg-overlay/55 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-ink-bright backdrop-blur">
-            {complete
-              ? t('library.series_card.completed_badge')
-              : `${progressLabel(series)} partes`}
-          </span>
+          {complete ? (
+            <span
+              role="img"
+              aria-label={t('library.series_card.completed_badge')}
+              title={t('library.series_card.completed_badge')}
+              className="absolute left-2 top-2 grid size-6 place-items-center rounded-full bg-success/20 text-success-soft backdrop-blur"
+            >
+              <Icon.Check className="size-4" />
+            </span>
+          ) : (
+            <span className="absolute left-2 top-2 rounded-full bg-overlay/55 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-ink-bright backdrop-blur">
+              {`${progressLabel(series)} partes`}
+            </span>
+          )}
 
           <div className="absolute inset-x-2.5 bottom-2.5">
             <div className="h-1.5 overflow-hidden rounded-full bg-paper/25">
