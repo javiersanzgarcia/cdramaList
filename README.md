@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.37.1
+
+- **Compatibilidad del snapshot de Drive.** La validación de integridad acepta snapshots v4 con o sin el campo de cuota diaria, evitando rechazos por diferencias de formato entre versiones.
+
 ## Novedades de la 1.37.0
 
 - **Cuota diaria compartida entre dispositivos.** El contador estimado de YouTube se guarda en el JSON de Google Drive (y en las copias exportadas/importadas), con firma de integridad. Al sincronizar se combina con el máximo del mismo día para no infravalorar el consumo, y se aplica antes de iniciar una tanda de favoritas.

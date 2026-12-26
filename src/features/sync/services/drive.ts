@@ -171,17 +171,25 @@ export async function parseSnapshot(value: unknown): Promise<{
     if (record.integrity) return null
   } else {
     const integrity = record.integrity as SnapshotPayload['integrity']
-    const hashed = {
+    const base = {
       app: record.app,
       version: record.version,
       exportedAt: record.exportedAt,
       series: record.series,
       tags: record.tags,
-      collections: record.collections ?? [],
+      collections: record.collections ?? []
+    }
+    const hashed = {
+      ...base,
       ...(record.youtubeUsage ? { youtubeUsage: record.youtubeUsage } : {}),
       integrity
     } as SnapshotPayload
-    if (!(await snapshotIntegrityMatches(hashed))) return null
+    const ok =
+      (await snapshotIntegrityMatches(hashed)) ||
+      (record.youtubeUsage
+        ? await snapshotIntegrityMatches({ ...base, integrity } as SnapshotPayload)
+        : false)
+    if (!ok) return null
   }
 
   return {
