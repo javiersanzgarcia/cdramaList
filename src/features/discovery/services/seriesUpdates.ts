@@ -667,6 +667,25 @@ export async function discoverSeriesUpdates(
       ? detectedOriginCountry
       : (semanticResult.aiOriginCountry ?? 'unknown')
 
+  const missingDurationIds = ranked
+    .filter((entry) => entry.video.durationSeconds == null)
+    .slice(0, MAX_TOTAL_CANDIDATES)
+    .map((entry) => entry.video.videoId)
+  if (missingDurationIds.length > 0) {
+    const details = await fetchVideosByIds(missingDurationIds, apiKey).catch((cause) => {
+      console.warn('[cdramalist]', cause)
+      return new Map<string, VideoMeta>()
+    })
+    ranked = ranked.map((entry) => ({
+      ...entry,
+      video: {
+        ...entry.video,
+        durationSeconds:
+          entry.video.durationSeconds ?? details.get(entry.video.videoId)?.durationSeconds
+      }
+    }))
+  }
+
   ranked.sort((a, b) => b.score - a.score)
   const candidates = ranked
     .slice(0, MAX_TOTAL_CANDIDATES)

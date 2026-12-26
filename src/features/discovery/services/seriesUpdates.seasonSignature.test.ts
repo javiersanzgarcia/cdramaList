@@ -71,7 +71,12 @@ const series: Series = {
 }
 
 function resetMocks() {
-  vi.mocked(fetchVideosByIds).mockResolvedValue(new Map([[firstVideo.videoId, firstVideo]]))
+  vi.mocked(fetchVideosByIds).mockResolvedValue(
+    new Map([
+      [firstVideo.videoId, firstVideo],
+      [secondVideo.videoId, secondVideo]
+    ])
+  )
   vi.mocked(fetchTopComment).mockResolvedValue(undefined)
   vi.mocked(searchYouTubeVideos).mockResolvedValue([])
   vi.mocked(fetchChannelUploads).mockResolvedValue([])
@@ -125,6 +130,22 @@ describe('detección de temporadas por comentario y firma', () => {
         source: 'channel'
       })
     ])
+  })
+
+  it('completa la duración de los candidatos que no la traían de origen', async () => {
+    resetMocks()
+    vi.mocked(fetchChannelUploads).mockResolvedValue([
+      firstVideo,
+      { ...secondVideo, durationSeconds: undefined }
+    ])
+
+    const update = await discoverSeriesUpdates(series, 'clave', undefined, {
+      maxGlobalSearches: 0
+    })
+
+    expect(update.candidates[0]).toEqual(
+      expect.objectContaining({ videoId: secondVideo.videoId, durationSeconds: 610 })
+    )
   })
 
   it('no propone vídeos de otro canal o sin la firma de la serie', async () => {

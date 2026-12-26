@@ -52,7 +52,7 @@ export const CandidateCard: React.FC<CandidateCardProps> = ({
             />
           )}
           {duration && (
-            <span className="absolute bottom-1 right-1 rounded bg-overlay/80 px-1 py-0.5 text-[9px] font-semibold tabular-nums text-ink-bright">
+            <span className="absolute bottom-1 right-1 rounded bg-overlay/90 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-white">
               {duration}
             </span>
           )}
@@ -63,11 +63,19 @@ export const CandidateCard: React.FC<CandidateCardProps> = ({
 
         <div className="min-w-0 flex-1">
           <p className="break-words text-xs leading-snug text-ink-strong">{candidate.title}</p>
-          <p className="mt-0.5 truncate text-[10px] text-ink-subtle">
-            {candidate.channelTitle}
-            {duration ? ` · ${duration}` : ''}
-            {candidate.source === 'search' ? ' · Fuera del canal' : ''}
-            {candidate.matchedBy === 'description' ? ' · Por descripción' : ''}
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[10px] text-ink-subtle">
+            <span className="min-w-0 truncate">{candidate.channelTitle}</span>
+            {duration && (
+              <span className="shrink-0 rounded bg-surface-raised px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-ink-strong">
+                {duration}
+              </span>
+            )}
+            {candidate.source === 'search' && (
+              <span className="shrink-0">· Fuera del canal</span>
+            )}
+            {candidate.matchedBy === 'description' && (
+              <span className="shrink-0">· Por descripción</span>
+            )}
           </p>
           {candidate.descriptionTitle && (
             <p className="mt-0.5 break-words text-[10px] leading-snug text-warning-softer/70">
