@@ -7,8 +7,11 @@ import { useYouTubeConfiguration } from '@/features/discovery/hooks/useYouTubeCo
 import { APP_CONFIGURATION } from '@/config/appConfiguration'
 import {
   FAVORITES_MAX_GLOBAL_SEARCHES,
-  YOUTUBE_CHANNEL_FALLBACK
+  YOUTUBE_CHANNEL_FALLBACK,
+  YOUTUBE_FAVORITES_QUOTA_STOP,
+  YOUTUBE_FAVORITES_SUPER_QUOTA_STOP
 } from '@/features/discovery/services/constants'
+import { getYouTubeUsage } from '@/features/discovery/services/youtubeUsage'
 import {
   filterRemovedParts,
   mergeParts,
@@ -159,7 +162,8 @@ export function useSeriesRefreshActions({
         reviewedRegular: 0,
         totalSuper: 0,
         totalRegular: 0,
-        totalFavorites: 0
+        totalFavorites: 0,
+        stoppedByQuota: false
       }
     }
 
@@ -186,7 +190,8 @@ export function useSeriesRefreshActions({
           reviewedRegular: 0,
           totalSuper: 0,
           totalRegular: 0,
-          totalFavorites: 0
+          totalFavorites: 0,
+          stoppedByQuota: false
         }
       }
 
@@ -207,7 +212,8 @@ export function useSeriesRefreshActions({
           reviewedRegular: 0,
           totalSuper: selection.totalSuper,
           totalRegular: selection.totalRegular,
-          totalFavorites: selection.totalFavorites
+          totalFavorites: selection.totalFavorites,
+          stoppedByQuota: false
         }
       }
 
@@ -223,12 +229,22 @@ export function useSeriesRefreshActions({
       let reviewedSuper = 0
       let reviewedRegular = 0
       let quotaReached = false
+      let stoppedByQuota = false
 
       for (const favorite of selected) {
         const current = next.find((item) => item.id === favorite.id) ?? favorite
+        const isSuper = Boolean(current.favorite && current.superFavorite)
+        const usage = getYouTubeUsage()
+        const quotaLimit = isSuper
+          ? YOUTUBE_FAVORITES_SUPER_QUOTA_STOP
+          : YOUTUBE_FAVORITES_QUOTA_STOP
+        if (usage.count >= quotaLimit) {
+          stoppedByQuota = true
+          break
+        }
         const refreshedAt = Date.now()
         reviewed += 1
-        if (current.favorite && current.superFavorite) {
+        if (isSuper) {
           reviewedSuper += 1
         } else {
           reviewedRegular += 1
@@ -349,7 +365,8 @@ export function useSeriesRefreshActions({
         reviewedRegular,
         totalSuper: selection.totalSuper,
         totalRegular: selection.totalRegular,
-        totalFavorites: selection.totalFavorites
+        totalFavorites: selection.totalFavorites,
+        stoppedByQuota
       }
     } finally {
       favoritesRunningRef.current = false

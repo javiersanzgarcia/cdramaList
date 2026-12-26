@@ -36,7 +36,8 @@ export function useFavoritesBatch({
         reviewedRegular: 0,
         totalSuper: 0,
         totalRegular: 0,
-        totalFavorites: 0
+        totalFavorites: 0,
+        stoppedByQuota: false
       }
     }
 
@@ -64,7 +65,8 @@ export function useFavoritesBatch({
         reviewedRegular: result.reviewedRegular,
         totalSuper: result.totalSuper,
         totalRegular: result.totalRegular,
-        totalFavorites: result.totalFavorites
+        totalFavorites: result.totalFavorites,
+        stoppedByQuota: result.stoppedByQuota
       }
     } finally {
       favoritesRefreshRef.current = false

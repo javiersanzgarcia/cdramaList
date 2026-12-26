@@ -210,7 +210,9 @@
       "updated_other": "Novedades en {{count}} series.",
       "summary": "Revisadas hoy: {{reviewed}} de {{totalFavorites}} favoritas ({{reviewedRegular}} normales y {{reviewedSuper}} superfavoritas).",
       "summary_result": "Resultado: {{updated}} con novedades, {{noNews}} sin novedades, {{failed}} con error.",
-      "summary_pending": "Fuera de esta tanda: {{pendingRegular}} de {{totalRegular}} favoritas normales (se revisan 25 por tanda y van rotando). Las {{totalSuper}} superfavoritas se revisan siempre en cada tanda."
+      "summary_pending": "Quedan pendientes: {{pendingRegular}} de {{totalRegular}} favoritas normales. Las {{totalSuper}} superfavoritas se revisan siempre.",
+      "summary_done_all": "No quedan favoritas pendientes.",
+      "summary_stopped_quota": "Se detuvo por cuota estimada de YouTube (normales hasta 8.000; superfavoritas hasta 9.999). Quedan sin revisar: {{pendingRegular}} normales y {{pendingSuper}} superfavoritas."
     },
     "filter": {
       "all": "Todas",

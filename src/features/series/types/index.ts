@@ -136,6 +136,7 @@ export interface RefreshFavoritesResult {
   totalSuper: number
   totalRegular: number
   totalFavorites: number
+  stoppedByQuota: boolean
 }
 
 export type SeriesHistoryAction = 'created' | 'added' | 'progress' | 'moved' | 'removed'

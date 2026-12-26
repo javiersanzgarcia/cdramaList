@@ -14,6 +14,7 @@ export interface FavoritesRefreshResult {
   totalSuper: number
   totalRegular: number
   totalFavorites: number
+  stoppedByQuota: boolean
 }
 
 export interface AdvancedSearchFilters {

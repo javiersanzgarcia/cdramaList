@@ -7,8 +7,8 @@ export const DELETED_SERIES_TTL = 30 * DAY_MS
  * las favoritas». 0 desactiva el cooldown.
  */
 export const FAVORITES_REFRESH_COOLDOWN_MS = 0
-/** Favoritas revisadas como máximo en cada pulsación del botón masivo. */
-export const FAVORITES_REFRESH_MAX_SERIES = 25
+/** Límite de favoritas normales por tanda; Infinity revisa todas. */
+export const FAVORITES_REFRESH_MAX_SERIES = Number.POSITIVE_INFINITY
 
 /** Límite de alias por serie (editor manual y aprendizaje automático). */
 export const MAX_SERIES_ALIASES = 12

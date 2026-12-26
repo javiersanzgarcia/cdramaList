@@ -4,6 +4,12 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.36.4
+
+- **Favoritas sin límite por tanda.** «Actualizar todas las favoritas» revisa todas las favoritas (normales y superfavoritas) en cada pasada, sin límite de 25.
+- **Tope de seguridad por cuota estimada.** Si la cuota local estimada llega a 8.000 se detienen las normales; las superfavoritas siguen revisándose hasta 9.999.
+- **Resumen simplificado.** El mensaje final indica si se revisaron todas o si se detuvo por cuota.
+
 ## Novedades de la 1.36.3
 
 - **Mensaje de tanda de favoritas más claro.** El resumen explica que las favoritas normales se revisan en lotes de 25 y van rotando, por eso pueden quedar normales fuera de cada tanda; las superfavoritas se revisan siempre.

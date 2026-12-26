@@ -46,13 +46,24 @@ export function useFavoritesRefresh({ onRefreshFavorites }: UseFavoritesRefreshO
             failed: result.failed
           })
         )
-        lines.push(
-          t('library.favorites_refresh.summary_pending', {
-            pendingRegular: result.pendingRegular,
-            totalRegular: result.totalRegular,
-            totalSuper: result.totalSuper
-          })
-        )
+        if (result.stoppedByQuota) {
+          lines.push(
+            t('library.favorites_refresh.summary_stopped_quota', {
+              pendingRegular: result.pendingRegular,
+              pendingSuper: Math.max(0, result.totalSuper - result.reviewedSuper)
+            })
+          )
+        } else if (result.pendingRegular > 0) {
+          lines.push(
+            t('library.favorites_refresh.summary_pending', {
+              pendingRegular: result.pendingRegular,
+              totalRegular: result.totalRegular,
+              totalSuper: result.totalSuper
+            })
+          )
+        } else {
+          lines.push(t('library.favorites_refresh.summary_done_all'))
+        }
       } else if (result.updated > 0) {
         lines.push(t('library.favorites_refresh.updated', { count: result.updated }))
       } else if (result.failed > 0) {
