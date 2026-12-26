@@ -282,7 +282,6 @@
       "parts_total_other": "{{count}} partes",
       "parts_unwatched_one": "{{count}} parte por ver",
       "parts_unwatched_other": "{{count}} partes por ver",
-      "progress_badge": "{{progress}} partes",
       "superfavorite_sr": "Superfavorita",
       "watched_label": "{{progress}} vistas"
     },

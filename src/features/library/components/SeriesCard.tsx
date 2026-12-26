@@ -78,13 +78,13 @@ export const SeriesCard = memo(function SeriesCard({
               role="img"
               aria-label={t('library.series_card.completed_badge')}
               title={t('library.series_card.completed_badge')}
-              className="absolute left-2 top-2 grid size-6 place-items-center rounded-full bg-success/20 text-success-soft backdrop-blur"
+              className="absolute left-2 top-2 grid size-6 place-items-center rounded-full bg-success-deep text-white"
             >
               <Icon.Check className="size-4" />
             </span>
           ) : (
             <span className="absolute left-2 top-2 rounded-full bg-overlay/55 px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-ink-bright backdrop-blur">
-              {`${progressLabel(series)} partes`}
+              {progressLabel(series)}
             </span>
           )}
 

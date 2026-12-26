@@ -4,6 +4,11 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.38.2
+
+- **Contraste del icono de completada.** Fondo verde sólido (`success-deep`) con el check en blanco, tanto en la ficha como en las tarjetas.
+- **Progreso uniforme en la biblioteca.** La insignia de las tarjetas muestra `0/X` (igual que en «Continuar viendo»), sin el sufijo «partes».
+
 ## Novedades de la 1.38.1
 
 - **Icono verde de «Completada».** La etiqueta «Completada» de la ficha de serie y de las tarjetas de la biblioteca se sustituye por un icono de visto/check en verde (con etiqueta accesible y tooltip).

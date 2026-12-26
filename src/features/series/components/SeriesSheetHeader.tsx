@@ -22,7 +22,7 @@ export const SeriesSheetHeader: React.FC<SeriesSheetHeaderProps> = ({
             role="img"
             aria-label={t('series.sheet_header.eyebrow_complete')}
             title={t('series.sheet_header.eyebrow_complete')}
-            className="grid size-5 place-items-center rounded-full bg-success/20 text-success-soft"
+            className="grid size-5 place-items-center rounded-full bg-success-deep text-white"
           >
             <Icon.Check className="size-3.5" />
           </span>
