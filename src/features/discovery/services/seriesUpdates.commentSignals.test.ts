@@ -86,7 +86,7 @@ afterEach(() => {
   vi.clearAllMocks()
 })
 
-describe('detección de temporadas por comentario y firma', () => {
+describe('detección de temporadas por comentario y marcador de temporada', () => {
   it('propone la segunda parte enlazada en el comentario principal sin búsquedas globales', async () => {
     resetMocks()
     vi.mocked(fetchTopComment).mockResolvedValue(
@@ -114,7 +114,7 @@ describe('detección de temporadas por comentario y firma', () => {
     expect(update.candidates[0].score).toBeGreaterThanOrEqual(50)
   })
 
-  it('propone Season2 por mismo canal, emoji compartido y duración similar aunque no haya comentario', async () => {
+  it('propone Season2 por mismo canal y marcador de temporada aunque no haya comentario', async () => {
     resetMocks()
     vi.mocked(fetchChannelUploads).mockResolvedValue([firstVideo, secondVideo])
 
@@ -168,7 +168,7 @@ describe('detección de temporadas por comentario y firma', () => {
     expect(update.candidates).toEqual([])
   })
 
-  it('descarta ruido del mismo canal con emoji de plantilla en la descripción y duración parecida', async () => {
+  it('descarta ruido del mismo canal con metadatos parecidos y sin marcador de temporada', async () => {
     resetMocks()
     const noise: VideoMeta[] = Array.from({ length: 12 }, (_, index) => ({
       videoId: `ruido${String(index + 1).padStart(6, '0')}`,
@@ -184,6 +184,42 @@ describe('detección de temporadas por comentario y firma', () => {
 
     const update = await discoverSeriesUpdates(series, 'clave', undefined, {
       maxGlobalSearches: 1
+    })
+
+    expect(update.candidates.map((candidate) => candidate.videoId)).toEqual([
+      secondVideo.videoId
+    ])
+  })
+
+  it('no usa emojis compartidos ni duración parecida para proponer candidatos', async () => {
+    resetMocks()
+    vi.mocked(fetchChannelUploads).mockResolvedValue([
+      firstVideo,
+      {
+        ...secondVideo,
+        videoId: 'ruido000050',
+        title: 'Otra historia del canal con el mismo símbolo 🌱',
+        description: 'Otra temporada más 🌱',
+        durationSeconds: 605
+      }
+    ])
+
+    const update = await discoverSeriesUpdates(series, 'clave', undefined, {
+      maxGlobalSearches: 0
+    })
+
+    expect(update.candidates).toEqual([])
+  })
+
+  it('detecta Season2 aunque los títulos no compartan ningún emoji', async () => {
+    resetMocks()
+    vi.mocked(fetchChannelUploads).mockResolvedValue([
+      firstVideo,
+      { ...secondVideo, title: '【Season2】 Ellos comían corteza y yo cultivaba' }
+    ])
+
+    const update = await discoverSeriesUpdates(series, 'clave', undefined, {
+      maxGlobalSearches: 0
     })
 
     expect(update.candidates.map((candidate) => candidate.videoId)).toEqual([

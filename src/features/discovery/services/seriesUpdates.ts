@@ -27,11 +27,9 @@ import {
   searchYouTubeVideos
 } from '@/features/discovery/services/youtubeApi'
 import {
-  extractEmojiSignature,
   extractVideoIdsFromText,
-  hasSeasonMarker,
-  hasSharedEmoji
-} from '@/features/discovery/services/seriesSignature'
+  hasSeasonMarker
+} from '@/features/discovery/services/seriesSignals'
 import type { SearchYouTubeVideosOptions } from '@/features/discovery/services/youtubeApi'
 import {
   fetchChannelPlaylists,
@@ -71,7 +69,6 @@ import {
   SERIES_UPDATE_DESCRIPTION_RELEVANT_BONUS,
   SERIES_UPDATE_COMMENT_BONUS,
   SERIES_UPDATE_LEARNING_BONUS_MIN,
-  SERIES_UPDATE_SIGNATURE_BONUS,
   SERIES_UPDATE_TITLE_OVERLAP,
   SERIES_UPDATE_TITLE_OVERLAP_SAME_CHANNEL,
   SERIES_UPDATE_TITLE_SHARED_SAME_CHANNEL
@@ -312,11 +309,6 @@ export async function discoverSeriesUpdates(
   const commentIds = new Set(
     [...commentCandidates.linkedIds].filter((id) => !known.has(id) && !discarded.has(id))
   )
-  const signature = extractEmojiSignature([
-    series.title,
-    ...manualAliases,
-    ...parts.map((part) => part.title)
-  ])
   const aliases = buildSynonymAliases(synonyms)
   const originalTitles = [...referenceVideos.values(), ...uploads].map(
     (video) => video.originalTitle
@@ -562,12 +554,17 @@ export async function discoverSeriesUpdates(
             (sameChannel || titleShared >= SERIES_UPDATE_TITLE_SHARED_SAME_CHANNEL)))) ||
       (learningBonus >= SERIES_UPDATE_LEARNING_BONUS_MIN && titleShared >= 1)
     const commentLinked = source === 'comment' || commentIds.has(video.videoId)
-    const sharedEmoji = hasSharedEmoji(signature, titles)
     const nextPartNumber = Math.max(...knownPartNumbers, 0) + 1
     const newerThanKnown =
       !latestPublishedAt ||
       !video.publishedAt ||
       video.publishedAt > latestPublishedAt
+    const seasonContinuationRelevant =
+      sameChannel &&
+      hasSeasonMarker(video.title) &&
+      info.partNumber != null &&
+      (knownPartNumbers.length === 0 ||
+        isPlausibleContinuationNumber(info.partNumber, knownPartNumbers))
     const channelContinuationRelevant =
       sameChannel &&
       info.partNumber != null &&
@@ -575,16 +572,7 @@ export async function discoverSeriesUpdates(
       (shared >= 1 ||
         overlap >= 0.12 ||
         learningBonus >= SERIES_UPDATE_LEARNING_BONUS_MIN ||
-        (hasSeasonMarker(video.title) && sharedEmoji) ||
         (info.partNumber === nextPartNumber && newerThanKnown))
-    const signatureRelevant =
-      sameChannel &&
-      sharedEmoji &&
-      hasSeasonMarker(video.title) &&
-      (knownPartNumbers.length === 0
-        ? info.partNumber != null
-        : info.partNumber != null &&
-          isPlausibleContinuationNumber(info.partNumber, knownPartNumbers))
     const matchedBy: 'title' | 'description' =
       descriptionRelevant && (descriptionMatch || descriptionOverlap >= titleOverlap)
         ? 'description'
@@ -609,14 +597,11 @@ export async function discoverSeriesUpdates(
     else if (descriptionRelevant) score += SERIES_UPDATE_DESCRIPTION_RELEVANT_BONUS
     const accepted =
       commentLinked ||
-      signatureRelevant ||
+      seasonContinuationRelevant ||
       source === 'playlist' ||
       descriptionRelevant ||
       titleRelevant ||
       channelContinuationRelevant
-    if (accepted && (commentLinked || signatureRelevant) && sameChannel && sharedEmoji) {
-      score += SERIES_UPDATE_SIGNATURE_BONUS
-    }
     score = Math.min(100, score)
 
     const candidate: RankedCandidate = {
