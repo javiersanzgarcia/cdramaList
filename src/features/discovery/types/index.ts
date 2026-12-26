@@ -68,13 +68,13 @@ export interface ChapterCandidate {
   isFinal?: boolean
   score: number
   matchedBy: 'title' | 'description'
-  source: 'channel' | 'search' | 'playlist'
+  source: 'channel' | 'search' | 'playlist' | 'comment'
 }
 
 export interface RankedCandidate {
   video: VideoMeta
   info: PartInfo
-  source: 'channel' | 'search' | 'playlist'
+  source: 'channel' | 'search' | 'playlist' | 'comment'
   score: number
   descriptionTitle?: string
   matchedBy: 'title' | 'description'

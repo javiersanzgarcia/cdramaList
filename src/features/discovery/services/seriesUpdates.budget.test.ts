@@ -8,6 +8,7 @@ vi.mock('@/features/discovery/services/youtubeApi', async (importOriginal) => {
   return {
     ...actual,
     fetchVideosByIds: vi.fn(),
+    fetchTopComment: vi.fn().mockResolvedValue(undefined),
     searchYouTubeVideos: vi.fn()
   }
 })

@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.39.0
+
+- **Detección de temporadas por comentario y firma.** Se lee el comentario principal de hasta 2 vídeos conocidos (`commentThreads.list`, 1 unidad cada uno y con caché) para extraer enlaces a otras temporadas, y se refuerza el ranking con la firma de la serie (mismo canal + emoji compartido + marcador `Season N` + duración similar). Permite proponer automáticamente segundas partes con títulos completamente distintos, sin gastar `search.list`.
+
 ## Novedades de la 1.38.2
 
 - **Contraste del icono de completada.** Fondo verde sólido (`success-deep`) con el check en blanco, tanto en la ficha como en las tarjetas.

@@ -21,10 +21,16 @@ import {
 } from '@/features/discovery/services/synonyms'
 import {
   YouTubeError,
+  fetchTopComment,
   fetchVideoMeta,
   fetchVideosByIds,
   searchYouTubeVideos
 } from '@/features/discovery/services/youtubeApi'
+import {
+  extractEmojiSignature,
+  extractVideoIdsFromText,
+  hasSharedEmoji
+} from '@/features/discovery/services/seriesSignature'
 import type { SearchYouTubeVideosOptions } from '@/features/discovery/services/youtubeApi'
 import {
   fetchChannelPlaylists,
@@ -54,13 +60,16 @@ import {
   MAX_GLOBAL_SEARCHES,
   PLAYLIST_DETECTION_COOLDOWN_MS,
   MAX_GLOBAL_SEARCHES_WITH_CHANNEL,
+  MAX_COMMENT_SEED_VIDEOS,
   MAX_PLAYLIST_ITEMS,
   MAX_RECENT_CHANNEL_CANDIDATES,
   MAX_TOTAL_CANDIDATES,
   SERIES_UPDATE_DESCRIPTION_MATCH_BONUS,
   SERIES_UPDATE_DESCRIPTION_OVERLAP,
   SERIES_UPDATE_DESCRIPTION_RELEVANT_BONUS,
+  SERIES_UPDATE_COMMENT_BONUS,
   SERIES_UPDATE_LEARNING_BONUS_MIN,
+  SERIES_UPDATE_SIGNATURE_BONUS,
   SERIES_UPDATE_TITLE_OVERLAP,
   SERIES_UPDATE_TITLE_OVERLAP_SAME_CHANNEL,
   SERIES_UPDATE_TITLE_SHARED_SAME_CHANNEL
@@ -97,6 +106,37 @@ function isPlausibleContinuationNumber(
   if (partNumber === max + 1) return true
   if (partNumber > min && partNumber < max) return true
   return partNumber > max && partNumber <= max + 3
+}
+
+async function collectCommentCandidates(
+  parts: Part[],
+  apiKey: string
+): Promise<{ linkedIds: Set<string>; videos: VideoMeta[] }> {
+  const seeds = [...parts]
+    .sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? ''))
+    .slice(0, MAX_COMMENT_SEED_VIDEOS)
+    .map((part) => part.videoId)
+
+  const comments = await Promise.all(
+    seeds.map(async (videoId) => {
+      try {
+        return await fetchTopComment(videoId, apiKey)
+      } catch (cause) {
+        console.warn('[cdramalist]', cause)
+        return undefined
+      }
+    })
+  )
+  const linkedIds = new Set(
+    comments.flatMap((comment) => (comment ? extractVideoIdsFromText(comment) : []))
+  )
+  if (linkedIds.size === 0) return { linkedIds, videos: [] }
+
+  const details = await fetchVideosByIds([...linkedIds], apiKey).catch((cause) => {
+    console.warn('[cdramalist]', cause)
+    return new Map<string, VideoMeta>()
+  })
+  return { linkedIds, videos: [...details.values()] }
 }
 
 interface DiscoverSeriesUpdatesOptions {
@@ -239,7 +279,7 @@ export async function discoverSeriesUpdates(
       apiKey
     )
   }
-  const [synonyms, playlistVideos] = await Promise.all([
+  const [synonyms, playlistVideos, commentCandidates] = await Promise.all([
     fetchSynonyms(
       pickSynonymWordsFromTexts([
         descriptionReference,
@@ -257,7 +297,18 @@ export async function discoverSeriesUpdates(
           warnings.push(t('discovery.series_updates.playlist_failed'))
           return [] as VideoMeta[]
         })
-      : Promise.resolve([] as VideoMeta[])
+      : Promise.resolve([] as VideoMeta[]),
+    collectCommentCandidates(parts, apiKey)
+  ])
+  const commentIds = new Set(
+    [...commentCandidates.linkedIds].filter((id) => !known.has(id) && !discarded.has(id))
+  )
+  const signature = extractEmojiSignature([
+    series.title,
+    ...manualAliases,
+    ...descriptionTitles,
+    ...parts.map((part) => part.title),
+    ...[...referenceVideos.values()].map((video) => video.description)
   ])
   const aliases = buildSynonymAliases(synonyms)
   const originalTitles = [...referenceVideos.values(), ...uploads].map(
@@ -284,6 +335,7 @@ export async function discoverSeriesUpdates(
   )
   const cheapResolved =
     playlistHasNewVideos ||
+    commentCandidates.videos.some((video) => commentIds.has(video.videoId)) ||
     uploads.some((video) => {
       if (known.has(video.videoId) || discarded.has(video.videoId)) return false
       const info = detectPartFromTitles(video.originalTitle, video.title)
@@ -412,16 +464,19 @@ export async function discoverSeriesUpdates(
 
   const byId = new Map<
     string,
-    { video: VideoMeta; source: 'playlist' | 'channel' | 'search' }
+    { video: VideoMeta; source: 'playlist' | 'channel' | 'search' | 'comment' }
   >()
+  for (const video of globalResults) {
+    byId.set(video.videoId, { video, source: 'search' })
+  }
+  for (const video of uploads) {
+    byId.set(video.videoId, { video, source: 'channel' })
+  }
   for (const video of playlistVideos) {
     byId.set(video.videoId, { video, source: 'playlist' })
   }
-  for (const video of uploads) {
-    if (!byId.has(video.videoId)) byId.set(video.videoId, { video, source: 'channel' })
-  }
-  for (const video of globalResults) {
-    if (!byId.has(video.videoId)) byId.set(video.videoId, { video, source: 'search' })
+  for (const video of commentCandidates.videos) {
+    if (commentIds.has(video.videoId)) byId.set(video.videoId, { video, source: 'comment' })
   }
 
   const added: Part[] = []
@@ -508,6 +563,26 @@ export async function discoverSeriesUpdates(
         overlap >= 0.12 ||
         learningBonus >= SERIES_UPDATE_LEARNING_BONUS_MIN ||
         info.partNumber === nextPartNumber)
+    const commentLinked = source === 'comment' || commentIds.has(video.videoId)
+    const sharedEmoji = hasSharedEmoji(signature, [...titles, video.description])
+    const medianDuration = rankingContext.knownDurations.length
+      ? [...rankingContext.knownDurations].sort((a, b) => a - b)[
+          Math.floor(rankingContext.knownDurations.length / 2)
+        ]
+      : 0
+    const similarDuration =
+      Boolean(video.durationSeconds) &&
+      medianDuration > 0 &&
+      Math.abs((video.durationSeconds ?? 0) - medianDuration) / medianDuration <= 0.25
+    const newerThanKnown =
+      !latestPublishedAt ||
+      !video.publishedAt ||
+      video.publishedAt > latestPublishedAt
+    const signatureRelevant =
+      sameChannel &&
+      sharedEmoji &&
+      (newerThanKnown || info.partNumber != null) &&
+      (info.partNumber != null || similarDuration)
     const matchedBy: 'title' | 'description' =
       descriptionRelevant && (descriptionMatch || descriptionOverlap >= titleOverlap)
         ? 'description'
@@ -526,11 +601,12 @@ export async function discoverSeriesUpdates(
         publishedAt: video.publishedAt
       }
     )
-    if (source === 'playlist') score = Math.min(100, score + CANDIDATE_SCORE_PLAYLIST_BONUS)
-    else if (descriptionMatch)
-      score = Math.min(100, score + SERIES_UPDATE_DESCRIPTION_MATCH_BONUS)
-    else if (descriptionRelevant)
-      score = Math.min(100, score + SERIES_UPDATE_DESCRIPTION_RELEVANT_BONUS)
+    if (commentLinked) score += SERIES_UPDATE_COMMENT_BONUS
+    if (source === 'playlist') score += CANDIDATE_SCORE_PLAYLIST_BONUS
+    else if (descriptionMatch) score += SERIES_UPDATE_DESCRIPTION_MATCH_BONUS
+    else if (descriptionRelevant) score += SERIES_UPDATE_DESCRIPTION_RELEVANT_BONUS
+    if (sameChannel && sharedEmoji) score += SERIES_UPDATE_SIGNATURE_BONUS
+    score = Math.min(100, score)
 
     const candidate: RankedCandidate = {
       video,
@@ -542,6 +618,8 @@ export async function discoverSeriesUpdates(
     }
 
     if (
+      !commentLinked &&
+      !signatureRelevant &&
       source !== 'playlist' &&
       !descriptionRelevant &&
       !titleRelevant &&

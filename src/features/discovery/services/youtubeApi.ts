@@ -1,6 +1,7 @@
 import { parseIsoDuration } from '@/utils/format'
 import {
   YOUTUBE_API_BASE,
+  YOUTUBE_CACHE_TTL_COMMENTS_MS,
   YOUTUBE_CACHE_TTL_CHANNELS_MS,
   YOUTUBE_CACHE_TTL_CHANNEL_SECTIONS_MS,
   YOUTUBE_CACHE_TTL_PLAYLIST_ITEMS_MS,
@@ -69,6 +70,16 @@ interface SearchItem {
   snippet: VideoSnippet
 }
 
+interface CommentThreadsResponse {
+  items?: {
+    snippet?: {
+      topLevelComment?: {
+        snippet?: { textOriginal?: string; textDisplay?: string }
+      }
+    }
+  }[]
+}
+
 interface GoogleErrorBody {
   error?: {
     message?: string
@@ -92,6 +103,7 @@ const VIDEO_ID = /^[\w-]{11}$/
 const PLAYLIST_ID = /^[\w-]{10,}$/
 
 const CACHE_TTL_BY_ENDPOINT: Record<string, number> = {
+  commentThreads: YOUTUBE_CACHE_TTL_COMMENTS_MS,
   videos: YOUTUBE_CACHE_TTL_VIDEOS_MS,
   channels: YOUTUBE_CACHE_TTL_CHANNELS_MS,
   channelSections: YOUTUBE_CACHE_TTL_CHANNEL_SECTIONS_MS,
@@ -629,6 +641,19 @@ export async function searchYouTubeVideos(
       durationSeconds: detail?.durationSeconds
     }
   })
+}
+
+export async function fetchTopComment(
+  videoId: string,
+  apiKey: string
+): Promise<string | undefined> {
+  const data = await fetchJson<CommentThreadsResponse>(
+    'commentThreads',
+    { part: 'snippet', videoId, maxResults: '1', order: 'relevance' },
+    apiKey
+  )
+  const comment = data.items?.[0]?.snippet?.topLevelComment?.snippet
+  return typeof comment?.textOriginal === 'string' ? comment.textOriginal : undefined
 }
 
 export async function fetchVideoMetaWithoutKey(videoId: string): Promise<VideoMeta> {

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   YouTubeError,
   fetchJson,
+  fetchTopComment,
   fetchVideoMeta,
   getVideoAvailability,
   parseYouTubeUrl,
@@ -80,6 +81,36 @@ describe('fetchJson', () => {
       expect((cause as YouTubeError).reason).toBe('quotaExceeded')
       expect((cause as Error).message).toContain('cuota diaria de búsquedas')
     }
+  })
+
+  it('lee el comentario principal y lo cachea', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          items: [
+            {
+              snippet: {
+                topLevelComment: {
+                  snippet: { textOriginal: 'Temporada 2: https://youtu.be/sTLDCURbU98' }
+                }
+              }
+            }
+          ]
+        }),
+        { status: 200 }
+      )
+    )
+    vi.stubGlobal('fetch', fetchMock)
+
+    const comment = await fetchTopComment('Yo8HkbDRy4U', 'clave')
+    expect(comment).toBe('Temporada 2: https://youtu.be/sTLDCURbU98')
+    const url = new URL(fetchMock.mock.calls[0][0])
+    expect(url.pathname).toContain('/commentThreads')
+    expect(url.searchParams.get('videoId')).toBe('Yo8HkbDRy4U')
+    expect(url.searchParams.get('order')).toBe('relevance')
+
+    await fetchTopComment('Yo8HkbDRy4U', 'clave')
+    expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 
   it('pide hl=es a la API de YouTube', async () => {
