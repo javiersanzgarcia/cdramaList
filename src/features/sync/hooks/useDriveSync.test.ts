@@ -134,7 +134,9 @@ describe('useDriveSync', () => {
       expect.arrayContaining([expect.objectContaining({ id: 's1' })]),
       [],
       'file-id',
-      []
+      [],
+      false,
+      expect.objectContaining({ count: expect.any(Number), day: expect.any(String) })
     )
     expect(result.current.conflict).toBeNull()
     expect(currentSeries).toHaveLength(1)

@@ -2,6 +2,7 @@ import type { Dispatch, SetStateAction } from 'react'
 import type { Series } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
 import type { SeriesCollection } from '@/features/library/types'
+import type { YouTubeUsage } from '@/features/discovery/types'
 
 export interface GoogleUser {
   sub: string
@@ -42,6 +43,7 @@ export interface DriveSnapshot {
   series: Series[]
   tags: Tag[]
   collections?: SeriesCollection[]
+  youtubeUsage?: YouTubeUsage
   exportedAt?: string
 }
 
@@ -57,6 +59,7 @@ export interface SnapshotPayload {
   series: Series[]
   tags: Tag[]
   collections?: SeriesCollection[]
+  youtubeUsage?: YouTubeUsage
   integrity?: SnapshotIntegrity
 }
 

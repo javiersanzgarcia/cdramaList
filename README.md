@@ -4,6 +4,11 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.37.0
+
+- **Cuota diaria compartida entre dispositivos.** El contador estimado de YouTube se guarda en el JSON de Google Drive (y en las copias exportadas/importadas), con firma de integridad. Al sincronizar se combina con el máximo del mismo día para no infravalorar el consumo, y se aplica antes de iniciar una tanda de favoritas.
+- **Indicador en vivo en Ajustes.** El contador de cuota se actualiza automáticamente tras cada petición o sincronización sin recargar la página.
+
 ## Novedades de la 1.36.4
 
 - **Favoritas sin límite por tanda.** «Actualizar todas las favoritas» revisa todas las favoritas (normales y superfavoritas) en cada pasada, sin límite de 25.

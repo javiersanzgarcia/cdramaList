@@ -2,6 +2,12 @@ import { useCallback, useEffect, useState } from 'react'
 import type { Dispatch, SetStateAction } from 'react'
 import { APP_NAME } from '@/utils/constants'
 import { buildSnapshot } from '@/features/sync/services/drive'
+import {
+  getYouTubeUsage,
+  mergeYouTubeUsage,
+  normalizeYouTubeUsage,
+  setYouTubeUsage
+} from '@/features/discovery/services/youtubeUsage'
 import { decryptBackup, encryptBackup } from '@/features/sync/services/backupCrypto'
 import {
   clearLocalSnapshot,
@@ -169,13 +175,13 @@ export function useAppPersistence({
   ])
 
   const exportData = useCallback(async () => {
-    const payload = await buildSnapshot(allSeries, allTags, collections)
+    const payload = await buildSnapshot(allSeries, allTags, collections, getYouTubeUsage())
     downloadSnapshot(JSON.stringify(payload, null, 2), false)
   }, [allSeries, allTags, collections])
 
   const exportEncryptedData = useCallback(
     async (passphrase: string) => {
-      const payload = await buildSnapshot(allSeries, allTags, collections)
+      const payload = await buildSnapshot(allSeries, allTags, collections, getYouTubeUsage())
       const text = await encryptBackup(JSON.stringify(payload), passphrase)
       downloadSnapshot(text, true)
     },
@@ -199,10 +205,15 @@ export function useAppPersistence({
           series: unknown[]
           tags?: unknown
           collections?: unknown
+          youtubeUsage?: unknown
         }
         raw = record.series
         rawTags = Array.isArray(record.tags) ? record.tags : []
         rawCollections = Array.isArray(record.collections) ? record.collections : []
+        const importedUsage = normalizeYouTubeUsage(record.youtubeUsage)
+        if (importedUsage) {
+          setYouTubeUsage(mergeYouTubeUsage(getYouTubeUsage(), importedUsage))
+        }
       }
 
       if (!raw) throw new Error(t('app.import_invalid_format_error'))

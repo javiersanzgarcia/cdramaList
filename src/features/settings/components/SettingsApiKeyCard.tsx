@@ -1,8 +1,11 @@
 import type React from 'react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import * as Icon from '@/components/Icons'
 import { useAppStore } from '@/store/appStore'
-import { getYouTubeUsage } from '@/features/discovery/services/youtubeUsage'
+import {
+  getYouTubeUsage,
+  subscribeYouTubeUsage
+} from '@/features/discovery/services/youtubeUsage'
 import { YOUTUBE_DAILY_QUOTA } from '@/features/discovery/services/constants'
 import { useYouTubeConfiguration } from '@/features/discovery/hooks/useYouTubeConfiguration'
 import { t } from '@/i18n'
@@ -12,7 +15,9 @@ export const SettingsApiKeyCard: React.FC = () => {
   const setApiKeyOverride = useAppStore((state) => state.setApiKeyOverride)
   const [draftKey, setDraftKey] = useState(apiKey)
   const [showKey, setShowKey] = useState(false)
-  const [usage] = useState(() => getYouTubeUsage())
+  const [usage, setUsage] = useState(getYouTubeUsage)
+
+  useEffect(() => subscribeYouTubeUsage(() => setUsage(getYouTubeUsage())), [])
 
   const saved = draftKey.trim() === apiKey && apiKey.length > 0
   const lastRequestLabel = usage.lastRequestAt

@@ -174,6 +174,14 @@ export function useSeriesRefreshActions({
         throw new Error(t('series.refresh_actions.youtube_not_configured'))
       }
 
+      if (drive.connected) {
+        try {
+          await drive.syncNow()
+        } catch (cause) {
+          console.warn('[cdramalist]', cause)
+        }
+      }
+
       const favorites = series.filter((item) => item.favorite && !item.deletedAt)
       if (favorites.length === 0) {
         return {

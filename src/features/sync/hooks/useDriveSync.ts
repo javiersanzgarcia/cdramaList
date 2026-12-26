@@ -37,6 +37,12 @@ import { useYouTubeConfiguration } from '@/features/discovery/hooks/useYouTubeCo
 import type { SeriesCollection } from '@/features/library/types'
 import { mergeCollections } from '@/features/library/services/collections'
 import {
+  getYouTubeUsage,
+  mergeYouTubeUsage,
+  setYouTubeUsage
+} from '@/features/discovery/services/youtubeUsage'
+import type { YouTubeUsage } from '@/features/discovery/types'
+import {
   hasDriveConflict,
   summarizeDriveConflict
 } from '@/features/sync/services/driveConflict'
@@ -47,6 +53,11 @@ type DriveState = DrivePersistenceState
 
 function errorMessage(cause: unknown): string {
   return cause instanceof Error ? cause.message : t('sync.error.unexpected')
+}
+
+function adoptYouTubeUsage(remote?: YouTubeUsage): YouTubeUsage {
+  const merged = mergeYouTubeUsage(getYouTubeUsage(), remote)
+  return setYouTubeUsage(merged)
 }
 
 export function useDriveSync({
@@ -159,6 +170,7 @@ export function useDriveSync({
 
       try {
         const remote = await pullFromDrive(token)
+        adoptYouTubeUsage(remote?.youtubeUsage)
         const local = seriesOverride ?? seriesRef.current
         const localTags = tagsOverride ?? tagsRef.current
         const localCollections = collectionsRef.current
@@ -284,7 +296,15 @@ export function useDriveSync({
           syncSignature(merged, mergedTags, mergedCollections) !==
             syncSignature(remote.series, remote.tags, remote.collections ?? [])
         ) {
-          fileId = await pushToDrive(token, merged, mergedTags, fileId, mergedCollections)
+          fileId = await pushToDrive(
+            token,
+            merged,
+            mergedTags,
+            fileId,
+            mergedCollections,
+            false,
+            getYouTubeUsage()
+          )
         }
 
         fileIdRef.current = fileId
@@ -438,7 +458,9 @@ export function useDriveSync({
         current,
         currentTags,
         fileIdRef.current,
-        currentCollections
+        currentCollections,
+        false,
+        getYouTubeUsage()
       )
 
       fileIdRef.current = fileId
@@ -492,6 +514,7 @@ export function useDriveSync({
     try {
       const token = await getToken('')
       const remote = await pullFromDrive(token)
+      adoptYouTubeUsage(remote?.youtubeUsage)
 
       if (!remote) {
         setStatus('synced')
@@ -730,7 +753,9 @@ export function useDriveSync({
           chosenSeries,
           chosenTags,
           pending.fileId,
-          chosenCollections
+          chosenCollections,
+          false,
+          getYouTubeUsage()
         )
         fileIdRef.current = fileId
         lastSyncedSeriesRef.current = chosenSeries

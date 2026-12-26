@@ -5,6 +5,12 @@ import type {
   SeriesOriginCountry
 } from '@/features/series/types'
 
+export interface YouTubeUsage {
+  day: string
+  count: number
+  lastRequestAt?: number
+}
+
 export interface Thumbnails {
   default?: { url: string }
   medium?: { url: string }

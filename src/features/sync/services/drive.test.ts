@@ -81,6 +81,45 @@ describe('snapshot integrity', () => {
     const payload = await buildSnapshot([makeSeries()], [], [])
     await expect(parseSnapshot(payload)).resolves.not.toBeNull()
   })
+
+  it('conserva la cuota diaria compartida y valida su integridad', async () => {
+    const youtubeUsage = { day: '2026-12-26', count: 432, lastRequestAt: 123 }
+    const payload = await buildSnapshot([makeSeries()], [], [], youtubeUsage)
+    const parsed = await parseSnapshot(payload)
+
+    expect(parsed?.youtubeUsage).toEqual(youtubeUsage)
+
+    const tampered = {
+      ...payload,
+      youtubeUsage: { ...youtubeUsage, count: 10 }
+    }
+    await expect(parseSnapshot(tampered)).resolves.toBeNull()
+  })
+
+  it('acepta snapshots anteriores sin cuota diaria', async () => {
+    const payload = await buildSnapshot([makeSeries()], [], [])
+    delete payload.youtubeUsage
+    const { integrity: _integrity, ...legacy } = payload
+    const legacyCanonical = JSON.stringify({
+      app: payload.app,
+      version: payload.version,
+      exportedAt: payload.exportedAt,
+      series: payload.series,
+      tags: payload.tags,
+      collections: []
+    })
+    const digest = await crypto.subtle.digest(
+      'SHA-256',
+      new TextEncoder().encode(legacyCanonical)
+    )
+    ;(legacy as { integrity?: unknown }).integrity = {
+      algorithm: 'sha256',
+      hash: Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join(
+        ''
+      )
+    }
+    await expect(parseSnapshot(legacy)).resolves.not.toBeNull()
+  })
 })
 
 describe('legacy snapshot', () => {

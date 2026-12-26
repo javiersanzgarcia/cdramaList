@@ -3,6 +3,8 @@ import type { Tag } from '@/features/tags/types'
 import type { SeriesCollection } from '@/features/library/types'
 import { normalizeCollections } from '@/features/library/services/collections'
 import type { DriveErrorCode, DriveSnapshot, SnapshotPayload } from '@/features/sync/types'
+import type { YouTubeUsage } from '@/features/discovery/types'
+import { getYouTubeUsage, normalizeYouTubeUsage } from '@/features/discovery/services/youtubeUsage'
 import { isSeries, normalizeSeries } from '@/features/series/services/series'
 import { normalizeTags, pruneDeletedTags } from '@/features/tags/services/tags'
 import { APP_NAME, DRIVE_SNAPSHOT_FILE } from '@/utils/constants'
@@ -98,10 +100,23 @@ async function findDriveFile(token: string): Promise<DriveFile | null> {
   return files[0] ?? null
 }
 
+function canonicalSnapshotRecord(payload: SnapshotPayload) {
+  return {
+    app: payload.app,
+    version: payload.version,
+    exportedAt: payload.exportedAt,
+    series: payload.series,
+    tags: payload.tags,
+    collections: payload.collections ?? [],
+    ...(payload.youtubeUsage ? { youtubeUsage: payload.youtubeUsage } : {})
+  }
+}
+
 export async function buildSnapshot(
   series: Series[],
   tags: Tag[] = [],
-  collections: SeriesCollection[] = []
+  collections: SeriesCollection[] = [],
+  youtubeUsage: YouTubeUsage = getYouTubeUsage()
 ): Promise<SnapshotPayload> {
   const payload: SnapshotPayload = {
     app: APP_NAME,
@@ -109,17 +124,10 @@ export async function buildSnapshot(
     exportedAt: new Date().toISOString(),
     series,
     tags,
-    collections
+    collections,
+    youtubeUsage
   }
-  const canonicalRecord = {
-    app: payload.app,
-    version: payload.version,
-    exportedAt: payload.exportedAt,
-    series: payload.series,
-    tags: payload.tags,
-    collections: payload.collections ?? []
-  }
-  const canonical = JSON.stringify(canonicalRecord)
+  const canonical = JSON.stringify(canonicalSnapshotRecord(payload))
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonical))
   payload.integrity = {
     algorithm: 'sha256',
@@ -136,14 +144,7 @@ export async function snapshotIntegrityMatches(
 ): Promise<boolean> {
   const hashToCompare = expectedHash ?? payload.integrity?.hash
   if (!hashToCompare || payload.integrity?.algorithm !== 'sha256') return false
-  const canonical = JSON.stringify({
-    app: payload.app,
-    version: payload.version,
-    exportedAt: payload.exportedAt,
-    series: payload.series,
-    tags: payload.tags,
-    collections: payload.collections ?? []
-  })
+  const canonical = JSON.stringify(canonicalSnapshotRecord(payload))
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonical))
   const hash = Array.from(new Uint8Array(digest), (byte) =>
     byte.toString(16).padStart(2, '0')
@@ -155,6 +156,7 @@ export async function parseSnapshot(value: unknown): Promise<{
   series: Series[]
   tags: Tag[]
   collections: SeriesCollection[]
+  youtubeUsage?: YouTubeUsage
   exportedAt?: string
 } | null> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return null
@@ -176,6 +178,7 @@ export async function parseSnapshot(value: unknown): Promise<{
       series: record.series,
       tags: record.tags,
       collections: record.collections ?? [],
+      ...(record.youtubeUsage ? { youtubeUsage: record.youtubeUsage } : {}),
       integrity
     } as SnapshotPayload
     if (!(await snapshotIntegrityMatches(hashed))) return null
@@ -185,6 +188,7 @@ export async function parseSnapshot(value: unknown): Promise<{
     series: record.series.filter(isSeries).map(normalizeSeries),
     tags: pruneDeletedTags(normalizeTags(record.tags)),
     collections: normalizeCollections(record.collections),
+    youtubeUsage: normalizeYouTubeUsage(record.youtubeUsage),
     exportedAt: typeof record.exportedAt === 'string' ? record.exportedAt : undefined
   }
 }
@@ -222,6 +226,7 @@ export async function pullFromDrive(token: string): Promise<DriveSnapshot | null
     series: parsed.series,
     tags: parsed.tags,
     collections: parsed.collections,
+    youtubeUsage: parsed.youtubeUsage,
     exportedAt: parsed.exportedAt
   }
 }
@@ -232,7 +237,8 @@ export async function pushToDrive(
   tags: Tag[] = [],
   fileId?: string | null,
   collections: SeriesCollection[] = [],
-  retried = false
+  retried = false,
+  youtubeUsage: YouTubeUsage = getYouTubeUsage()
 ): Promise<string> {
   let id = fileId ?? null
 
@@ -264,11 +270,11 @@ export async function pushToDrive(
     await driveFetch(`${DRIVE_UPLOAD_API_BASE}/files/${id}?uploadType=media`, token, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(await buildSnapshot(series, tags, collections))
+      body: JSON.stringify(await buildSnapshot(series, tags, collections, youtubeUsage))
     })
   } catch (error) {
     if (error instanceof DriveError && error.code === 'notfound' && !retried) {
-      return pushToDrive(token, series, tags, null, collections, true)
+      return pushToDrive(token, series, tags, null, collections, true, youtubeUsage)
     }
     throw error
   }
