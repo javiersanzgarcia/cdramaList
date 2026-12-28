@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
   getYouTubeUsage,
+  localDay,
   mergeYouTubeUsage,
   normalizeYouTubeUsage,
   recordYouTubeRequest,
@@ -52,7 +53,7 @@ describe('youtubeUsage', () => {
   })
 
   it('permite adoptar el contador compartido', () => {
-    setYouTubeUsage({ day: '2026-12-26', count: 512, lastRequestAt: 50 })
+    setYouTubeUsage({ day: localDay(), count: 512, lastRequestAt: 50 })
 
     expect(getYouTubeUsage().count).toBe(512)
     expect(recordYouTubeRequest().count).toBe(513)

@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.39.4
+
+- **Etiqueta «Completada» en la ficha de serie.** Se recupera la etiqueta de texto anterior encima del título en lugar del icono de check, que se mantiene en las tarjetas de la biblioteca.
+
 ## Novedades de la 1.39.3
 
 - **Eliminada la búsqueda por icono/emoji.** Ya no se extrae ni compara ninguna firma de emojis ni se bonifica por símbolos compartidos: los candidatos se detectan por enlaces del comentario principal, por marcador de temporada (`Season N` / `Temporada N`) en el mismo canal con numeración plausible, o por similitud de título/descripción y lista de reproducción. Tampoco se usa la duración parecida como motivo de inclusión.
