@@ -198,6 +198,12 @@ export function suggestPendingSeries(series: Series[], limit = 6): SeriesSuggest
   }
 
   return suggestions
-    .sort((a, b) => b.score - a.score || b.series.updatedAt - a.series.updatedAt)
+    .sort(
+      (a, b) =>
+        Number(b.series.parts.length > 1) - Number(a.series.parts.length > 1) ||
+        b.score - a.score ||
+        b.series.parts.length - a.series.parts.length ||
+        b.series.updatedAt - a.series.updatedAt
+    )
     .slice(0, limit)
 }

@@ -67,6 +67,7 @@ export const ListView: React.FC<ListViewProps> = ({
   const setViewMode = useAppStore((state) => state.setLibraryViewMode)
   const [onlyNewChapters, setOnlyNewChapters] = useState(false)
   const [advancedOpen, setAdvancedOpen] = useState(false)
+  const [suggestionsOpen, setSuggestionsOpen] = useState(true)
   const [collectionManagerOpen, setCollectionManagerOpen] = useState(false)
   const [collectionFilter, setCollectionFilter] = useState('all')
   const collections = useAppStore((state) => state.collections)
@@ -122,7 +123,7 @@ export const ListView: React.FC<ListViewProps> = ({
   const suggestionIdSet = new Set(visibleSuggestions.map((item) => item.series.id))
   const tagNameById = new Map(tags.map((tag) => [tag.id, tag.name]))
   const gridItems =
-    visibleSuggestions.length > 0
+    visibleSuggestions.length > 0 && suggestionsOpen
       ? visible.filter((item) => !suggestionIdSet.has(item.id))
       : visible
 
@@ -304,7 +305,17 @@ export const ListView: React.FC<ListViewProps> = ({
             <div className="mt-4 space-y-4">
               {visibleSuggestions.length > 0 && (
                 <section className="rounded-3xl border border-line bg-surface/60 p-3">
-                  <div className="flex items-start justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setSuggestionsOpen((open) => !open)}
+                    aria-expanded={suggestionsOpen}
+                    aria-label={
+                      suggestionsOpen
+                        ? t('library.list.suggestions_collapse_aria')
+                        : t('library.list.suggestions_expand_aria')
+                    }
+                    className="flex w-full items-start justify-between gap-3 text-left"
+                  >
                     <div>
                       <p className="text-sm font-semibold text-ink-strong">
                         {t('library.list.suggestions_title')}
@@ -313,40 +324,45 @@ export const ListView: React.FC<ListViewProps> = ({
                         {t('library.list.suggestions_description')}
                       </p>
                     </div>
-                    <span className="rounded-full bg-surface-raised px-2 py-0.5 text-[10px] font-semibold text-ink-muted">
+                    <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-surface-raised px-2 py-0.5 text-[10px] font-semibold text-ink-muted">
                       {visibleSuggestions.length}
+                      <Icon.ChevronDown
+                        className={`size-3.5 transition ${suggestionsOpen ? 'rotate-180' : ''}`}
+                      />
                     </span>
-                  </div>
-                  <div className="mt-3 grid grid-cols-2 gap-3">
-                    {visibleSuggestions.map((suggestion) => {
-                      const reason = suggestion.reasonTagIds
-                        .map((id) => tagNameById.get(id))
-                        .filter(Boolean)
-                        .slice(0, 2)
-                        .join(', ')
-                      return (
-                        <div key={suggestion.series.id} className="min-w-0">
-                          <SeriesCard
-                            series={suggestion.series}
-                            tags={tags}
-                            onOpen={onOpen}
-                            onContinue={(item) => {
-                              const index = item.parts.findIndex(
-                                (part) => !item.watched.includes(part.videoId)
-                              )
-                              if (index >= 0) onPlay(item, index)
-                            }}
-                            onToggleFavorite={onToggleFavorite}
-                          />
-                          {reason && (
-                            <p className="mt-1 truncate px-1 text-[10px] text-ink-faint">
-                              Por {reason}
-                            </p>
-                          )}
-                        </div>
-                      )
-                    })}
-                  </div>
+                  </button>
+                  {suggestionsOpen && (
+                    <div className="mt-3 grid grid-cols-2 gap-3">
+                      {visibleSuggestions.map((suggestion) => {
+                        const reason = suggestion.reasonTagIds
+                          .map((id) => tagNameById.get(id))
+                          .filter(Boolean)
+                          .slice(0, 2)
+                          .join(', ')
+                        return (
+                          <div key={suggestion.series.id} className="min-w-0">
+                            <SeriesCard
+                              series={suggestion.series}
+                              tags={tags}
+                              onOpen={onOpen}
+                              onContinue={(item) => {
+                                const index = item.parts.findIndex(
+                                  (part) => !item.watched.includes(part.videoId)
+                                )
+                                if (index >= 0) onPlay(item, index)
+                              }}
+                              onToggleFavorite={onToggleFavorite}
+                            />
+                            {reason && (
+                              <p className="mt-1 truncate px-1 text-[10px] text-ink-faint">
+                                Por {reason}
+                              </p>
+                            )}
+                          </div>
+                        )
+                      })}
+                    </div>
+                  )}
                 </section>
               )}
 

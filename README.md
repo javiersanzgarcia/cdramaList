@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.40.0
+
+- **Sugerencias más útiles y colapsables.** Las sugerencias priorizan las series pendientes con varios capítulos por encima de las de un solo vídeo (y luego por afinidad de etiquetas), y el bloque se puede colapsar/expandir pulsando su cabecera; al colapsarlo, esas series pasan a mostrarse en el listado general sin desaparecer.
+
 ## Novedades de la 1.39.4
 
 - **Etiqueta «Completada» en la ficha de serie.** Se recupera la etiqueta de texto anterior encima del título en lugar del icono de check, que se mantiene en las tarjetas de la biblioteca.

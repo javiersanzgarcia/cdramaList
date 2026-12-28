@@ -261,7 +261,9 @@
       "no_match_title": "Ninguna serie coincide",
       "show_all": "Ver todas",
       "suggestion_reason": "Por {{tags}}",
-      "suggestions_description": "Pendientes con etiquetas parecidas a las series que ya completaste.",
+      "suggestions_collapse_aria": "Colapsar sugerencias",
+      "suggestions_description": "Pendientes con etiquetas parecidas a las series que ya completaste, priorizando las que tienen varios capítulos.",
+      "suggestions_expand_aria": "Expandir sugerencias",
       "suggestions_title": "Sugeridas para ti"
     },
     "part_label": {
