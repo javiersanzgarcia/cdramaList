@@ -80,13 +80,6 @@ interface CommentThreadsResponse {
   }[]
 }
 
-interface GoogleErrorBody {
-  error?: {
-    message?: string
-    errors?: { reason?: string; message?: string }[]
-  }
-}
-
 export class YouTubeError extends Error {
   reason?: string
   httpStatus?: number
@@ -188,6 +181,36 @@ function rejectedRequestMessage(
   return t('discovery.youtube.request_rejected', { detail })
 }
 
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms)
+  })
+}
+
+function parseErrorBody(body: unknown): { reason?: string; detail?: string } {
+  if (!body || typeof body !== 'object') return {}
+  const record = body as Record<string, unknown>
+  const error = record.error
+  if (typeof error === 'string') return { detail: error }
+  if (!error || typeof error !== 'object') return {}
+  const google = error as {
+    message?: unknown
+    errors?: Array<{ reason?: unknown }>
+  }
+  return {
+    reason: typeof google.errors?.[0]?.reason === 'string' ? google.errors[0].reason : undefined,
+    detail: typeof google.message === 'string' ? google.message : undefined
+  }
+}
+
+function isTransientRateLimit(status: number, reason: string | undefined, detail: string): boolean {
+  if (status !== 429 && status !== 503) return false
+  const normalizedReason = (reason ?? '').toLowerCase()
+  if (normalizedReason === 'quotaexceeded') return false
+  if (normalizedReason === 'ratelimitexceeded' && /per day|daily/i.test(detail)) return false
+  return true
+}
+
 export async function fetchJson<T>(
   endpoint: string,
   params: Record<string, string>,
@@ -216,111 +239,131 @@ export async function fetchJson<T>(
   const target = useProxy ? new URL(proxyUrl) : url
   if (!useProxy) url.searchParams.set('key', apiKey)
 
-  let response: Response
-  const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), YOUTUBE_REQUEST_TIMEOUT_MS)
-  try {
-    recordYouTubeRequest()
-    response = await fetch(target.toString(), {
-      method: useProxy ? 'POST' : 'GET',
-      headers: useProxy ? { 'Content-Type': 'application/json' } : undefined,
-      body: useProxy
-        ? JSON.stringify({ endpoint, params: Object.fromEntries(url.searchParams) })
-        : undefined,
-      signal: controller.signal
-    })
-  } catch (error) {
-    console.warn('[cdramalist]', error)
-    recordDiagnostic({
-      source: 'youtube',
-      message: controller.signal.aborted
-        ? t('discovery.youtube.timeout_diagnostic')
-        : t('discovery.youtube.network_diagnostic'),
-      code: controller.signal.aborted ? 'timeout' : 'network'
-    })
-    throw new YouTubeError(
-      controller.signal.aborted
-        ? t('discovery.youtube.timeout_error')
-        : t('discovery.youtube.network_error')
-    )
-  } finally {
-    clearTimeout(timeout)
-  }
-
-  if (!response.ok) {
-    let body: GoogleErrorBody | undefined
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    let response: Response
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), YOUTUBE_REQUEST_TIMEOUT_MS)
     try {
-      body = (await response.json()) as GoogleErrorBody
+      recordYouTubeRequest()
+      response = await fetch(target.toString(), {
+        method: useProxy ? 'POST' : 'GET',
+        headers: useProxy ? { 'Content-Type': 'application/json' } : undefined,
+        body: useProxy
+          ? JSON.stringify({ endpoint, params: Object.fromEntries(url.searchParams) })
+          : undefined,
+        signal: controller.signal
+      })
     } catch (error) {
       console.warn('[cdramalist]', error)
-      body = undefined
-    }
-
-    const reason = body?.error?.errors?.[0]?.reason
-    const detail =
-      body?.error?.message ?? `YouTube respondió con el código ${response.status}.`
-
-    const dailyQuotaExceeded =
-      reason === 'quotaExceeded' ||
-      (reason === 'rateLimitExceeded' && /per day|daily/i.test(detail))
-    if (dailyQuotaExceeded) {
       recordDiagnostic({
         source: 'youtube',
-        message: t('discovery.youtube.quota_diagnostic'),
-        code: 'quotaExceeded',
-        httpStatus: response.status
+        message: controller.signal.aborted
+          ? t('discovery.youtube.timeout_diagnostic')
+          : t('discovery.youtube.network_diagnostic'),
+        code: controller.signal.aborted ? 'timeout' : 'network'
       })
       throw new YouTubeError(
-        t('discovery.youtube.quota_exceeded'),
-        'quotaExceeded',
-        response.status
+        controller.signal.aborted
+          ? t('discovery.youtube.timeout_error')
+          : t('discovery.youtube.network_error')
       )
+    } finally {
+      clearTimeout(timeout)
     }
 
-    if (response.status === 400 || response.status === 403) {
-      console.warn('[cdramalist]', detail)
+    if (!response.ok) {
+      let body: unknown
+      try {
+        body = await response.json()
+      } catch (error) {
+        console.warn('[cdramalist]', error)
+        body = undefined
+      }
+
+      const { reason, detail: parsedDetail } = parseErrorBody(body)
+      const detail =
+        parsedDetail ?? `YouTube respondió con el código ${response.status}.`
+
+      const dailyQuotaExceeded =
+        reason === 'quotaExceeded' ||
+        (reason === 'rateLimitExceeded' && /per day|daily/i.test(detail))
+      if (dailyQuotaExceeded) {
+        recordDiagnostic({
+          source: 'youtube',
+          message: t('discovery.youtube.quota_diagnostic'),
+          code: 'quotaExceeded',
+          httpStatus: response.status
+        })
+        throw new YouTubeError(
+          t('discovery.youtube.quota_exceeded'),
+          'quotaExceeded',
+          response.status
+        )
+      }
+
+      if (isTransientRateLimit(response.status, reason, detail) && attempt < 2) {
+        const retryAfterHeader = response.headers.get('Retry-After')
+        const retryAfterSeconds = retryAfterHeader ? Number(retryAfterHeader) : NaN
+        const delayMs = Number.isFinite(retryAfterSeconds)
+          ? Math.max(1_000, retryAfterSeconds * 1_000)
+          : 2_000 * (attempt + 1)
+        recordDiagnostic({
+          source: 'youtube',
+          message: t('discovery.youtube.rate_limited_diagnostic'),
+          code: 'rate_limited',
+          httpStatus: response.status
+        })
+        await wait(delayMs)
+        continue
+      }
+
+      if (response.status === 400 || response.status === 403) {
+        console.warn('[cdramalist]', detail)
+        recordDiagnostic({
+          source: 'youtube',
+          message: t('discovery.youtube.rejected_diagnostic', {
+            reason: reason ?? 'http_error',
+            detail
+          }),
+          code: reason ?? 'http_error',
+          httpStatus: response.status
+        })
+        throw new YouTubeError(
+          rejectedRequestMessage(reason, detail, useProxy),
+          reason,
+          response.status
+        )
+      }
+
+      if (response.status === 404) {
+        recordDiagnostic({
+          source: 'youtube',
+          message: t('discovery.youtube.not_found_diagnostic'),
+          code: reason ?? 'not_found',
+          httpStatus: response.status
+        })
+        throw new YouTubeError(
+          t('discovery.youtube.not_found_diagnostic'),
+          reason,
+          response.status
+        )
+      }
+
       recordDiagnostic({
         source: 'youtube',
-        message: t('discovery.youtube.rejected_diagnostic', {
-          reason: reason ?? 'http_error',
-          detail
-        }),
+        message: t('discovery.youtube.generic_error_diagnostic'),
         code: reason ?? 'http_error',
         httpStatus: response.status
       })
-      throw new YouTubeError(
-        rejectedRequestMessage(reason, detail, useProxy),
-        reason,
-        response.status
-      )
+      throw new YouTubeError(detail, reason, response.status)
     }
 
-    if (response.status === 404) {
-      recordDiagnostic({
-        source: 'youtube',
-        message: t('discovery.youtube.not_found_diagnostic'),
-        code: reason ?? 'not_found',
-        httpStatus: response.status
-      })
-      throw new YouTubeError(
-        t('discovery.youtube.not_found_diagnostic'),
-        reason,
-        response.status
-      )
-    }
-
-    recordDiagnostic({
-      source: 'youtube',
-      message: t('discovery.youtube.generic_error_diagnostic'),
-      code: reason ?? 'http_error',
-      httpStatus: response.status
-    })
-    throw new YouTubeError(detail, reason, response.status)
+    const data = (await response.json()) as T
+    if (cacheKey) writeYouTubeCache(cacheKey, data)
+    return data
   }
 
-  const data = (await response.json()) as T
-  if (cacheKey) writeYouTubeCache(cacheKey, data)
-  return data
+  throw new YouTubeError(t('discovery.youtube.generic_error_diagnostic'))
 }
 
 export function parseYouTubeUrl(input: string): ParsedYouTubeUrl | null {

@@ -30,9 +30,10 @@ El endpoint es `POST /` con este cuerpo JSON:
 }
 ```
 
-El Worker solo permite `videos`, `search`, `playlists`, `playlistItems` y
-`channels`, añade `hl=es` si falta, inyecta la clave por servidor y devuelve la
-respuesta de YouTube tal cual, incluidos los errores de cuota.
+El Worker solo permite `videos`, `search`, `playlists`, `playlistItems`,
+`channels`, `channelSections` y `commentThreads`, añade `hl=es` si falta,
+inyecta la clave por servidor y devuelve la respuesta de YouTube tal cual,
+incluidos los errores de cuota.
 
 `ALLOWED_ORIGINS` en `wrangler.toml` limita el uso del Worker a la PWA y a los
 servidores locales. Añade aquí cualquier otro origen que vayas a utilizar. La
@@ -52,11 +53,12 @@ por referrers de Google Cloud ya no se aplica. La protección real es:
 3. Añadir una regla de **Rate Limiting** de Cloudflare sobre el hostname del
    Worker (por IP) si prevés tráfico ajeno a la PWA.
 
-El Worker lleva además un límite interno de 300 peticiones por IP y minuto, con
+El Worker lleva además un límite interno de 600 peticiones por IP y minuto, con
 `Retry-After` al superarlo. El margen existe porque «Actualizar todas las
-favoritas» envía hasta unas 120 peticiones en un solo lote; bajarlo rompería esa
-función. El contador es en memoria y se reinicia al redesplegar: sirve para
-contener picos, no como medida de seguridad.
+favoritas» puede enviar varias centenas de peticiones en un solo lote (incluidas
+las lecturas del comentario principal y de las secciones del canal); bajarlo
+rompería esa función. El contador es en memoria y se reinicia al redesplegar:
+sirve para contener picos, no como medida de seguridad.
 
 ## Fallback local
 

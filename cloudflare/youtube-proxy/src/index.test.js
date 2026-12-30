@@ -56,6 +56,30 @@ describe('Proxy de YouTube', () => {
     expect(response.status).toBe(400)
   })
 
+  it('admite commentThreads y channelSections', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockImplementation(
+        async () => new Response(JSON.stringify({ items: [] }), { status: 200 })
+      )
+    vi.stubGlobal('fetch', fetchMock)
+
+    const comments = await worker.fetch(
+      makeRequest({
+        endpoint: 'commentThreads',
+        params: { part: 'snippet', videoId: 'Yo8HkbDRy4U', maxResults: '1' }
+      }),
+      ENV
+    )
+    const sections = await worker.fetch(
+      makeRequest({ endpoint: 'channelSections', params: { part: 'contentDetails' } }),
+      ENV
+    )
+
+    expect(comments.status).toBe(200)
+    expect(sections.status).toBe(200)
+  })
+
   it('admite un lote completo de favoritas sin limitar por IP', async () => {
     vi.stubGlobal(
       'fetch',

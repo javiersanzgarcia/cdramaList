@@ -83,6 +83,45 @@ describe('fetchJson', () => {
     }
   })
 
+  it('reintenta ante un límite temporal de peticiones del proxy', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ error: 'Demasiadas peticiones.' }), {
+          status: 429,
+          headers: { 'Retry-After': '1' }
+        })
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ items: [{ id: 'abc' }] }), { status: 200 })
+      )
+    vi.stubGlobal('fetch', fetchMock)
+    setYouTubeProxyUrl('https://proxy.test/')
+
+    const data = await fetchJson<{ items: { id: string }[] }>(
+      'videos',
+      { part: 'snippet', id: 'abc' },
+      'clave'
+    )
+
+    expect(data.items[0].id).toBe('abc')
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('muestra el mensaje de error del proxy en respuestas no válidas', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ error: 'Petición no válida.' }), { status: 400 })
+      )
+    )
+    setYouTubeProxyUrl('https://proxy.test/')
+
+    await expect(fetchJson('commentThreads', { part: 'snippet' }, 'clave')).rejects.toThrow(
+      'Petición no válida.'
+    )
+  })
+
   it('lee el comentario principal y lo cachea', async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       new Response(

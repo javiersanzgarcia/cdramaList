@@ -9,7 +9,9 @@ const ALLOWED_ENDPOINTS = new Set([
   'search',
   'playlists',
   'playlistItems',
-  'channels'
+  'channels',
+  'channelSections',
+  'commentThreads'
 ])
 
 const YOUTUBE_API_BASE = 'https://www.googleapis.com/youtube/v3'
@@ -17,7 +19,7 @@ const SEARCH_LANGUAGE = 'es'
 const MAX_PARAMS = 30
 const MAX_PARAM_LENGTH = 500
 const RATE_WINDOW_MS = 60_000
-const MAX_REQUESTS_PER_WINDOW = 300
+const MAX_REQUESTS_PER_WINDOW = 600
 const requestWindows = new Map()
 
 function allowedOrigins(env) {

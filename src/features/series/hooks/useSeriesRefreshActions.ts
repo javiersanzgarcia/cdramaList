@@ -239,7 +239,12 @@ export function useSeriesRefreshActions({
       let quotaReached = false
       let stoppedByQuota = false
 
-      for (const favorite of selected) {
+      for (const [index, favorite] of selected.entries()) {
+        if (index > 0) {
+          await new Promise((resolve) => {
+            setTimeout(resolve, 250)
+          })
+        }
         const current = next.find((item) => item.id === favorite.id) ?? favorite
         const isSuper = Boolean(current.favorite && current.superFavorite)
         const usage = getYouTubeUsage()
