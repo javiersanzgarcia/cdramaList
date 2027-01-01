@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.40.8
+
+- **Un icono por archivo.** Los 40 iconos de `components/icons` pasan a vivir en archivos individuales y `Icons.tsx` queda como barrel de exportaciones, manteniendo las mismas importaciones.
+
 ## Novedades de la 1.40.7
 
 - **Retornos tipados en hooks y servicios.** `useLibraryState`, `useBusyGuard`, `useAppController`, `useAppRefreshState`, `useInstallPrompt`, `useSheet`, `useAppOverlaysState`, `useTagActions`, `useSeriesActions`, `useAddSeriesDraft`, `useFavoritesRefresh`, `useDriveAuth`, `useYouTubeConfiguration`, `buildShareableSeries` y `revokeGoogleToken` declaran ahora su tipo de retorno explícito.

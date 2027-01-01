@@ -1,41 +1,40 @@
-export {
-  Check,
-  Download,
-  Upload,
-  Trash,
-  Pencil,
-  Key,
-  Eye,
-  EyeOff,
-  LinkIcon,
-  Tag,
-  Info,
-  Expand
-} from '@/components/icons/actions'
-export { Google, User, Cloud, CloudOff, LogOut, Shield } from '@/components/icons/brand'
-export {
-  Bookmark,
-  Heart,
-  Star,
-  Play,
-  Clock,
-  Sparkles,
-  Photo,
-  Youtube,
-  RefreshCw,
-  RotateCcw
-} from '@/components/icons/media'
-export {
-  Home,
-  Settings,
-  Search,
-  X,
-  ChevronRight,
-  ChevronLeft,
-  ChevronDown,
-  ExternalLink,
-  Plus,
-  Grid,
-  List,
-  Table
-} from '@/components/icons/navigation'
+export { Home } from '@/components/icons/Home'
+export { Settings } from '@/components/icons/Settings'
+export { Search } from '@/components/icons/Search'
+export { X } from '@/components/icons/X'
+export { ChevronRight } from '@/components/icons/ChevronRight'
+export { ChevronLeft } from '@/components/icons/ChevronLeft'
+export { ChevronDown } from '@/components/icons/ChevronDown'
+export { ExternalLink } from '@/components/icons/ExternalLink'
+export { Plus } from '@/components/icons/Plus'
+export { Grid } from '@/components/icons/Grid'
+export { List } from '@/components/icons/List'
+export { Table } from '@/components/icons/Table'
+export { Check } from '@/components/icons/Check'
+export { Download } from '@/components/icons/Download'
+export { Upload } from '@/components/icons/Upload'
+export { Trash } from '@/components/icons/Trash'
+export { Pencil } from '@/components/icons/Pencil'
+export { Key } from '@/components/icons/Key'
+export { Eye } from '@/components/icons/Eye'
+export { EyeOff } from '@/components/icons/EyeOff'
+export { LinkIcon } from '@/components/icons/LinkIcon'
+export { Tag } from '@/components/icons/Tag'
+export { Info } from '@/components/icons/Info'
+export { Expand } from '@/components/icons/Expand'
+export { Bookmark } from '@/components/icons/Bookmark'
+export { Heart } from '@/components/icons/Heart'
+export { Star } from '@/components/icons/Star'
+export { Play } from '@/components/icons/Play'
+export { Clock } from '@/components/icons/Clock'
+export { Sparkles } from '@/components/icons/Sparkles'
+export { Photo } from '@/components/icons/Photo'
+export { Youtube } from '@/components/icons/Youtube'
+export { RefreshCw } from '@/components/icons/RefreshCw'
+export { RotateCcw } from '@/components/icons/RotateCcw'
+export { Google } from '@/components/icons/Google'
+export { User } from '@/components/icons/User'
+export { Cloud } from '@/components/icons/Cloud'
+export { CloudOff } from '@/components/icons/CloudOff'
+export { LogOut } from '@/components/icons/LogOut'
+export { Shield } from '@/components/icons/Shield'
