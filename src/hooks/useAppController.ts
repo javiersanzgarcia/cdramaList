@@ -1,4 +1,21 @@
 import { useEffect, useMemo } from 'react'
+import type { Dispatch, SetStateAction } from 'react'
+import type { ChapterCandidate, SeriesRefreshResult } from '@/features/discovery/types'
+import type { FavoritesRefreshResult } from '@/features/library/types'
+import type {
+  Filter,
+  Part,
+  PartMetaPatch,
+  Series,
+  SeriesDraft,
+  SeriesOriginCountry,
+  SeriesSort,
+  SeriesStatus
+} from '@/features/series/types'
+import type { Tag } from '@/features/tags/types'
+import type { DriveSync, GoogleUser } from '@/features/sync/types'
+import type { PlayerState, Tab } from '@/types/app'
+import type { BusyOperation } from '@/hooks/useAppRefreshState'
 import { useInstallPrompt } from '@/hooks/useInstallPrompt'
 import { useAppPersistence } from '@/hooks/useAppPersistence'
 import { useBusyGuard } from '@/hooks/useBusyGuard'
@@ -16,7 +33,131 @@ import { useAppRefreshState } from '@/hooks/useAppRefreshState'
 import { useLibraryState } from '@/hooks/useLibraryState'
 import { useAppDerivedData } from '@/hooks/useAppDerivedData'
 
-export function useAppController() {
+interface UseAppControllerResult {
+  navigation: {
+    tab: Tab
+    setTab: Dispatch<SetStateAction<Tab>>
+    query: string
+    setQuery: Dispatch<SetStateAction<string>>
+    filter: Filter
+    setFilter: Dispatch<SetStateAction<Filter>>
+    listQuery: string
+    setListQuery: Dispatch<SetStateAction<string>>
+    listSort: SeriesSort
+    setListSort: Dispatch<SetStateAction<SeriesSort>>
+    listFilter: Filter
+    setListFilter: Dispatch<SetStateAction<Filter>>
+    tagFilter: string
+    setTagFilter: Dispatch<SetStateAction<string>>
+  }
+  install: {
+    canInstall: boolean
+    promptInstall: () => Promise<void>
+  }
+  overlays: {
+    accountOpen: boolean
+    setAccountOpen: Dispatch<SetStateAction<boolean>>
+    selectedSeries: Series | null
+    player: PlayerState | null
+    playerSeries: Series | null
+    addOpen: boolean
+    addTarget: Series | null
+    closeAdd: () => void
+    closeSeries: () => void
+    openSettingsFromAdd: () => void
+    setPlayer: Dispatch<SetStateAction<PlayerState | null>>
+    tagManagerOpen: boolean
+    setTagManagerOpen: Dispatch<SetStateAction<boolean>>
+    refreshing: boolean
+    setRefreshing: Dispatch<SetStateAction<boolean>>
+    busyOperation: BusyOperation
+    setBusyOperation: Dispatch<SetStateAction<BusyOperation>>
+  }
+  libraryData: {
+    series: Series[]
+    storedSeries: Series[]
+    tags: Tag[]
+    storedTags: Tag[]
+    filtered: Series[]
+    tagCounts: Record<string, number>
+    watchedParts: number
+    favoriteCount: number
+    similarSeries: Series[]
+  }
+  account: {
+    googleUser: GoogleUser | null
+    drive: DriveSync
+  }
+  seriesActions: {
+    openSeriesFromLibrary: (item: Series) => void
+    playSeries: (item: Series, index: number) => void
+    toggleFavorite: (id: string) => void
+    refreshFavorites: () => Promise<FavoritesRefreshResult>
+    toggleSuperFavorite: (id: string) => void
+    setSeriesThumbnail: (id: string, thumbnail: string) => void
+    setSeriesStatus: (id: string, status: SeriesStatus) => void
+    setWatched: (seriesId: string, videoId: string, watched: boolean) => void
+    movePart: (seriesId: string, fromIndex: number, toIndex: number) => void
+    reorderPartsBulk: (seriesId: string, orderedIds: string[]) => void
+    removePart: (seriesId: string, videoId: string) => void
+    removeUnavailableParts: (seriesId: string) => void
+    checkPartsAvailability: (
+      item: Series
+    ) => Promise<{ checked: number; removed: number; deleted: boolean }>
+    handleAddParts: (item: Series) => void
+    handleRefreshSeries: (
+      item: Series,
+      options?: { deep?: boolean }
+    ) => Promise<SeriesRefreshResult>
+    handleAddCandidate: (
+      item: Series,
+      candidate: ChapterCandidate,
+      options: { partNumber?: number; isFinal?: boolean }
+    ) => Promise<{ synced: boolean }>
+    discardCandidate: (item: Series, videoId: string) => void
+    updateAliases: (id: string, aliases: string[]) => void
+    updateOriginCountry: (id: string, originCountry: SeriesOriginCountry) => void
+    updateTitle: (id: string, title: string) => void
+    updateSeriesNote: (id: string, note: string) => void
+    updateSeriesRating: (id: string, rating: number | undefined) => void
+    fillMissingDurations: (item: Series) => Promise<void>
+    savePosition: (seriesId: string, videoId: string, seconds: number) => void
+    updatePartMeta: (seriesId: string, videoId: string, patch: PartMetaPatch) => void
+    handleSave: (draft: SeriesDraft, title: string, parts: Part[]) => void
+  }
+  tagActions: {
+    toggleSeriesTag: (seriesId: string, tagId: string) => void
+    createTag: (value: string) => string | null
+    renameTag: (id: string, value: string) => boolean
+    deleteTag: (id: string) => void
+  }
+  navigationActions: {
+    openAdd: () => void
+  }
+  reviewActions: {
+    deleteSeriesFromReview: (id: string) => void
+  }
+  review: {
+    queue: string[]
+    candidates: Record<string, ChapterCandidate[]>
+    openReviewSeries: (id: string, candidates?: ChapterCandidate[]) => void
+    reviewNext: () => void
+    remaining: number
+    handleNewsHandled: (id: string) => void
+  }
+  persistence: {
+    handleReset: () => Promise<void>
+    handleExport: () => Promise<void>
+    handleExportEncrypted: (passphrase: string) => Promise<void>
+    handleImport: (file: File) => Promise<void>
+    handleImportEncrypted: (file: File, passphrase: string) => Promise<void>
+    importLinks: (text: string) => Promise<number>
+    handleUndoLastChange: () => Promise<boolean>
+  }
+  showFloatingActions: boolean
+}
+
+export function useAppController(): UseAppControllerResult {
   const library = useLibraryState()
   const overlays = useAppOverlaysState()
   const refresh = useAppRefreshState()

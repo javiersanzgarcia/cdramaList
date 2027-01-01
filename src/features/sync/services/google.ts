@@ -220,7 +220,7 @@ export async function fetchGoogleUserInfo(token: string): Promise<GoogleUser> {
   }
 }
 
-export function revokeGoogleToken(token: string) {
+export function revokeGoogleToken(token: string): void {
   try {
     window.google?.accounts.oauth2?.revoke(token, () => undefined)
   } catch (error) {

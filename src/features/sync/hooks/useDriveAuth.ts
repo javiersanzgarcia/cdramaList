@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react'
+import type { RefObject } from 'react'
 import {
   fetchGoogleUserInfo,
   resolveAccessToken,
@@ -16,7 +17,20 @@ interface UseDriveAuthOptions {
   saveState: (patch: Partial<DrivePersistenceState>) => void
 }
 
-export function useDriveAuth({ clientId, onUser, saveState }: UseDriveAuthOptions) {
+interface UseDriveAuthResult {
+  connectedRef: RefObject<boolean>
+  tokenRef: RefObject<AccessToken | null>
+  getToken: (prompt: '' | 'none' | 'consent') => Promise<string>
+  authenticate: (prompt: '' | 'none' | 'consent') => Promise<string>
+  clearAuthentication: () => void
+  revokeCurrentToken: () => void
+}
+
+export function useDriveAuth({
+  clientId,
+  onUser,
+  saveState
+}: UseDriveAuthOptions): UseDriveAuthResult {
   const tokenRef = useRef<AccessToken | null>(null)
   const tokenPromiseRef = useRef<Promise<AccessToken> | null>(null)
   const connectedRef = useRef(false)

@@ -15,7 +15,18 @@ interface UseTagActionsOptions {
   setSeries: Dispatch<SetStateAction<Series[]>>
 }
 
-export function useTagActions({ tags, setTags, setSeries }: UseTagActionsOptions) {
+interface UseTagActionsResult {
+  createTag: (value: string) => string | null
+  renameTag: (id: string, value: string) => boolean
+  deleteTag: (id: string) => void
+  toggleSeriesTag: (seriesId: string, tagId: string) => void
+}
+
+export function useTagActions({
+  tags,
+  setTags,
+  setSeries
+}: UseTagActionsOptions): UseTagActionsResult {
   function findByName(name: string, exceptId?: string): Tag | undefined {
     const key = name.toLocaleLowerCase()
     return tags.find(

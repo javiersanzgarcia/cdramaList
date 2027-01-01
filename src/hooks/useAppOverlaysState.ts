@@ -1,7 +1,23 @@
 import { useState } from 'react'
+import type { Dispatch, SetStateAction } from 'react'
 import type { PlayerState } from '@/types/app'
 
-export function useAppOverlaysState() {
+interface UseAppOverlaysStateResult {
+  tagManagerOpen: boolean
+  setTagManagerOpen: Dispatch<SetStateAction<boolean>>
+  accountOpen: boolean
+  setAccountOpen: Dispatch<SetStateAction<boolean>>
+  selectedSeriesId: string | null
+  setSelectedSeriesId: Dispatch<SetStateAction<string | null>>
+  player: PlayerState | null
+  setPlayer: Dispatch<SetStateAction<PlayerState | null>>
+  addOpen: boolean
+  setAddOpen: Dispatch<SetStateAction<boolean>>
+  addTargetId: string | null
+  setAddTargetId: Dispatch<SetStateAction<string | null>>
+}
+
+export function useAppOverlaysState(): UseAppOverlaysStateResult {
   const [tagManagerOpen, setTagManagerOpen] = useState(false)
   const [accountOpen, setAccountOpen] = useState(false)
   const [selectedSeriesId, setSelectedSeriesId] = useState<string | null>(null)

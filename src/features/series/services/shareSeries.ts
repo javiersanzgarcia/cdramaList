@@ -1,7 +1,24 @@
 import type { Series } from '@/features/series/types'
 import { APP_NAME } from '@/utils/constants'
 
-export function buildShareableSeries(series: Series) {
+interface ShareableSeriesPart {
+  videoId: string
+  title: string
+  partNumber?: number
+  totalParts?: number
+  durationSeconds?: number
+  publishedAt?: string
+}
+
+interface ShareableSeries {
+  app: string
+  title: string
+  channelTitle: string
+  channelUrl?: string
+  parts: ShareableSeriesPart[]
+}
+
+export function buildShareableSeries(series: Series): ShareableSeries {
   return {
     app: APP_NAME,
     title: series.title,

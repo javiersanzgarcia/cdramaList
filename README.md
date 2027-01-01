@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.40.7
+
+- **Retornos tipados en hooks y servicios.** `useLibraryState`, `useBusyGuard`, `useAppController`, `useAppRefreshState`, `useInstallPrompt`, `useSheet`, `useAppOverlaysState`, `useTagActions`, `useSeriesActions`, `useAddSeriesDraft`, `useFavoritesRefresh`, `useDriveAuth`, `useYouTubeConfiguration`, `buildShareableSeries` y `revokeGoogleToken` declaran ahora su tipo de retorno explícito.
+
 ## Novedades de la 1.40.6
 
 - **Lógica extraída a hooks.** `PlayerSheet`, `SeriesSheet`, `SettingsDataCard`, `SettingsApiKeyCard`, `ContinueWatchingRow` y `SeriesCover` delegan estado y efectos en hooks propios (`usePlayerSheet`, `useSeriesSheet`, `useSettingsDataCard`, `useSettingsApiKey`, `useHorizontalWheelScroll`, `useSeriesCover`), sin cambios de comportamiento.

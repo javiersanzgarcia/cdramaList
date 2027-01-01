@@ -5,11 +5,17 @@ const ENV_YOUTUBE_API_KEY = import.meta.env.DEV
   ? (import.meta.env.VITE_YOUTUBE_API_KEY ?? '').trim()
   : ''
 
+interface YouTubeConfiguration {
+  apiKey: string
+  youtubeConfigured: boolean
+  apiKeyLocked: boolean
+}
+
 export function resolveYouTubeConfiguration(
   apiKeyOverride: string,
   envApiKey = ENV_YOUTUBE_API_KEY,
   proxyUrl = ENV_YOUTUBE_PROXY_URL
-) {
+): YouTubeConfiguration {
   const apiKey = envApiKey || apiKeyOverride
 
   return {
@@ -19,7 +25,7 @@ export function resolveYouTubeConfiguration(
   }
 }
 
-export function useYouTubeConfiguration() {
+export function useYouTubeConfiguration(): YouTubeConfiguration {
   const apiKeyOverride = useAppStore((state) => state.apiKeyOverride)
   return resolveYouTubeConfiguration(apiKeyOverride)
 }

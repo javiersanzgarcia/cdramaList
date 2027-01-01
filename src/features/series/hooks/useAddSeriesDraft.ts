@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import type { FormEvent } from 'react'
+import type { Dispatch, FormEvent, SetStateAction } from 'react'
 import {
   buildCandidateState,
   parseCandidateNumber,
@@ -28,7 +28,45 @@ interface UseAddSeriesDraftOptions {
   onSave: (draft: SeriesDraft, title: string, parts: Part[]) => void
 }
 
-export function useAddSeriesDraft({ series, targetSeries, onSave }: UseAddSeriesDraftOptions) {
+interface UseAddSeriesDraftResult {
+  url: string
+  setUrl: Dispatch<SetStateAction<string>>
+  phase: AddSeriesPhase
+  setPhase: Dispatch<SetStateAction<AddSeriesPhase>>
+  message: string
+  error: string
+  draft: SeriesDraft | null
+  title: string
+  setTitle: Dispatch<SetStateAction<string>>
+  suggestedSeries: Series | null
+  candidates: ChapterCandidate[]
+  candidateNumbers: Record<string, string>
+  candidateFinal: Record<string, boolean>
+  candidateMessage: CandidateMessage | null
+  selected: Set<string>
+  allSelected: boolean
+  attachedSeries: Series | undefined
+  isAddMode: boolean
+  existingVideoIds: Set<string>
+  sourceLabel: string
+  handlePaste: () => Promise<void>
+  handleAnalyze: (event: FormEvent<HTMLFormElement>) => Promise<void>
+  togglePart: (videoId: string) => void
+  toggleAll: () => void
+  attachSuggested: () => void
+  createNewFromSuggestion: () => void
+  discardCandidate: (videoId: string) => void
+  handleAddCandidate: (candidate: ChapterCandidate) => void
+  handleSave: () => void
+  setCandidateNumber: (videoId: string, value: string) => void
+  toggleCandidateFinal: (videoId: string) => void
+}
+
+export function useAddSeriesDraft({
+  series,
+  targetSeries,
+  onSave
+}: UseAddSeriesDraftOptions): UseAddSeriesDraftResult {
   const { apiKey, youtubeConfigured } = useYouTubeConfiguration()
   const [url, setUrl] = useState('')
   const [phase, setPhase] = useState<AddSeriesPhase>('input')

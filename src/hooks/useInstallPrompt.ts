@@ -5,11 +5,16 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>
 }
 
-function isStandalone() {
+interface UseInstallPromptResult {
+  canInstall: boolean
+  promptInstall: () => Promise<void>
+}
+
+function isStandalone(): boolean {
   return window.matchMedia('(display-mode: standalone)').matches
 }
 
-export function useInstallPrompt() {
+export function useInstallPrompt(): UseInstallPromptResult {
   const [promptEvent, setPromptEvent] = useState<BeforeInstallPromptEvent | null>(null)
   const [installed, setInstalled] = useState(isStandalone)
 

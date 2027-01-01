@@ -6,7 +6,15 @@ interface UseFavoritesRefreshOptions {
   onRefreshFavorites: () => Promise<FavoritesRefreshResult>
 }
 
-export function useFavoritesRefresh({ onRefreshFavorites }: UseFavoritesRefreshOptions) {
+interface UseFavoritesRefreshResult {
+  favoritesBusy: boolean
+  favoritesMessage: FavoritesMessage | null
+  handleRefreshFavorites: () => Promise<void>
+}
+
+export function useFavoritesRefresh({
+  onRefreshFavorites
+}: UseFavoritesRefreshOptions): UseFavoritesRefreshResult {
   const [favoritesBusy, setFavoritesBusy] = useState(false)
   const [favoritesMessage, setFavoritesMessage] = useState<FavoritesMessage | null>(null)
 

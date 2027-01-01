@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 
 const sheetStack: symbol[] = []
 
-export function useSheet(onClose: () => void) {
+export function useSheet(onClose: () => void): void {
   const id = useRef(Symbol('sheet'))
 
   useEffect(() => {
