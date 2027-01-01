@@ -1,6 +1,7 @@
 import type React from 'react'
 import { useEffect, useRef, useState } from 'react'
 import * as Icon from '@/components/Icons'
+import { useDialogFocus } from '@/hooks/useDialogFocus'
 import { UI_LABELS } from '@/utils/constants'
 import { t } from '@/i18n'
 
@@ -21,9 +22,9 @@ export const BackupPassphraseDialog: React.FC<BackupPassphraseDialogProps> = ({
   const [confirmation, setConfirmation] = useState('')
   const [showPassphrase, setShowPassphrase] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
+  const dialogRef = useDialogFocus<HTMLFormElement>({ initialFocusRef: inputRef })
 
   useEffect(() => {
-    inputRef.current?.focus()
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && !busy) onClose()
     }
@@ -53,6 +54,7 @@ export const BackupPassphraseDialog: React.FC<BackupPassphraseDialogProps> = ({
         className="absolute inset-0"
       />
       <form
+        ref={dialogRef}
         onSubmit={handleSubmit}
         className="relative w-full max-w-sm rounded-3xl border border-line bg-surface p-5 shadow-2xl"
       >

@@ -1,5 +1,6 @@
 import type React from 'react'
 import { useSheet } from '@/hooks/useSheet'
+import { useDialogFocus } from '@/hooks/useDialogFocus'
 import { AddSeriesAttachedCard } from '@/features/series/components/AddSeriesAttachedCard'
 import { AddSeriesError } from '@/features/series/components/AddSeriesError'
 import { AddSeriesHeader } from '@/features/series/components/AddSeriesHeader'
@@ -26,6 +27,7 @@ export const AddSeriesSheet: React.FC<AddSeriesSheetProps> = ({
   onOpenSettings
 }) => {
   useSheet(onClose)
+  const dialogRef = useDialogFocus<HTMLDivElement>()
 
   const {
     url,
@@ -75,7 +77,10 @@ export const AddSeriesSheet: React.FC<AddSeriesSheetProps> = ({
         className="absolute inset-0 animate-fade-in bg-overlay/70 backdrop-blur-sm"
       />
 
-      <div className="no-scrollbar relative max-h-[92dvh] w-full max-w-md animate-sheet-up overflow-y-auto overscroll-contain rounded-t-3xl border-t border-line bg-surface pb-[calc(env(safe-area-inset-bottom)+1rem)]">
+      <div
+        ref={dialogRef}
+        className="no-scrollbar relative max-h-[92dvh] w-full max-w-md animate-sheet-up overflow-y-auto overscroll-contain rounded-t-3xl border-t border-line bg-surface pb-[calc(env(safe-area-inset-bottom)+1rem)]"
+      >
         <AddSeriesHeader isAddMode={isAddMode} onClose={onClose} />
 
         <div className="px-4 pt-4">

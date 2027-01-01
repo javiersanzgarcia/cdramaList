@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.40.10
+
+- **Gestión de foco en modales y diálogos.** Nuevo hook `useDialogFocus` con foco inicial, trampa de `Tab` y restauración del foco previo, aplicado a `SeriesSheet`, `AddSeriesSheet`, `PlayerSheet`, `TagManagerSheet`, `CollectionManagerSheet`, `AccountSheet`, `BackupPassphraseDialog` y al lightbox de `SeriesCover`.
+
 ## Novedades de la 1.40.9
 
 - **Textos de UI movidos a i18n.** `CandidateCard`, `SettingsInstallCard`, `AccountSyncSection`, `useDriveSync` y `seriesUpdateSemantic` usan ahora las claves compartidas de `src/i18n/es.json`; se añade la clave `sync.auto_merged` para el aviso de combinación automática.

@@ -3,6 +3,7 @@ import type { ChapterCandidate, SeriesRefreshResult } from '@/features/discovery
 import type { Series, SeriesOriginCountry, SeriesStatus } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
 import { useSeriesSheet } from '@/features/series/hooks/useSeriesSheet'
+import { useDialogFocus } from '@/hooks/useDialogFocus'
 import { SeriesAliasesEditor } from '@/features/series/components/SeriesAliasesEditor'
 import { SeriesFooterActions } from '@/features/series/components/SeriesFooterActions'
 import { SeriesPersonalNote } from '@/features/series/components/SeriesPersonalNote'
@@ -132,6 +133,7 @@ export const SeriesSheet: React.FC<SeriesSheetProps> = ({
     onSetStatus,
     onFillDurations
   })
+  const dialogRef = useDialogFocus<HTMLDivElement>()
 
   return (
     <div
@@ -148,7 +150,10 @@ export const SeriesSheet: React.FC<SeriesSheetProps> = ({
         className="absolute inset-0 animate-fade-in bg-overlay/70 backdrop-blur-sm"
       />
 
-      <div className="no-scrollbar relative max-h-[92dvh] w-full max-w-md animate-sheet-up overflow-y-auto overscroll-contain rounded-t-3xl border-t border-line bg-surface pb-[calc(env(safe-area-inset-bottom)+1rem)]">
+      <div
+        ref={dialogRef}
+        className="no-scrollbar relative max-h-[92dvh] w-full max-w-md animate-sheet-up overflow-y-auto overscroll-contain rounded-t-3xl border-t border-line bg-surface pb-[calc(env(safe-area-inset-bottom)+1rem)]"
+      >
         <SeriesSheetHeader title={series.title} complete={complete} onClose={handleClose} />
 
         <div className="px-4 pt-4">

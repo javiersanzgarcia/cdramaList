@@ -4,6 +4,7 @@ import type { Series } from '@/features/series/types'
 import type { SeriesCollection } from '@/features/library/types'
 import { useAppStore } from '@/store/appStore'
 import { useSheet } from '@/hooks/useSheet'
+import { useDialogFocus } from '@/hooks/useDialogFocus'
 import * as Icon from '@/components/Icons'
 import { UI_LABELS } from '@/utils/constants'
 import { t } from '@/i18n'
@@ -22,6 +23,7 @@ export const CollectionManagerSheet: React.FC<CollectionManagerSheetProps> = ({
   const [name, setName] = useState('')
   const [expandedId, setExpandedId] = useState<string | null>(null)
   useSheet(onClose)
+  const dialogRef = useDialogFocus<HTMLDivElement>()
 
   const activeCollections = collections.filter((collection) => !collection.deletedAt)
 
@@ -91,7 +93,10 @@ export const CollectionManagerSheet: React.FC<CollectionManagerSheetProps> = ({
         aria-label={UI_LABELS.close}
         className="absolute inset-0 animate-fade-in bg-overlay/70 backdrop-blur-sm"
       />
-      <div className="no-scrollbar relative max-h-[92dvh] w-full max-w-md animate-sheet-up overflow-y-auto rounded-t-3xl border-t border-line bg-surface pb-[calc(env(safe-area-inset-bottom)+1rem)]">
+      <div
+        ref={dialogRef}
+        className="no-scrollbar relative max-h-[92dvh] w-full max-w-md animate-sheet-up overflow-y-auto rounded-t-3xl border-t border-line bg-surface pb-[calc(env(safe-area-inset-bottom)+1rem)]"
+      >
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-surface/95 px-4 py-3 backdrop-blur-xl">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-bright">

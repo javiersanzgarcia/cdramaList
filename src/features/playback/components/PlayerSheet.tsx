@@ -8,6 +8,7 @@ import { PlayerNotices } from '@/features/playback/components/PlayerNotices'
 import { PlayerPartsList } from '@/features/playback/components/PlayerPartsList'
 import { YouTubePlayer } from '@/features/playback/components/YouTubePlayer'
 import { usePlayerSheet } from '@/features/playback/hooks/usePlayerSheet'
+import { useDialogFocus } from '@/hooks/useDialogFocus'
 import type { PartMetaPatch, Series } from '@/features/series/types'
 import { t } from '@/i18n'
 
@@ -62,11 +63,13 @@ export const PlayerSheet: React.FC<PlayerSheetProps> = ({
     onUpdatePartMeta,
     onFillDurations
   })
+  const dialogRef = useDialogFocus<HTMLDivElement>({ active: Boolean(part) })
 
   if (!part) return null
 
   return (
     <div
+      ref={dialogRef}
       className="fixed inset-0 z-50 overflow-y-auto bg-canvas"
       role="dialog"
       aria-modal="true"

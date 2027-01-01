@@ -1,6 +1,8 @@
 import type React from 'react'
+import { useRef } from 'react'
 import type { Series } from '@/features/series/types'
 import { useSeriesCover } from '@/features/series/hooks/useSeriesCover'
+import { useDialogFocus } from '@/hooks/useDialogFocus'
 import * as Icon from '@/components/Icons'
 import { UI_LABELS } from '@/utils/constants'
 import { t } from '@/i18n'
@@ -31,6 +33,11 @@ export const SeriesCover: React.FC<SeriesCoverProps> = ({
     closeCover,
     selectCover
   } = useSeriesCover({ series, onSetThumbnail })
+  const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const lightboxRef = useDialogFocus<HTMLDivElement>({
+    active: coverOpen && Boolean(series.thumbnail),
+    initialFocusRef: closeButtonRef
+  })
 
   return (
     <>
@@ -181,6 +188,7 @@ export const SeriesCover: React.FC<SeriesCoverProps> = ({
 
       {coverOpen && series.thumbnail && (
         <div
+          ref={lightboxRef}
           className="fixed inset-0 z-60 flex items-center justify-center bg-overlay/90 p-0 sm:p-4"
           role="dialog"
           aria-modal="true"
@@ -193,6 +201,7 @@ export const SeriesCover: React.FC<SeriesCoverProps> = ({
             className="absolute inset-0"
           />
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={closeCover}
             aria-label={UI_LABELS.close}

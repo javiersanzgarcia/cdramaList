@@ -4,6 +4,7 @@ import type { FormEvent } from 'react'
 import { normalizeTagName } from '@/features/tags/services/tags'
 import { MAX_TAG_NAME_LENGTH } from '@/features/tags/services/constants'
 import { useSheet } from '@/hooks/useSheet'
+import { useDialogFocus } from '@/hooks/useDialogFocus'
 import type { Tag } from '@/features/tags/types'
 import * as Icon from '@/components/Icons'
 import { UI_LABELS } from '@/utils/constants'
@@ -32,6 +33,7 @@ export const TagManagerSheet: React.FC<TagManagerSheetProps> = ({
   const [editDraft, setEditDraft] = useState('')
   const [confirmingDelete, setConfirmingDelete] = useState<string | null>(null)
   useSheet(onClose)
+  const dialogRef = useDialogFocus<HTMLDivElement>()
 
   const activeTags = tags.filter((tag) => !tag.deletedAt)
 
@@ -100,7 +102,10 @@ export const TagManagerSheet: React.FC<TagManagerSheetProps> = ({
         className="absolute inset-0 animate-fade-in bg-overlay/70 backdrop-blur-sm"
       />
 
-      <div className="no-scrollbar relative max-h-[92dvh] w-full max-w-md animate-sheet-up overflow-y-auto overscroll-contain rounded-t-3xl border-t border-line bg-surface pb-[calc(env(safe-area-inset-bottom)+1rem)]">
+      <div
+        ref={dialogRef}
+        className="no-scrollbar relative max-h-[92dvh] w-full max-w-md animate-sheet-up overflow-y-auto overscroll-contain rounded-t-3xl border-t border-line bg-surface pb-[calc(env(safe-area-inset-bottom)+1rem)]"
+      >
         <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-line/80 bg-surface/95 px-4 py-3 backdrop-blur-xl">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-brand-bright">
