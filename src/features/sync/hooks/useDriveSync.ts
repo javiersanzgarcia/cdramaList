@@ -42,10 +42,7 @@ import {
   setYouTubeUsage
 } from '@/features/discovery/services/youtubeUsage'
 import type { YouTubeUsage } from '@/features/discovery/types'
-import {
-  hasDriveConflict,
-  summarizeDriveConflict
-} from '@/features/sync/services/driveConflict'
+import { hasDriveConflict } from '@/features/sync/services/driveConflict'
 import { recordDiagnostic } from '@/features/diagnostics/services/diagnostics'
 import { t } from '@/i18n'
 
@@ -197,6 +194,7 @@ export function useDriveSync({
 
         const baseSeries = lastSyncedSeriesRef.current
         const baseTags = lastSyncedTagsRef.current
+        let autoMergedConflict = false
         if (remote && baseSeries) {
           if (
             hasDriveConflict(
@@ -211,44 +209,7 @@ export function useDriveSync({
               lastSyncedCollectionsRef.current ?? []
             )
           ) {
-            const mergedPreview = pruneSeriesTags(
-              mergeSeriesCollections(local, remote.series, baseSeries),
-              mergedTags
-            )
-            pendingConflictRef.current = {
-              token,
-              fileId: remote.fileId,
-              mergedSeries: mergedPreview,
-              mergedTags,
-              localSeries: local,
-              localTags,
-              remoteSeries: remote.series,
-              remoteTags: remote.tags,
-              localCollections,
-              remoteCollections: remote.collections ?? [],
-              mergedCollections
-            }
-            setConflict(
-              summarizeDriveConflict(
-                local,
-                localTags,
-                remote.series,
-                remote.tags,
-                mergedPreview,
-                mergedTags,
-                localCollections,
-                remote.collections ?? [],
-                mergedCollections
-              )
-            )
-            connectedRef.current = true
-            setConnected(true)
-            setStatus('synced')
-            setMessage({
-              kind: 'info',
-              text: t('sync.conflict.detected')
-            })
-            return false
+            autoMergedConflict = true
           }
         }
 
@@ -328,6 +289,9 @@ export function useDriveSync({
 
         if (!silent) {
           const notes: string[] = []
+          if (autoMergedConflict) {
+            notes.push('Se combinaron cambios de este dispositivo y de Google Drive.')
+          }
           if (autoTaggedCount > 0) {
             notes.push(
               `Se autoetiquetaron ${autoTaggedCount} ${autoTaggedCount === 1 ? 'serie pendiente' : 'series pendientes'}.`
@@ -345,7 +309,7 @@ export function useDriveSync({
           }
           const cleanupNote = notes.length > 0 ? ` ${notes.join(' ')}` : ''
           setMessage({
-            kind: 'ok',
+            kind: autoMergedConflict ? 'info' : 'ok',
             text: remote
               ? `Sincronizadas ${merged.filter((item) => !item.deletedAt).length} series con Google Drive.${cleanupNote}`
               : `Subidas ${merged.filter((item) => !item.deletedAt).length} series a Google Drive.${cleanupNote}`

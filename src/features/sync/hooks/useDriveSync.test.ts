@@ -73,7 +73,7 @@ describe('useDriveSync', () => {
     })
   })
 
-  it('detiene la sincronización ante divergencia y permite resolverla combinando', async () => {
+  it('combina automáticamente cuando hay cambios locales y remotos a la vez', async () => {
     const base = makeSeries('s1', 'Original')
     const local = makeSeries('s1', 'Local')
     const remote = makeSeries('s1', 'Drive')
@@ -109,26 +109,10 @@ describe('useDriveSync', () => {
     vi.mocked(pushToDrive).mockClear()
 
     await act(async () => {
-      await expect(result.current.syncNow([local], [])).resolves.toBe(false)
+      await expect(result.current.syncNow([local], [])).resolves.toBe(true)
     })
 
-    expect(result.current.conflict).toEqual({
-      localSeries: 1,
-      remoteSeries: 1,
-      combinedSeries: 1,
-      localTags: 0,
-      remoteTags: 0,
-      combinedTags: 0,
-      localCollections: 0,
-      remoteCollections: 0,
-      combinedCollections: 0
-    })
-    expect(pushToDrive).not.toHaveBeenCalled()
-
-    await act(async () => {
-      await result.current.resolveConflict('merge')
-    })
-
+    expect(result.current.conflict).toBeNull()
     expect(pushToDrive).toHaveBeenCalledWith(
       'token',
       expect.arrayContaining([expect.objectContaining({ id: 's1' })]),
@@ -138,7 +122,7 @@ describe('useDriveSync', () => {
       false,
       expect.objectContaining({ count: expect.any(Number), day: expect.any(String) })
     )
-    expect(result.current.conflict).toBeNull()
-    expect(currentSeries).toHaveLength(1)
+    expect(result.current.message?.kind).toBe('info')
+    expect(result.current.message?.text).toContain('Sincronizadas')
   })
 })

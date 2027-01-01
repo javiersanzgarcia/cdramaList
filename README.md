@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.40.2
+
+- **Menos conflictos de sincronización en móvil.** Cuando el dispositivo local y Google Drive han cambiado a la vez, la app combina los cambios automáticamente (series, etiquetas y colecciones) en lugar de bloquear la sincronización con un conflicto manual. El mensaje de sincronización indica cuándo se ha hecho esa combinación.
+
 ## Novedades de la 1.40.1
 
 - **Corregidos los errores en la revisión masiva de favoritas.** El Worker proxy ahora admite `commentThreads` y `channelSections` (antes devolvía «Petición no válida» a esas llamadas) y eleva su límite interno a 600 peticiones por IP y minuto. La app espacia las series de un lote 250 ms y reintenta automáticamente las respuestas 429/503 transitorias respetando `Retry-After`, sin confundirlas con el agotamiento de cuota diaria. **Importante:** hay que redesplegar `cloudflare/youtube-proxy` para que el Worker aplicue los nuevos endpoints y límite.
