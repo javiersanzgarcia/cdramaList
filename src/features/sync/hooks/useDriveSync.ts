@@ -314,29 +314,32 @@ export function useDriveSync({
         if (!silent) {
           const notes: string[] = []
           if (autoMergedConflict) {
-            notes.push('Se combinaron cambios de este dispositivo y de Google Drive.')
+            notes.push(t('sync.auto_merged'))
           }
           if (autoTaggedCount > 0) {
-            notes.push(
-              `Se autoetiquetaron ${autoTaggedCount} ${autoTaggedCount === 1 ? 'serie pendiente' : 'series pendientes'}.`
-            )
+            notes.push(t('sync.cleanup.auto_tagged', { count: autoTaggedCount }))
           }
           if (removedUnavailable > 0) {
-            notes.push(
-              `Se eliminaron ${removedUnavailable} ${removedUnavailable === 1 ? 'serie cuyos vídeos ya no están disponibles' : 'series cuyos vídeos ya no están disponibles'}.`
-            )
+            notes.push(t('sync.cleanup.removed_series', { count: removedUnavailable }))
           }
           if (markedUnavailableParts > 0) {
-            notes.push(
-              `Se marcaron ${markedUnavailableParts} ${markedUnavailableParts === 1 ? 'parte no disponible' : 'partes no disponibles'}.`
-            )
+            notes.push(t('sync.cleanup.marked_parts', { count: markedUnavailableParts }))
           }
-          const cleanupNote = notes.length > 0 ? ` ${notes.join(' ')}` : ''
+          const cleanupNote =
+            notes.length > 0
+              ? ` ${t('sync.cleanup.note_suffix', { notes: notes.join(' ') })}`
+              : ''
           setMessage({
             kind: autoMergedConflict ? 'info' : 'ok',
-            text: remote
-              ? `Sincronizadas ${merged.filter((item) => !item.deletedAt).length} series con Google Drive.${cleanupNote}`
-              : `Subidas ${merged.filter((item) => !item.deletedAt).length} series a Google Drive.${cleanupNote}`
+            text: t(
+              remote
+                ? 'sync.sync_success_remote_other'
+                : 'sync.sync_success_upload_other',
+              {
+                count: merged.filter((item) => !item.deletedAt).length,
+                cleanup_note: cleanupNote
+              }
+            )
           })
         }
 

@@ -191,7 +191,9 @@ export async function analyzeSeriesUpdateSemantic({
         : t('discovery.series_update_semantic.unknown_error')
     const safeDetail = detail.slice(0, SERIES_UPDATE_MAX_ERROR_LENGTH)
     warnings.push(
-      `No se pudo analizar la similitud semántica (${safeDetail}); se usarán las coincidencias habituales.`
+      t('discovery.series_update_semantic.analysis_failed_warning', {
+        detail: safeDetail
+      })
     )
   }
 

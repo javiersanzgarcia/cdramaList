@@ -36,7 +36,9 @@ export const CandidateCard: React.FC<CandidateCardProps> = ({
           href={`https://www.youtube.com/watch?v=${candidate.videoId}`}
           target="_blank"
           rel="noreferrer"
-          aria-label={`Abrir ${candidate.title} en YouTube`}
+          aria-label={t('series.candidate.open_on_youtube_aria', {
+            title: candidate.title
+          })}
           className="relative aspect-video w-24 shrink-0 overflow-hidden rounded-lg bg-surface"
         >
           {candidate.thumbnail && (
@@ -71,15 +73,15 @@ export const CandidateCard: React.FC<CandidateCardProps> = ({
               </span>
             )}
             {candidate.source === 'search' && (
-              <span className="shrink-0">· Fuera del canal</span>
+              <span className="shrink-0">{t('series.candidate.source_outside_channel')}</span>
             )}
             {candidate.matchedBy === 'description' && (
-              <span className="shrink-0">· Por descripción</span>
+              <span className="shrink-0">{t('series.candidate.matched_by_description')}</span>
             )}
           </p>
           {candidate.descriptionTitle && (
             <p className="mt-0.5 break-words text-[10px] leading-snug text-warning-softer/70">
-              Título en la descripción:{' '}
+              {t('series.candidate.description_title_label')}{' '}
               <span className="font-medium">{candidate.descriptionTitle}</span>
             </p>
           )}
@@ -95,7 +97,7 @@ export const CandidateCard: React.FC<CandidateCardProps> = ({
                 min={1}
                 value={number}
                 onChange={(event) => onNumberChange(event.target.value.replace(/[^\d]/g, ''))}
-                aria-label={`Número de capítulo para ${candidate.title}`}
+                aria-label={t('series.candidate.number_aria', { title: candidate.title })}
                 className="w-14 rounded-lg border border-line-strong bg-surface px-2 py-1 text-center text-xs font-semibold text-ink outline-none focus:border-brand"
               />
             </label>
@@ -114,7 +116,7 @@ export const CandidateCard: React.FC<CandidateCardProps> = ({
             </button>
 
             <span className="ml-auto rounded-full bg-surface-raised px-1.5 py-0.5 text-[9px] font-semibold text-ink-muted">
-              {candidate.score}% afinidad
+              {t('series.candidate.affinity', { score: candidate.score })}
             </span>
           </div>
         </div>

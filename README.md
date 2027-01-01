@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.40.9
+
+- **Textos de UI movidos a i18n.** `CandidateCard`, `SettingsInstallCard`, `AccountSyncSection`, `useDriveSync` y `seriesUpdateSemantic` usan ahora las claves compartidas de `src/i18n/es.json`; se añade la clave `sync.auto_merged` para el aviso de combinación automática.
+
 ## Novedades de la 1.40.8
 
 - **Un icono por archivo.** Los 40 iconos de `components/icons` pasan a vivir en archivos individuales y `Icons.tsx` queda como barrel de exportaciones, manteniendo las mismas importaciones.

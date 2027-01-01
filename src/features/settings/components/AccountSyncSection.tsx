@@ -22,11 +22,17 @@ export const AccountSyncSection: React.FC<AccountSyncSectionProps> = ({
   const lastCleanup = formatDateTime(drive.lastCleanupAt ?? undefined)
   const cleanupResult = drive.lastCleanupResult
   const cleanupText = cleanupResult
-    ? `${cleanupResult.removedSeries} ${cleanupResult.removedSeries === 1 ? 'serie eliminada' : 'series eliminadas'}${
-        cleanupResult.unavailableParts > 0
-          ? `, ${cleanupResult.unavailableParts} ${cleanupResult.unavailableParts === 1 ? 'parte marcada como no disponible' : 'partes marcadas como no disponibles'}`
-          : ''
-      }`
+    ? t('settings.sync.cleanup_result', {
+        series_removed: t('settings.sync.cleanup_series_removed', {
+          count: cleanupResult.removedSeries
+        }),
+        parts_suffix:
+          cleanupResult.unavailableParts > 0
+            ? `, ${t('settings.sync.cleanup_parts_unavailable', {
+                count: cleanupResult.unavailableParts
+              })}`
+            : ''
+      })
     : null
 
   const statusLabel = busy
@@ -67,8 +73,7 @@ export const AccountSyncSection: React.FC<AccountSyncSectionProps> = ({
             </span>
           </div>
           <p className="mt-1 text-xs leading-relaxed text-ink-subtle">
-            Tus series se guardan en <span className="text-ink-soft">cdramalist.json</span>{' '}
-            dentro de la carpeta privada de la app en tu Drive.
+            {t('settings.sync.description')}
           </p>
         </div>
       </div>
@@ -98,12 +103,15 @@ export const AccountSyncSection: React.FC<AccountSyncSectionProps> = ({
             </p>
             <p className="mt-1 text-[11px] text-ink-faint">
               {lastSync
-                ? `Última sincronización: ${lastSync}`
+                ? t('settings.sync.last_sync', { datetime: lastSync })
                 : t('settings.sync.never_synced')}
             </p>
             <p className="mt-1 text-[11px] text-ink-faint">
               {lastCleanup
-                ? `Última comprobación de vídeos: ${lastCleanup}${cleanupText ? ` (${cleanupText})` : ''}`
+                ? t('settings.sync.last_cleanup', {
+                    datetime: lastCleanup,
+                    result_suffix: cleanupText ? ` (${cleanupText})` : ''
+                  })
                 : t('settings.sync.never_cleaned')}
             </p>
           </div>
@@ -149,9 +157,7 @@ export const AccountSyncSection: React.FC<AccountSyncSectionProps> = ({
                     {t('settings.sync.conflict.column_local')}
                   </p>
                   <p className="text-ink-subtle">
-                    {drive.conflict.localSeries} series · {drive.conflict.localTags} etiquetas
-                    {' · '}
-                    {drive.conflict.localCollections} colecciones
+                    {t('settings.sync.count.series_other', { count: drive.conflict.localSeries })} · {t('settings.sync.count.tags_other', { count: drive.conflict.localTags })} · {t('settings.sync.count.collections_other', { count: drive.conflict.localCollections })}
                   </p>
                 </div>
                 <div className="rounded-xl bg-canvas/60 p-2">
@@ -159,10 +165,7 @@ export const AccountSyncSection: React.FC<AccountSyncSectionProps> = ({
                     {t('settings.sync.conflict.column_drive')}
                   </p>
                   <p className="text-ink-subtle">
-                    {drive.conflict.remoteSeries} series · {drive.conflict.remoteTags}{' '}
-                    etiquetas
-                    {' · '}
-                    {drive.conflict.remoteCollections} colecciones
+                    {t('settings.sync.count.series_other', { count: drive.conflict.remoteSeries })} · {t('settings.sync.count.tags_other', { count: drive.conflict.remoteTags })} · {t('settings.sync.count.collections_other', { count: drive.conflict.remoteCollections })}
                   </p>
                 </div>
                 <div className="rounded-xl bg-canvas/60 p-2">
@@ -170,10 +173,7 @@ export const AccountSyncSection: React.FC<AccountSyncSectionProps> = ({
                     {t('settings.sync.conflict.column_combined')}
                   </p>
                   <p className="text-ink-subtle">
-                    {drive.conflict.combinedSeries} series · {drive.conflict.combinedTags}{' '}
-                    etiquetas
-                    {' · '}
-                    {drive.conflict.combinedCollections} colecciones
+                    {t('settings.sync.count.series_other', { count: drive.conflict.combinedSeries })} · {t('settings.sync.count.tags_other', { count: drive.conflict.combinedTags })} · {t('settings.sync.count.collections_other', { count: drive.conflict.combinedCollections })}
                   </p>
                 </div>
               </div>

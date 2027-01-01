@@ -31,9 +31,7 @@ export const SettingsInstallCard: React.FC<SettingsInstallCardProps> = ({
         </>
       ) : (
         <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-          Abre el menú del navegador y elige{' '}
-          <span className="font-medium text-ink-strong">«Añadir a pantalla de inicio»</span>{' '}
-          para usar la app como una aplicación nativa.
+          {t('settings.install.fallback')}
         </p>
       )}
     </section>

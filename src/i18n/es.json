@@ -873,6 +873,7 @@
     }
   },
   "sync": {
+    "auto_merged": "Se combinaron cambios de este dispositivo y de Google Drive.",
     "auth": {
       "account_mismatch": "La cuenta de Google no coincide con la cuenta conectada. Vuelve a iniciar sesión con la cuenta correcta.",
       "missing_client_id": "Falta configurar el Client ID de Google."
