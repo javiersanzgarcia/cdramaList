@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.40.4
+
+- **Agente React definido para OpenCode.** Se añade `.opencode/agents/react-developer.md` para poder usar la guía de desarrollo React + TypeScript como agente de OpenCode.
+
 ## Novedades de la 1.40.3
 
 - **Sincronización más estable en móvil tras recargar la app.** La base de la última sincronización (series, etiquetas y colecciones) se guarda en local para que el merge automático funcione también después de cerrar o recargar la PWA. Esto evita mezclas incorrectas cuando se sincroniza desde un dispositivo que había quedado con una sesión antigua.
