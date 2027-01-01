@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.40.5
+
+- **Componentes grandes divididos en subcomponentes.** `ListView`, `SeriesPartsList`, `SeriesRefreshPanel`, `SeriesSheet`, `PlayerSheet` y `SettingsDataCard` pasan a estar por debajo de 300 líneas extrayendo piezas reutilizables, sin cambios de comportamiento.
+
 ## Novedades de la 1.40.4
 
 - **Agente React definido para OpenCode.** Se añade `.opencode/agents/react-developer.md` para poder usar la guía de desarrollo React + TypeScript como agente de OpenCode.

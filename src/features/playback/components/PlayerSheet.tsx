@@ -9,11 +9,12 @@ import {
 } from '@/features/series/services/series'
 import { fetchVideoMeta } from '@/features/discovery/services/youtubeApi'
 import { useSheet } from '@/hooks/useSheet'
-import * as Icon from '@/components/Icons'
 import { YOUTUBE_WATCH_URL } from '@/features/playback/services/constants'
 import { PlayerControls } from '@/features/playback/components/PlayerControls'
+import { PlayerCurrentPart } from '@/features/playback/components/PlayerCurrentPart'
 import { PlayerDescription } from '@/features/playback/components/PlayerDescription'
 import { PlayerHeader } from '@/features/playback/components/PlayerHeader'
+import { PlayerNotices } from '@/features/playback/components/PlayerNotices'
 import { PlayerPartsList } from '@/features/playback/components/PlayerPartsList'
 import {
   YouTubePlayer,
@@ -205,76 +206,23 @@ export const PlayerSheet: React.FC<PlayerSheetProps> = ({
         />
 
         <div className="px-4 pt-3">
-          {playerError && (
-            <div className="mb-3 flex items-start gap-2 rounded-2xl border border-warning/20 bg-warning/5 px-3 py-2.5 text-[11px] leading-relaxed text-warning-softer/85">
-              <Icon.Info className="mt-0.5 size-4 shrink-0" />
-              <span>
-                Este vídeo no se puede reproducir aquí (puede tener restricciones).{' '}
-                <a
-                  href={watchUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="font-semibold underline underline-offset-2"
-                >
-                  {t('playback.player.open_in_youtube')}
-                </a>
-                .
-              </span>
-            </div>
-          )}
+          <PlayerNotices
+            playerError={playerError}
+            watchUrl={watchUrl}
+            endedCurrent={endedVideoId === part.videoId}
+            hasNext={hasNext}
+            autoNext={autoNext}
+            complete={complete}
+            onNextPart={() => goTo(safeIndex + 1, false)}
+          />
 
-          {endedVideoId === part.videoId && !hasNext && (
-            <div className="mb-3 flex items-center gap-2 rounded-2xl border border-success/20 bg-success/10 px-3 py-2.5 text-[11px] font-medium text-success-soft">
-              <Icon.Check className="size-4 shrink-0" />
-              {t('playback.player.ended_no_next')}
-            </div>
-          )}
-
-          {endedVideoId === part.videoId && hasNext && !autoNext && (
-            <div className="mb-3 flex items-center justify-between gap-3 rounded-2xl border border-brand/20 bg-brand/10 px-3 py-2.5 text-[11px] text-brand-softer">
-              <span className="font-medium">{t('playback.player.part_ended')}</span>
-              <button
-                type="button"
-                onClick={() => goTo(safeIndex + 1, false)}
-                className="shrink-0 rounded-full bg-brand px-3 py-1.5 font-semibold text-ink-bright transition hover:bg-brand-bright active:scale-95"
-              >
-                {t('playback.player.next_part')}
-              </button>
-            </div>
-          )}
-
-          {complete && !(endedVideoId === part.videoId && !hasNext) && (
-            <div className="mb-3 flex items-center gap-2 rounded-2xl border border-success/20 bg-success/5 px-3 py-2.5 text-[11px] font-medium text-success-softer/90">
-              <Icon.Check className="size-4 shrink-0" />
-              {t('playback.player.all_completed')}
-            </div>
-          )}
-
-          <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-brand-soft">
-                {partLabel(part, safeIndex)}
-                {duration && <span className="ml-1.5 text-ink-subtle">· {duration}</span>}
-              </p>
-              <h2 className="mt-1 text-base font-semibold leading-snug text-ink">
-                {part.title}
-              </h2>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => onSetWatched(series.id, part.videoId, !watched)}
-              aria-pressed={watched}
-              className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-2 text-[11px] font-semibold transition active:scale-95 ${
-                watched
-                  ? 'border-success/30 bg-success/10 text-success-soft'
-                  : 'border-line bg-surface text-ink-muted hover:text-ink-strong'
-              }`}
-            >
-              <Icon.Check className="size-3.5" />
-              {watched ? t('playback.player.marked') : t('playback.player.mark_button')}
-            </button>
-          </div>
+          <PlayerCurrentPart
+            part={part}
+            index={safeIndex}
+            duration={duration}
+            watched={watched}
+            onToggleWatched={() => onSetWatched(series.id, part.videoId, !watched)}
+          />
 
           <PlayerDescription
             key={part.videoId}

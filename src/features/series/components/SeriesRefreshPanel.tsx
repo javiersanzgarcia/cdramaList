@@ -2,16 +2,15 @@ import type React from 'react'
 import { useState } from 'react'
 import {
   buildCandidateState,
-  filterCandidatesByChannel,
   parseCandidateNumber,
   validateCandidateNumber
 } from '@/features/discovery/services/candidates'
 import type { ChapterCandidate, SeriesRefreshResult } from '@/features/discovery/types'
 import type { CandidateMessage, Series } from '@/features/series/types'
-import { CandidateCard } from '@/features/series/components/CandidateCard'
-import { CandidateListControls } from '@/features/series/components/CandidateListControls'
+import { SeriesCandidatesPanel } from '@/features/series/components/SeriesCandidatesPanel'
+import { SeriesRefreshActions } from '@/features/series/components/SeriesRefreshActions'
+import { SeriesRefreshNotice } from '@/features/series/components/SeriesRefreshNotice'
 import { CANDIDATES_PER_PAGE } from '@/features/discovery/services/constants'
-import * as Icon from '@/components/Icons'
 import { t } from '@/i18n'
 
 interface SeriesRefreshPanelProps {
@@ -203,139 +202,49 @@ export const SeriesRefreshPanel: React.FC<SeriesRefreshPanelProps> = ({
         timeStyle: 'short'
       })
     : null
-  const filteredCandidates = onlyThisChannel
-    ? filterCandidatesByChannel(candidates, {
-        channelId: series.channelId,
-        channelTitle: series.channelTitle
-      })
-    : candidates
-  const visibleCandidates = filteredCandidates.slice(0, visibleCount)
 
   return (
     <div className="space-y-2">
-      <button
-        type="button"
-        onClick={() => void handleRefresh(false)}
-        disabled={refreshing}
-        className="flex w-full items-center justify-center gap-2 rounded-2xl border border-brand/30 bg-brand/10 px-4 py-3 text-sm font-semibold text-brand-softer transition hover:border-brand/50 hover:bg-brand/15 hover:text-ink-bright active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        <Icon.RefreshCw
-          className={`size-4 ${refreshing && !deepRefresh ? 'animate-spin' : ''}`}
-        />
-        {refreshing && !deepRefresh
-          ? t('series.refresh.searching')
-          : t('series.refresh.action')}
-      </button>
+      <SeriesRefreshActions
+        refreshing={refreshing}
+        deepRefresh={deepRefresh}
+        lastRefreshLabel={lastRefreshLabel}
+        semanticConfigured={semanticConfigured}
+        onRefresh={(deep) => void handleRefresh(deep)}
+      />
 
-      <button
-        type="button"
-        onClick={() => void handleRefresh(true)}
-        disabled={refreshing}
-        className="flex w-full items-center justify-center gap-2 rounded-2xl border border-line-strong bg-canvas/50 px-4 py-2.5 text-xs font-semibold text-ink-soft transition hover:border-brand/40 hover:text-ink-bright active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        <Icon.Search className={`size-4 ${refreshing && deepRefresh ? 'animate-pulse' : ''}`} />
-        {refreshing && deepRefresh
-          ? t('series.refresh.deep_searching')
-          : t('series.refresh.deep_action')}
-      </button>
-      <p className="px-1 text-[11px] leading-relaxed text-ink-faint">
-        {t('series.refresh.deep_hint')}
-      </p>
-
-      {lastRefreshLabel && (
-        <p className="px-1 text-[11px] leading-relaxed text-ink-faint">
-          {t('series.refresh.last_auto_review', { date: lastRefreshLabel })}
-        </p>
-      )}
-
-
-      {!semanticConfigured && (
-        <p className="text-[11px] leading-relaxed text-ink-subtle">
-          {t('series.refresh.semantic_disabled')}
-        </p>
-      )}
-
-      {refreshMessage && (
-        <p
-          className={`rounded-2xl border px-3 py-2 text-[11px] leading-relaxed ${
-            refreshMessage.kind === 'error'
-              ? 'border-brand/20 bg-brand/10 text-brand-softer'
-              : refreshMessage.kind === 'ok'
-                ? 'border-success/20 bg-success/10 text-success-softer'
-                : 'border-line-strong bg-canvas/60 text-ink-soft'
-          }`}
-        >
-          {refreshMessage.text}
-        </p>
-      )}
+      {refreshMessage && <SeriesRefreshNotice kind={refreshMessage.kind} text={refreshMessage.text} />}
 
       {candidates.length > 0 && (
-        <div className="rounded-2xl border border-warning/20 bg-warning/5 p-3">
-          <div className="flex items-start gap-2">
-            <Icon.Sparkles className="mt-0.5 size-4 shrink-0 text-warning-soft" />
-            <div className="min-w-0">
-              <p className="text-xs font-semibold text-warning-softest">
-                {t('series.refresh.candidates_title', { count: filteredCandidates.length })}
-              </p>
-              <p className="mt-0.5 text-[11px] leading-relaxed text-warning-softer/70">
-                {t('series.refresh.candidates_help')}
-              </p>
-            </div>
-          </div>
-
-          <CandidateListControls
-            total={filteredCandidates.length}
-            visibleCount={visibleCount}
-            onlyThisChannel={onlyThisChannel}
-            onToggleOnlyThisChannel={() => setOnlyThisChannel((current) => !current)}
-            onLoadMore={() => setVisibleCount((current) => current + CANDIDATES_PER_PAGE)}
-          />
-
-          {filteredCandidates.length === 0 ? (
-            <p className="mt-2 text-[11px] text-warning-softer">
-              {t('discovery.candidates.filter_empty')}
-            </p>
-          ) : (
-            <ul className="mt-2 space-y-2">
-              {visibleCandidates.map((candidate) => (
-                <CandidateCard
-                  key={candidate.videoId}
-                  candidate={candidate}
-                  number={candidateNumbers[candidate.videoId] ?? ''}
-                  isFinal={Boolean(candidateFinal[candidate.videoId] ?? candidate.isFinal)}
-                  adding={addingCandidateId === candidate.videoId}
-                  busy={addingCandidateId !== null}
-                  onNumberChange={(value) =>
-                    setCandidateNumbers((current) => ({
-                      ...current,
-                      [candidate.videoId]: value
-                    }))
-                  }
-                  onToggleFinal={() =>
-                    setCandidateFinal((current) => ({
-                      ...current,
-                      [candidate.videoId]: !(current[candidate.videoId] ?? candidate.isFinal)
-                    }))
-                  }
-                  onAdd={() => void handleAddCandidate(candidate)}
-                  onDiscard={() => discardCandidate(candidate.videoId)}
-                />
-              ))}
-            </ul>
-          )}
-        </div>
+        <SeriesCandidatesPanel
+          series={series}
+          candidates={candidates}
+          candidateNumbers={candidateNumbers}
+          candidateFinal={candidateFinal}
+          addingCandidateId={addingCandidateId}
+          visibleCount={visibleCount}
+          onlyThisChannel={onlyThisChannel}
+          onToggleOnlyThisChannel={() => setOnlyThisChannel((current) => !current)}
+          onLoadMore={() => setVisibleCount((current) => current + CANDIDATES_PER_PAGE)}
+          onNumberChange={(videoId, value) =>
+            setCandidateNumbers((current) => ({
+              ...current,
+              [videoId]: value
+            }))
+          }
+          onToggleFinal={(videoId, fallbackFinal) =>
+            setCandidateFinal((current) => ({
+              ...current,
+              [videoId]: !(current[videoId] ?? fallbackFinal)
+            }))
+          }
+          onAdd={(candidate) => void handleAddCandidate(candidate)}
+          onDiscard={discardCandidate}
+        />
       )}
 
       {candidateMessage && (
-        <p
-          className={`rounded-2xl border px-3 py-2 text-[11px] leading-relaxed ${
-            candidateMessage.kind === 'error'
-              ? 'border-brand/20 bg-brand/10 text-brand-softer'
-              : 'border-success/20 bg-success/10 text-success-softer'
-          }`}
-        >
-          {candidateMessage.text}
-        </p>
+        <SeriesRefreshNotice kind={candidateMessage.kind} text={candidateMessage.text} />
       )}
     </div>
   )

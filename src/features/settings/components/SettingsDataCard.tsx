@@ -2,6 +2,9 @@ import type React from 'react'
 import { useEffect, useState } from 'react'
 import * as Icon from '@/components/Icons'
 import { BackupPassphraseDialog } from '@/features/settings/components/BackupPassphraseDialog'
+import { SettingsDataFileActions } from '@/features/settings/components/SettingsDataFileActions'
+import { SettingsDataLinks } from '@/features/settings/components/SettingsDataLinks'
+import { SettingsDataSnapshotNotice } from '@/features/settings/components/SettingsDataSnapshotNotice'
 import { isEncryptedBackup } from '@/features/sync/services/backupCrypto'
 import {
   getLastLocalSnapshot,
@@ -23,12 +26,6 @@ interface SettingsDataCardProps {
   onImportEncrypted: (file: File, passphrase: string) => Promise<void>
   onUndoLastChange: () => Promise<boolean>
   onImportLinks: (text: string) => Promise<number>
-}
-
-function snapshotLabel(label: LocalSnapshot['label']): string {
-  if (label === 'import') return t('settings.data.snapshot_label.import')
-  if (label === 'restore') return t('settings.data.snapshot_label.restore')
-  return t('settings.data.snapshot_label.reset')
 }
 
 export const SettingsDataCard: React.FC<SettingsDataCardProps> = ({
@@ -165,97 +162,28 @@ export const SettingsDataCard: React.FC<SettingsDataCardProps> = ({
         </div>
       </div>
 
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        <button
-          type="button"
-          onClick={() => void onExport()}
-          className="flex items-center justify-center gap-2 rounded-2xl border border-line px-3 py-2.5 text-xs font-semibold text-ink-soft transition hover:border-line-strong hover:text-ink-bright active:scale-[0.99]"
-        >
-          <Icon.Download className="size-4" />
-          {t('settings.data.export')}
-        </button>
-        <label className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-line px-3 py-2.5 text-xs font-semibold text-ink-soft transition hover:border-line-strong hover:text-ink-bright active:scale-[0.99]">
-          <Icon.Upload className="size-4" />
-          {t('settings.data.import')}
-          <input
-            id="import-series-file"
-            name="import-series-file"
-            type="file"
-            accept="application/json,.json"
-            className="sr-only"
-            onChange={(event) => {
-              const file = event.target.files?.[0]
-              if (file) void handleImportFile(file)
-              event.target.value = ''
-            }}
-          />
-        </label>
-        <button
-          type="button"
-          onClick={() => setPassphraseMode('export')}
-          className="flex items-center justify-center gap-2 rounded-2xl border border-line px-3 py-2.5 text-xs font-semibold text-ink-soft transition hover:border-brand/40 hover:text-brand-soft active:scale-[0.99]"
-        >
-          <Icon.Key className="size-4" />
-          {t('settings.data.export_encrypted')}
-        </button>
-        <label className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border border-line px-3 py-2.5 text-xs font-semibold text-ink-soft transition hover:border-brand/40 hover:text-brand-soft active:scale-[0.99]">
-          <Icon.Key className="size-4" />
-          {t('settings.data.import_encrypted')}
-          <input
-            id="import-encrypted-series-file"
-            name="import-encrypted-series-file"
-            type="file"
-            accept="application/json,.json"
-            className="sr-only"
-            onChange={(event) => {
-              const file = event.target.files?.[0]
-              if (file) {
-                setPendingFile(file)
-                setPassphraseMode('import')
-              }
-              event.target.value = ''
-            }}
-          />
-        </label>
-      </div>
+      <SettingsDataFileActions
+        onExport={() => void onExport()}
+        onImportFile={(file) => void handleImportFile(file)}
+        onExportEncrypted={() => setPassphraseMode('export')}
+        onImportEncryptedFile={(file) => {
+          setPendingFile(file)
+          setPassphraseMode('import')
+        }}
+      />
 
       <p className="mt-2 text-[11px] leading-relaxed text-ink-faint">
         {t('settings.data.export_tip')}
       </p>
 
-      <button
-        type="button"
-        onClick={() => setLinksOpen((current) => !current)}
-        className="mt-3 flex w-full items-center justify-center gap-2 rounded-2xl border border-line px-4 py-2.5 text-xs font-semibold text-ink-soft"
-      >
-        <Icon.LinkIcon className="size-4" />
-        {t('settings.data.import_links')}
-      </button>
-
-      {linksOpen && (
-        <div className="mt-3 rounded-2xl border border-line bg-canvas/60 p-3">
-          <label className="text-[11px] font-medium text-ink-muted">
-            {t('settings.data.links_label')}
-            <textarea
-              value={linksText}
-              onChange={(event) => setLinksText(event.target.value)}
-              placeholder={
-                'https://youtube.com/watch?v=...\nhttps://youtube.com/playlist?list=...'
-              }
-              rows={4}
-              className="mt-1 w-full resize-y rounded-xl border border-line bg-surface px-3 py-2 text-xs text-ink"
-            />
-          </label>
-          <button
-            type="button"
-            onClick={() => void handleImportLinks()}
-            disabled={busy || !linksText.trim()}
-            className="mt-2 w-full rounded-xl bg-brand px-3 py-2 text-xs font-semibold text-ink-bright disabled:opacity-40"
-          >
-            {busy ? t('settings.data.importing') : t('settings.data.import_links')}
-          </button>
-        </div>
-      )}
+      <SettingsDataLinks
+        open={linksOpen}
+        text={linksText}
+        busy={busy}
+        onToggle={() => setLinksOpen((current) => !current)}
+        onChange={setLinksText}
+        onImport={() => void handleImportLinks()}
+      />
 
       <button
         type="button"
@@ -276,25 +204,11 @@ export const SettingsDataCard: React.FC<SettingsDataCardProps> = ({
       </button>
 
       {lastSnapshot && (
-        <div className="mt-3 rounded-2xl border border-brand/20 bg-brand/5 p-3">
-          <p className="text-[11px] leading-relaxed text-ink-muted">
-            Copia local guardada antes de la última {snapshotLabel(lastSnapshot.label)} (
-            {new Date(lastSnapshot.createdAt).toLocaleString('es-ES', {
-              dateStyle: 'short',
-              timeStyle: 'short'
-            })}
-            ).
-          </p>
-          <button
-            type="button"
-            onClick={() => void handleUndo()}
-            disabled={busy}
-            className="mt-2 flex w-full items-center justify-center gap-2 rounded-2xl bg-brand/15 px-4 py-2.5 text-xs font-semibold text-brand-softer transition hover:bg-brand/25 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            <Icon.RotateCcw className="size-4" />
-            Deshacer última {snapshotLabel(lastSnapshot.label)}
-          </button>
-        </div>
+        <SettingsDataSnapshotNotice
+          snapshot={lastSnapshot}
+          busy={busy}
+          onUndo={() => void handleUndo()}
+        />
       )}
 
       {passphraseMode && (

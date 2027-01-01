@@ -2,7 +2,6 @@ import type React from 'react'
 import { useEffect, useRef, useState } from 'react'
 import type { ChapterCandidate, SeriesRefreshResult } from '@/features/discovery/types'
 import {
-  collectSeriesChannels,
   isSeriesComplete,
   progressPercent,
   seriesStatus,
@@ -10,25 +9,20 @@ import {
 } from '@/features/series/services/series'
 import type { Series, SeriesOriginCountry, SeriesStatus } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
-import { formatDate, formatDuration } from '@/utils/format'
 import { useSheet } from '@/hooks/useSheet'
 import { SeriesAliasesEditor } from '@/features/series/components/SeriesAliasesEditor'
-import { SeriesCover } from '@/features/series/components/SeriesCover'
 import { SeriesFooterActions } from '@/features/series/components/SeriesFooterActions'
-import { SeriesMeta } from '@/features/series/components/SeriesMeta'
 import { SeriesPersonalNote } from '@/features/series/components/SeriesPersonalNote'
 import { SeriesPartsList } from '@/features/series/components/SeriesPartsList'
-import { SeriesPlaybackBar } from '@/features/series/components/SeriesPlaybackBar'
 import { SeriesRefreshPanel } from '@/features/series/components/SeriesRefreshPanel'
 import { SeriesReviewNotice } from '@/features/series/components/SeriesReviewNotice'
+import { SeriesSheetDetails } from '@/features/series/components/SeriesSheetDetails'
 import { SeriesSheetHeader } from '@/features/series/components/SeriesSheetHeader'
-import { SeriesStats } from '@/features/series/components/SeriesStats'
 import { SeriesTitleEditor } from '@/features/series/components/SeriesTitleEditor'
 import { SimilarSeriesSection } from '@/features/series/components/SimilarSeriesSection'
 import { UI_LABELS } from '@/utils/constants'
 import { APP_CONFIGURATION } from '@/config/appConfiguration'
 import { shareSeries } from '@/features/series/services/shareSeries'
-import { t } from '@/i18n'
 
 interface SeriesSheetUiProps {
   refreshing: boolean
@@ -151,33 +145,6 @@ export const SeriesSheet: React.FC<SeriesSheetProps> = ({
   const status = seriesStatus(series)
   const progress = progressPercent(series)
 
-  const totalDuration = series.parts.reduce(
-    (sum, part) => sum + (part.durationSeconds ?? 0),
-    0
-  )
-  const missingDurations = series.parts.filter((part) => part.durationSeconds == null).length
-  const totalLabel = formatDuration(totalDuration)
-  const durationLabel = totalLabel
-    ? `${totalLabel}${missingDurations > 0 ? '+' : ''}`
-    : undefined
-  const durationCaption =
-    missingDurations === 0
-      ? t('series.stats.duration_caption_total')
-      : missingDurations === series.parts.length
-        ? t('series.stats.duration_caption_none')
-        : t('series.stats.duration_caption_partial')
-
-  const expectedTotal = series.parts.reduce(
-    (max, part) => Math.max(max, part.totalParts ?? 0),
-    0
-  )
-  const publishedLabel = formatDate(
-    series.parts
-      .map((part) => part.publishedAt)
-      .filter((date): date is string => Boolean(date))
-      .sort()[0]
-  )
-
   function handleDelete() {
     if (!confirmingDelete) {
       setConfirmingDelete(true)
@@ -217,43 +184,23 @@ export const SeriesSheet: React.FC<SeriesSheetProps> = ({
         <div className="px-4 pt-4">
           <SeriesReviewNotice reviewRemaining={reviewRemaining} onReviewNext={onReviewNext} />
 
-          <SeriesCover
+          <SeriesSheetDetails
             series={series}
+            tags={tags}
             watched={watched}
             total={total}
+            complete={complete}
+            progress={progress}
+            status={status}
+            pendingStatus={pendingStatus}
+            onPlay={onPlay}
             onToggleFavorite={onToggleFavorite}
             onToggleSuperFavorite={onToggleSuperFavorite}
             onSetThumbnail={onSetThumbnail}
-          />
-
-          <SeriesPlaybackBar
-            series={series}
-            complete={complete}
-            progress={progress}
-            onPlay={onPlay}
-          />
-
-          <SeriesMeta
-            series={series}
-            channels={collectSeriesChannels(series)}
-            publishedLabel={publishedLabel}
-            status={status}
-            pendingStatus={pendingStatus}
-            total={total}
-            complete={complete}
-            tags={tags}
             onUpdateOriginCountry={onUpdateOriginCountry}
             onSetStatus={handleSetStatus}
             onToggleTag={onToggleTag}
             onCreateTag={onCreateTag}
-          />
-
-          <SeriesStats
-            total={total}
-            expectedTotal={expectedTotal}
-            watched={watched}
-            durationLabel={durationLabel}
-            durationCaption={durationCaption}
           />
 
           <SeriesTitleEditor
