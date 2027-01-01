@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.40.3
+
+- **Sincronización más estable en móvil tras recargar la app.** La base de la última sincronización (series, etiquetas y colecciones) se guarda en local para que el merge automático funcione también después de cerrar o recargar la PWA. Esto evita mezclas incorrectas cuando se sincroniza desde un dispositivo que había quedado con una sesión antigua.
+
 ## Novedades de la 1.40.2
 
 - **Menos conflictos de sincronización en móvil.** Cuando el dispositivo local y Google Drive han cambiado a la vez, la app combina los cambios automáticamente (series, etiquetas y colecciones) en lugar de bloquear la sincronización con un conflicto manual. El mensaje de sincronización indica cuándo se ha hecho esa combinación.

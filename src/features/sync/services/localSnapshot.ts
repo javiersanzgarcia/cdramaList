@@ -84,3 +84,41 @@ export async function getLastLocalSnapshot(): Promise<LocalSnapshot | null> {
 export async function clearLocalSnapshot(): Promise<void> {
   await withStore('readwrite', (store) => store.delete(SNAPSHOT_KEY))
 }
+
+const SYNC_BASE_KEY = 'sync-base'
+
+export interface SyncBaseSnapshot {
+  series: Series[]
+  tags: Tag[]
+  collections: SeriesCollection[]
+}
+
+export async function saveSyncBase(snapshot: SyncBaseSnapshot): Promise<void> {
+  await withStore('readwrite', (store) => store.put(snapshot, SYNC_BASE_KEY))
+}
+
+export async function getSyncBase(): Promise<SyncBaseSnapshot | null> {
+  try {
+    const value = await withStore<SyncBaseSnapshot | undefined>('readonly', (store) =>
+      store.get(SYNC_BASE_KEY)
+    )
+    if (!value || typeof value !== 'object') return null
+    if (!Array.isArray(value.series) || !Array.isArray(value.tags)) return null
+    return {
+      series: value.series as Series[],
+      tags: value.tags as Tag[],
+      collections: Array.isArray(value.collections) ? (value.collections as SeriesCollection[]) : []
+    }
+  } catch (cause) {
+    console.warn('[cdramalist]', cause)
+    return null
+  }
+}
+
+export async function clearSyncBase(): Promise<void> {
+  try {
+    await withStore('readwrite', (store) => store.delete(SYNC_BASE_KEY))
+  } catch (cause) {
+    console.warn('[cdramalist]', cause)
+  }
+}

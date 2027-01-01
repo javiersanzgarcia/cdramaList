@@ -32,7 +32,11 @@ import type { Series } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
 import { useAppStore } from '@/store/appStore'
 import { useDriveAuth } from '@/features/sync/hooks/useDriveAuth'
-import { saveLocalSnapshot } from '@/features/sync/services/localSnapshot'
+import {
+  getSyncBase,
+  saveLocalSnapshot,
+  saveSyncBase
+} from '@/features/sync/services/localSnapshot'
 import { useYouTubeConfiguration } from '@/features/discovery/hooks/useYouTubeConfiguration'
 import type { SeriesCollection } from '@/features/library/types'
 import { mergeCollections } from '@/features/library/services/collections'
@@ -100,6 +104,19 @@ export function useDriveSync({
   const fileIdRef = useRef<string | null>(state.fileId ?? null)
   const runningRef = useRef(false)
   const restoredRef = useRef(false)
+  const syncBaseLoadedRef = useRef(false)
+
+  useEffect(() => {
+    if (syncBaseLoadedRef.current) return
+    syncBaseLoadedRef.current = true
+    void (async () => {
+      const base = await getSyncBase()
+      if (!base) return
+      if (!lastSyncedSeriesRef.current) lastSyncedSeriesRef.current = base.series
+      if (!lastSyncedTagsRef.current) lastSyncedTagsRef.current = base.tags
+      if (!lastSyncedCollectionsRef.current) lastSyncedCollectionsRef.current = base.collections
+    })()
+  }, [])
 
   useEffect(() => {
     seriesRef.current = series
@@ -272,6 +289,13 @@ export function useDriveSync({
         lastSyncedSeriesRef.current = merged
         lastSyncedTagsRef.current = mergedTags
         lastSyncedCollectionsRef.current = mergedCollections
+        void saveSyncBase({
+          series: merged,
+          tags: mergedTags,
+          collections: mergedCollections
+        }).catch((cause) => {
+          console.warn('[cdramalist]', cause)
+        })
         setLastSyncedSignature(syncSignature(merged, mergedTags, mergedCollections))
         setSeries((current) =>
           pruneSeriesTags(mergeSeriesCollections(current, merged, local), mergedTags)
@@ -517,6 +541,15 @@ export function useDriveSync({
       lastSyncedSeriesRef.current = remote.series
       lastSyncedTagsRef.current = remote.tags
       lastSyncedCollectionsRef.current = remote.collections ?? []
+      void saveSyncBase({
+        series: remote.series,
+        tags: remote.tags,
+        collections: remote.collections ?? []
+      }).catch((cause) => {
+        console.warn('[cdramalist]', cause)
+      })
+      pendingConflictRef.current = null
+      setConflict(null)
       setSeries(pruneSeriesTags(remote.series, remote.tags))
       setTags(remote.tags)
       setCollections(remote.collections ?? [])
@@ -725,6 +758,13 @@ export function useDriveSync({
         lastSyncedSeriesRef.current = chosenSeries
         lastSyncedTagsRef.current = chosenTags
         lastSyncedCollectionsRef.current = chosenCollections
+        void saveSyncBase({
+          series: chosenSeries,
+          tags: chosenTags,
+          collections: chosenCollections
+        }).catch((cause) => {
+          console.warn('[cdramalist]', cause)
+        })
         setLastSyncedSignature(syncSignature(chosenSeries, chosenTags, chosenCollections))
         setSeries(pruneSeriesTags(chosenSeries, chosenTags))
         setTags(chosenTags)

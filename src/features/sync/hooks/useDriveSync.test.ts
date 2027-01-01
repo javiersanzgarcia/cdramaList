@@ -12,7 +12,9 @@ const mocks = vi.hoisted(() => ({
   authenticate: vi.fn(),
   clearAuthentication: vi.fn(),
   revokeCurrentToken: vi.fn(),
-  saveLocalSnapshot: vi.fn()
+  saveLocalSnapshot: vi.fn(),
+  getSyncBase: vi.fn(),
+  saveSyncBase: vi.fn()
 }))
 
 vi.mock('@/features/sync/hooks/useDriveAuth', () => ({
@@ -35,7 +37,9 @@ vi.mock('@/features/sync/services/drive', async (importOriginal) => {
 })
 
 vi.mock('@/features/sync/services/localSnapshot', () => ({
-  saveLocalSnapshot: mocks.saveLocalSnapshot
+  saveLocalSnapshot: mocks.saveLocalSnapshot,
+  getSyncBase: mocks.getSyncBase,
+  saveSyncBase: mocks.saveSyncBase
 }))
 
 vi.mock('@/features/discovery/hooks/useYouTubeConfiguration', () => ({
@@ -63,6 +67,8 @@ describe('useDriveSync', () => {
     mocks.getToken.mockResolvedValue('token')
     mocks.authenticate.mockResolvedValue('token')
     mocks.saveLocalSnapshot.mockResolvedValue(undefined)
+    mocks.getSyncBase.mockResolvedValue(null)
+    mocks.saveSyncBase.mockResolvedValue(undefined)
     vi.mocked(pushToDrive).mockResolvedValue('file-id')
     useAppStore.setState({
       drive: {
