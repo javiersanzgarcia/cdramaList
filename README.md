@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.40.11
+
+- **Casts evitables eliminados.** `getSyncBase` valida y normaliza el snapshot con los tipos compartidos en lugar de castear; `upcomingEpisodes` y `searchYouTubeVideos` estrechan los tipos antes de usar `publishedAt` y `videoId`.
+
 ## Novedades de la 1.40.10
 
 - **Gestión de foco en modales y diálogos.** Nuevo hook `useDialogFocus` con foco inicial, trampa de `Tab` y restauración del foco previo, aplicado a `SeriesSheet`, `AddSeriesSheet`, `PlayerSheet`, `TagManagerSheet`, `CollectionManagerSheet`, `AccountSheet`, `BackupPassphraseDialog` y al lightbox de `SeriesCover`.

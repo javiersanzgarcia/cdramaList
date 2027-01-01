@@ -14,16 +14,12 @@ export function upcomingEpisodes(
   return series
     .filter((item) => !item.deletedAt)
     .flatMap((item) =>
-      item.parts
-        .filter((part) => part.publishedAt)
-        .map((part) => ({
-          series: item,
-          part,
-          publishedAt: new Date(part.publishedAt as string).getTime()
-        }))
-        .filter(
-          (episode) => Number.isFinite(episode.publishedAt) && episode.publishedAt >= now
-        )
+      item.parts.flatMap((part) => {
+        if (!part.publishedAt) return []
+        const publishedAt = new Date(part.publishedAt).getTime()
+        if (!Number.isFinite(publishedAt) || publishedAt < now) return []
+        return [{ series: item, part, publishedAt }]
+      })
     )
     .sort((a, b) => a.publishedAt - b.publishedAt)
     .slice(0, limit)

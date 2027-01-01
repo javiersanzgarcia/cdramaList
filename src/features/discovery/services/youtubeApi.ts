@@ -646,12 +646,13 @@ export async function searchYouTubeVideos(
 
   const data = await fetchJson<{ items?: SearchItem[] }>('search', params, apiKey)
 
-  const videos = (data.items ?? [])
-    .filter((item) => item.id.videoId)
-    .map((item) => {
-      const title = pickLocalizedTitle(item.snippet)
-      return {
-        videoId: item.id.videoId as string,
+  const videos = (data.items ?? []).flatMap((item) => {
+    const videoId = item.id.videoId
+    if (!videoId) return []
+    const title = pickLocalizedTitle(item.snippet)
+    return [
+      {
+        videoId,
         title,
         originalTitle: title !== item.snippet.title ? item.snippet.title : undefined,
         channelId: item.snippet.channelId,
@@ -662,9 +663,10 @@ export async function searchYouTubeVideos(
         tags: item.snippet.tags,
         defaultLanguage: item.snippet.defaultLanguage,
         thumbnail:
-          pickThumbnail(item.snippet.thumbnails) ?? youtubeThumbnail(item.id.videoId as string)
+          pickThumbnail(item.snippet.thumbnails) ?? youtubeThumbnail(videoId)
       }
-    })
+    ]
+  })
 
   const details = await fetchVideosByIds(
     videos.map((video) => video.videoId),
