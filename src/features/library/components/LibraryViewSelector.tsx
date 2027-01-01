@@ -1,7 +1,8 @@
-import type React from 'react'
-import type { LibraryViewMode } from '@/features/library/types'
 import * as Icon from '@/components/Icons'
 import { t } from '@/i18n'
+
+import type React from 'react'
+import type { LibraryViewMode } from '@/features/library/types'
 
 interface LibraryViewSelectorProps {
   value: LibraryViewMode

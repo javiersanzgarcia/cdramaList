@@ -5,6 +5,7 @@ import {
   shouldRedetectOriginCountry
 } from '@/features/series/services/origin'
 import { combineSeries, normalizeSeries } from '@/features/series/services/series'
+
 import type { Part, Series } from '@/features/series/types'
 
 function makePart(videoId: string, overrides: Partial<Part> = {}): Part {

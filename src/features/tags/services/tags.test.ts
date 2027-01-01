@@ -1,5 +1,6 @@
-import type { Tag } from '@/features/tags/types'
 import { autoTagIdsForTitle } from '@/features/tags/services/tags'
+
+import type { Tag } from '@/features/tags/types'
 
 function makeTag(overrides: Partial<Tag> = {}): Tag {
   return {

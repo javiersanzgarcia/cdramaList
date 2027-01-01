@@ -1,9 +1,10 @@
-import type React from 'react'
 import { formatDate, formatDuration } from '@/utils/format'
 import { partLabel } from '@/features/series/services/parts'
-import type { Part, Series } from '@/features/series/types'
 import * as Icon from '@/components/Icons'
 import { t } from '@/i18n'
+
+import type React from 'react'
+import type { Part, Series } from '@/features/series/types'
 
 interface SeriesPartRowProps {
   series: Series

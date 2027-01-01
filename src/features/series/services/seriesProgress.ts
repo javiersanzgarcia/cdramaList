@@ -1,3 +1,6 @@
+import { statusOrder } from '@/features/series/services/status'
+import { t } from '@/i18n'
+
 import type {
   Filter,
   SeriesOriginCountry,
@@ -7,8 +10,6 @@ import type {
   SeriesSuggestion
 } from '@/features/series/types'
 import type { AdvancedSearchFilters } from '@/features/library/types'
-import { statusOrder } from '@/features/series/services/status'
-import { t } from '@/i18n'
 
 export function watchedCount(series: Series): number {
   return series.parts.filter((part) => series.watched.includes(part.videoId)).length

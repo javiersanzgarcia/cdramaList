@@ -1,13 +1,14 @@
-import type React from 'react'
 import { collectSeriesChannels } from '@/features/series/services/series'
-import type { Series, SeriesOriginCountry, SeriesStatus } from '@/features/series/types'
-import type { Tag } from '@/features/tags/types'
 import { formatDate, formatDuration } from '@/utils/format'
 import { SeriesCover } from '@/features/series/components/SeriesCover'
 import { SeriesMeta } from '@/features/series/components/SeriesMeta'
 import { SeriesPlaybackBar } from '@/features/series/components/SeriesPlaybackBar'
 import { SeriesStats } from '@/features/series/components/SeriesStats'
 import { t } from '@/i18n'
+
+import type React from 'react'
+import type { Series, SeriesOriginCountry, SeriesStatus } from '@/features/series/types'
+import type { Tag } from '@/features/tags/types'
 
 interface SeriesSheetDetailsProps {
   series: Series

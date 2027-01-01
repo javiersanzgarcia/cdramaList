@@ -1,10 +1,12 @@
 import { act, renderHook } from '@testing-library/react'
-import type { Series } from '@/features/series/types'
-import type { Tag } from '@/features/tags/types'
-import type { SeriesCollection } from '@/features/library/types'
+
 import { useAppStore } from '@/store/appStore'
 import { useDriveSync } from '@/features/sync/hooks/useDriveSync'
 import { pullFromDrive, pushToDrive } from '@/features/sync/services/drive'
+
+import type { Series } from '@/features/series/types'
+import type { Tag } from '@/features/tags/types'
+import type { SeriesCollection } from '@/features/library/types'
 
 const mocks = vi.hoisted(() => ({
   connectedRef: { current: true },

@@ -1,8 +1,9 @@
-import type React from 'react'
 import { partLabel } from '@/features/series/services/parts'
-import type { Part } from '@/features/series/types'
 import * as Icon from '@/components/Icons'
 import { t } from '@/i18n'
+
+import type React from 'react'
+import type { Part } from '@/features/series/types'
 
 interface PlayerCurrentPartProps {
   part: Part

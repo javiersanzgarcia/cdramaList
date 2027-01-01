@@ -1,4 +1,3 @@
-import type { Part, Series, SeriesStatus } from '@/features/series/types'
 import {
   combineKeywordConfidence,
   normalizeAliases
@@ -15,6 +14,8 @@ import {
 } from '@/features/series/services/seriesParts'
 import { shouldRedetectOriginCountry } from '@/features/series/services/origin'
 import { pruneDeletedSeries } from '@/features/series/services/seriesNormalization'
+
+import type { Part, Series, SeriesStatus } from '@/features/series/types'
 
 function sameStringSet(
   current: string[] | undefined,

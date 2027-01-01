@@ -1,10 +1,11 @@
-import type React from 'react'
 import { partLabel } from '@/features/series/services/parts'
 import { nextPartIndex, resumeSeconds, watchedCount } from '@/features/series/services/series'
-import type { Series } from '@/features/series/types'
 import { formatDuration } from '@/utils/format'
 import * as Icon from '@/components/Icons'
 import { t } from '@/i18n'
+
+import type React from 'react'
+import type { Series } from '@/features/series/types'
 
 interface SeriesPlaybackBarProps {
   series: Series

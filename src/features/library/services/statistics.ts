@@ -1,5 +1,6 @@
-import type { Series } from '@/features/series/types'
 import { seriesStatus, watchedCount } from '@/features/series/services/series'
+
+import type { Series } from '@/features/series/types'
 
 export interface LibraryStatistics {
   seriesCount: number

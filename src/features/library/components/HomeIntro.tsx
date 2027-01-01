@@ -1,10 +1,11 @@
-import type React from 'react'
 import { FilterChips } from '@/features/library/components/FilterChips'
 import { SearchBar } from '@/features/library/components/SearchBar'
-import type { Filter } from '@/features/series/types'
 import * as Icon from '@/components/Icons'
 import { useYouTubeConfiguration } from '@/features/discovery/hooks/useYouTubeConfiguration'
 import { t } from '@/i18n'
+
+import type React from 'react'
+import type { Filter } from '@/features/series/types'
 
 interface HomeIntroProps {
   query: string

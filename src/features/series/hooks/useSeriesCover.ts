@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
+
 import { youtubeThumbnail } from '@/features/discovery/services/youtube'
 import { partLabel } from '@/features/series/services/parts'
+
 import type { Series } from '@/features/series/types'
 
 interface SeriesCoverOption {

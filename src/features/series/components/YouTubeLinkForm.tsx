@@ -1,8 +1,9 @@
-import type React from 'react'
-import type { FormEventHandler } from 'react'
 import * as Icon from '@/components/Icons'
 import { useYouTubeConfiguration } from '@/features/discovery/hooks/useYouTubeConfiguration'
 import { t } from '@/i18n'
+
+import type React from 'react'
+import type { FormEventHandler } from 'react'
 
 interface YouTubeLinkFormProps {
   mode: 'add' | 'create'

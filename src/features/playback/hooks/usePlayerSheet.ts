@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react'
+
 import { formatDuration } from '@/utils/format'
 import {
   progressPercent,
@@ -8,10 +9,11 @@ import {
 import { fetchVideoMeta } from '@/features/discovery/services/youtubeApi'
 import { useSheet } from '@/hooks/useSheet'
 import { YOUTUBE_WATCH_URL } from '@/features/playback/services/constants'
-import type { YouTubePlayerHandle } from '@/features/playback/components/YouTubePlayer'
-import type { Part, PartMetaPatch, Series } from '@/features/series/types'
 import { useYouTubeConfiguration } from '@/features/discovery/hooks/useYouTubeConfiguration'
 import { useAppStore } from '@/store/appStore'
+
+import type { YouTubePlayerHandle } from '@/features/playback/components/YouTubePlayer'
+import type { Part, PartMetaPatch, Series } from '@/features/series/types'
 
 interface UsePlayerSheetOptions {
   series: Series

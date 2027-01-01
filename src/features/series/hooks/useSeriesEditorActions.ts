@@ -1,14 +1,3 @@
-import type { Dispatch, SetStateAction } from 'react'
-import type {
-  Part,
-  PartMetaPatch,
-  Series,
-  SeriesDraft,
-  SeriesOriginCountry,
-  SeriesStatus
-} from '@/features/series/types'
-import type { Tag } from '@/features/tags/types'
-import type { PlayerState } from '@/types/app'
 import {
   applyPartMeta,
   clearPlaybackPositions,
@@ -24,6 +13,18 @@ import { autoTagIdsForTitle } from '@/features/tags/services/tags'
 import { useAppStore } from '@/store/appStore'
 import { appendHistory, createHistoryEntry } from '@/features/series/services/history'
 import { t } from '@/i18n'
+
+import type { Dispatch, SetStateAction } from 'react'
+import type {
+  Part,
+  PartMetaPatch,
+  Series,
+  SeriesDraft,
+  SeriesOriginCountry,
+  SeriesStatus
+} from '@/features/series/types'
+import type { Tag } from '@/features/tags/types'
+import type { PlayerState } from '@/types/app'
 
 interface UseSeriesEditorActionsOptions {
   series: Series[]

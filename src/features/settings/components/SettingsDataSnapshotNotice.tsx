@@ -1,7 +1,8 @@
-import type React from 'react'
 import * as Icon from '@/components/Icons'
-import type { LocalSnapshot } from '@/features/sync/services/localSnapshot'
 import { t } from '@/i18n'
+
+import type React from 'react'
+import type { LocalSnapshot } from '@/features/sync/services/localSnapshot'
 
 interface SettingsDataSnapshotNoticeProps {
   snapshot: LocalSnapshot

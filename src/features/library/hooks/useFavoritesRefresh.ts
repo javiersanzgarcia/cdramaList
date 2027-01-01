@@ -1,6 +1,8 @@
 import { useState } from 'react'
-import type { FavoritesMessage, FavoritesRefreshResult } from '@/features/library/types'
+
 import { t } from '@/i18n'
+
+import type { FavoritesMessage, FavoritesRefreshResult } from '@/features/library/types'
 
 interface UseFavoritesRefreshOptions {
   onRefreshFavorites: () => Promise<FavoritesRefreshResult>

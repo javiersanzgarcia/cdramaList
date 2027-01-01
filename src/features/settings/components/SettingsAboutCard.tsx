@@ -1,5 +1,6 @@
-import type React from 'react'
 import { t } from '@/i18n'
+
+import type React from 'react'
 
 export const SettingsAboutCard: React.FC = () => {
   return (

@@ -1,7 +1,8 @@
-import type React from 'react'
 import * as Icon from '@/components/Icons'
 import { useAppStore } from '@/store/appStore'
 import { t } from '@/i18n'
+
+import type React from 'react'
 
 export const SettingsPlaybackCard: React.FC = () => {
   const autoNext = useAppStore((state) => state.autoNext)

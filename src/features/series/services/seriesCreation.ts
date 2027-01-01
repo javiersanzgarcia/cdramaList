@@ -1,4 +1,3 @@
-import type { Part, Series, SeriesDraft } from '@/features/series/types'
 import {
   detectSeriesOriginCountry,
   shouldRedetectOriginCountry
@@ -20,6 +19,8 @@ import {
   reconcileCompletedStatus
 } from '@/features/series/services/seriesParts'
 import { YOUTUBE_CHANNEL_FALLBACK } from '@/features/discovery/services/constants'
+
+import type { Part, Series, SeriesDraft } from '@/features/series/types'
 
 function acceptedCandidateTitles(
   draft: SeriesDraft,

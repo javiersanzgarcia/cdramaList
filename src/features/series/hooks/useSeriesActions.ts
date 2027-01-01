@@ -1,3 +1,7 @@
+import { useSeriesEditorActions } from '@/features/series/hooks/useSeriesEditorActions'
+import { useSeriesPartActions } from '@/features/series/hooks/useSeriesPartActions'
+import { useSeriesRefreshActions } from '@/features/series/hooks/useSeriesRefreshActions'
+
 import type { Dispatch, SetStateAction } from 'react'
 import type { ChapterCandidate, SeriesRefreshResult } from '@/features/discovery/types'
 import type {
@@ -12,9 +16,6 @@ import type {
 import type { Tag } from '@/features/tags/types'
 import type { DriveSync } from '@/features/sync/types'
 import type { PlayerState } from '@/types/app'
-import { useSeriesEditorActions } from '@/features/series/hooks/useSeriesEditorActions'
-import { useSeriesPartActions } from '@/features/series/hooks/useSeriesPartActions'
-import { useSeriesRefreshActions } from '@/features/series/hooks/useSeriesRefreshActions'
 
 interface UseSeriesActionsOptions {
   series: Series[]

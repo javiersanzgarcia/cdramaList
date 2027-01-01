@@ -1,8 +1,4 @@
-import type React from 'react'
-import type { ReactNode } from 'react'
 import { continueWatching } from '@/features/series/services/series'
-import type { Filter, Series } from '@/features/series/types'
-import type { Tag } from '@/features/tags/types'
 import { ContinueWatchingRow } from '@/features/library/components/ContinueWatchingRow'
 import { EmptyState } from '@/features/library/components/EmptyState'
 import { FavoritesRefreshPanel } from '@/features/library/components/FavoritesRefreshPanel'
@@ -10,10 +6,15 @@ import { HomeIntro } from '@/features/library/components/HomeIntro'
 import { SeriesCard } from '@/features/library/components/SeriesCard'
 import { UpcomingEpisodes } from '@/features/library/components/UpcomingEpisodes'
 import { useFavoritesRefresh } from '@/features/library/hooks/useFavoritesRefresh'
-import type { FavoritesRefreshResult } from '@/features/library/types'
 import * as Icon from '@/components/Icons'
 import { UI_LABELS } from '@/utils/constants'
 import { t } from '@/i18n'
+
+import type React from 'react'
+import type { ReactNode } from 'react'
+import type { Filter, Series } from '@/features/series/types'
+import type { Tag } from '@/features/tags/types'
+import type { FavoritesRefreshResult } from '@/features/library/types'
 
 interface HomeViewProps {
   header: ReactNode

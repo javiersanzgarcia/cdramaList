@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+
 import { SeriesPartsList } from '@/features/series/components/SeriesPartsList'
+
 import type { Series } from '@/features/series/types'
 
 function makeSeries(parts: Series['parts']): Series {

@@ -1,9 +1,10 @@
+import { SeriesCard } from '@/features/library/components/SeriesCard'
+import { SeriesListRow } from '@/features/library/components/SeriesListRow'
+
 import type React from 'react'
 import type { Series } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
 import type { LibraryViewMode } from '@/features/library/types'
-import { SeriesCard } from '@/features/library/components/SeriesCard'
-import { SeriesListRow } from '@/features/library/components/SeriesListRow'
 
 interface LibrarySeriesGridProps {
   viewMode: LibraryViewMode

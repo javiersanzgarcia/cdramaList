@@ -1,4 +1,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import { discoverSeriesUpdates } from '@/features/discovery/services/seriesUpdates'
+import {
+  fetchTopComment,
+  fetchVideosByIds,
+  searchYouTubeVideos
+} from '@/features/discovery/services/youtubeApi'
+import { fetchChannelUploads } from '@/features/discovery/services/youtubePlaylists'
+
 import type { Series } from '@/features/series/types'
 import type { VideoMeta } from '@/features/discovery/types'
 
@@ -22,14 +31,6 @@ vi.mock('@/features/discovery/services/synonyms', async (importOriginal) => {
     await importOriginal<typeof import('@/features/discovery/services/synonyms')>()
   return { ...actual, fetchSynonyms: vi.fn().mockResolvedValue(new Map()) }
 })
-
-import { discoverSeriesUpdates } from '@/features/discovery/services/seriesUpdates'
-import {
-  fetchTopComment,
-  fetchVideosByIds,
-  searchYouTubeVideos
-} from '@/features/discovery/services/youtubeApi'
-import { fetchChannelUploads } from '@/features/discovery/services/youtubePlaylists'
 
 const firstVideo: VideoMeta = {
   videoId: 'Yo8HkbDRy4U',

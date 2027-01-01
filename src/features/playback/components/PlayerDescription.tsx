@@ -1,6 +1,8 @@
-import type React from 'react'
 import { useCallback, useState } from 'react'
+
 import { t } from '@/i18n'
+
+import type React from 'react'
 
 interface PlayerDescriptionProps {
   description: string

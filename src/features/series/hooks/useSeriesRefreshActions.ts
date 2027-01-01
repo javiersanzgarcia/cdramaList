@@ -1,6 +1,5 @@
 import { useRef } from 'react'
-import type { Dispatch, SetStateAction } from 'react'
-import type { ChapterCandidate, SeriesRefreshResult } from '@/features/discovery/types'
+
 import { discoverSeriesUpdates } from '@/features/discovery/services/seriesUpdates'
 import { YouTubeError } from '@/features/discovery/services/youtubeApi'
 import { useYouTubeConfiguration } from '@/features/discovery/hooks/useYouTubeConfiguration'
@@ -19,9 +18,12 @@ import {
   selectFavoritesForRefresh
 } from '@/features/series/services/series'
 import { shouldRedetectOriginCountry } from '@/features/series/services/origin'
+import { t } from '@/i18n'
+
+import type { Dispatch, SetStateAction } from 'react'
+import type { ChapterCandidate, SeriesRefreshResult } from '@/features/discovery/types'
 import type { RefreshFavoritesResult, Series } from '@/features/series/types'
 import type { DriveSync } from '@/features/sync/types'
-import { t } from '@/i18n'
 
 interface UseSeriesRefreshActionsOptions {
   series: Series[]

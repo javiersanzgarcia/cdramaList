@@ -1,6 +1,7 @@
-import type { Series } from '@/features/series/types'
 import { semanticSimilarity } from '@/features/discovery/services/semanticAi'
 import { titleSimilarity } from '@/features/series/services/titleMatching'
+
+import type { Series } from '@/features/series/types'
 
 function tagSimilarity(first: Series, second: Series): number {
   const left = new Set(first.tagIds ?? [])

@@ -1,5 +1,6 @@
-import type React from 'react'
 import { Svg, type IconProps } from '@/components/icons/base'
+
+import type React from 'react'
 
 export const Check: React.FC<IconProps> = (props) => {
   return (

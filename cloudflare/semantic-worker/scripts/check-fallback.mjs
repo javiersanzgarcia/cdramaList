@@ -1,13 +1,4 @@
 #!/usr/bin/env node
-/**
- * Comprueba el respaldo OpenAI-compatible con la misma carga que usa el Worker.
- * No necesita Wrangler ni desplegar nada.
- *
- *   FALLBACK_API_KEY=... node scripts/check-fallback.mjs
- *   FALLBACK_API_BASE=https://openrouter.ai/api/v1 \
- *     FALLBACK_MODEL=openrouter/free \
- *     FALLBACK_API_KEY=... node scripts/check-fallback.mjs
- */
 
 const KEY = process.env.FALLBACK_API_KEY
 const BASE = (process.env.FALLBACK_API_BASE || 'https://api.groq.com/openai/v1').replace(
@@ -77,7 +68,6 @@ let detail = raw
 try {
   detail = JSON.parse(raw)?.error?.message ?? raw
 } catch {
-  // La respuesta no era JSON.
 }
 console.log('Error:', detail)
 

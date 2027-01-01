@@ -1,13 +1,14 @@
-import type React from 'react'
 import { AccountGoogleSection } from '@/features/settings/components/AccountGoogleSection'
 import { AccountSyncSection } from '@/features/settings/components/AccountSyncSection'
-import type { DriveSync, GoogleUser } from '@/features/sync/types'
 import { useSheet } from '@/hooks/useSheet'
 import { useDialogFocus } from '@/hooks/useDialogFocus'
 import * as Icon from '@/components/Icons'
 import { UI_LABELS } from '@/utils/constants'
 import { APP_CONFIGURATION } from '@/config/appConfiguration'
 import { t } from '@/i18n'
+
+import type React from 'react'
+import type { DriveSync, GoogleUser } from '@/features/sync/types'
 
 interface AccountSheetProps {
   user: GoogleUser | null

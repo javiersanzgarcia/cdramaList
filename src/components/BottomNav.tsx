@@ -1,7 +1,8 @@
-import type React from 'react'
-import type { Tab } from '@/types/app'
 import * as Icon from '@/components/Icons'
 import { t } from '@/i18n'
+
+import type React from 'react'
+import type { Tab } from '@/types/app'
 
 const items: { value: Tab; label: string; icon: typeof Icon.Home }[] = [
   { value: 'home', label: t('nav.home'), icon: Icon.Home },

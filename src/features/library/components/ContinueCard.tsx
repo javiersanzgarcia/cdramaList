@@ -1,4 +1,5 @@
 import { memo } from 'react'
+
 import { formatDuration } from '@/utils/format'
 import {
   isSeriesComplete,
@@ -8,9 +9,10 @@ import {
   watchedCount
 } from '@/features/series/services/series'
 import { partLabel } from '@/features/series/services/parts'
-import type { Series } from '@/features/series/types'
 import * as Icon from '@/components/Icons'
 import { t } from '@/i18n'
+
+import type { Series } from '@/features/series/types'
 
 interface ContinueCardProps {
   series: Series

@@ -1,6 +1,5 @@
 import { useRef } from 'react'
-import type { Dispatch, SetStateAction } from 'react'
-import type { ChapterCandidate } from '@/features/discovery/types'
+
 import { candidateToPart } from '@/features/discovery/services/youtubeDrafts'
 import {
   fetchVideosByIds,
@@ -14,11 +13,14 @@ import {
   learnKeywordConfidence,
   reconcileCompletedStatus
 } from '@/features/series/services/series'
+import { useAppStore } from '@/store/appStore'
+import { appendHistory, createHistoryEntry } from '@/features/series/services/history'
+
+import type { Dispatch, SetStateAction } from 'react'
+import type { ChapterCandidate } from '@/features/discovery/types'
 import type { Series } from '@/features/series/types'
 import type { DriveSync } from '@/features/sync/types'
 import type { PlayerState } from '@/types/app'
-import { useAppStore } from '@/store/appStore'
-import { appendHistory, createHistoryEntry } from '@/features/series/services/history'
 
 interface UseSeriesPartActionsOptions {
   series: Series[]

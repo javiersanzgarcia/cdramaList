@@ -1,7 +1,6 @@
 import { normalizeText } from '@/features/series/services/parts'
 import { isStopword } from '@/features/series/services/titleMatching'
 import { useAppStore } from '@/store/appStore'
-import type { SynonymCacheEntry } from '@/features/discovery/types'
 import {
   RAE_API_BASE,
   SYNONYM_BLOCK_DURATION_MS,
@@ -14,6 +13,8 @@ import {
   SYNONYM_NOT_FOUND_TTL,
   SYNONYM_REQUEST_TIMEOUT_MS
 } from '@/features/discovery/services/constants'
+
+import type { SynonymCacheEntry } from '@/features/discovery/types'
 
 const BLOCKED_LABEL = /coloquial|despectiv|regional|poco usado|vulgar|malsonante/i
 
@@ -179,7 +180,6 @@ function extractSynonyms(data: ApiResponse, sourceWord: string): string[] {
 }
 
 async function requestSynonyms(word: string): Promise<SynonymCacheEntry | null> {
-  // Si la API acaba de responder 429, no insistimos durante un minuto.
   if (Date.now() < blockedUntil) return null
 
   const controller = new AbortController()
@@ -243,8 +243,6 @@ export async function fetchSynonyms(words: string[]): Promise<Map<string, string
     }))
   )
 
-  // Si todas las consultas fallaron (red caída, timeout…), no repetimos el
-  // intento en cada búsqueda durante un minuto.
   if (!wasBlocked && missing.length > 0 && fetched.every(({ entry }) => entry === null)) {
     blockedUntil = Date.now() + SYNONYM_BLOCK_DURATION_MS
   }

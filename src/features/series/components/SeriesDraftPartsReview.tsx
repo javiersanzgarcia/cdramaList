@@ -1,15 +1,17 @@
-import type React from 'react'
 import { useState } from 'react'
+
 import { formatDuration } from '@/utils/format'
 import { partLabel } from '@/features/series/services/parts'
 import { filterCandidatesByChannel } from '@/features/discovery/services/candidates'
 import { CANDIDATES_PER_PAGE } from '@/features/discovery/services/constants'
-import type { ChapterCandidate } from '@/features/discovery/types'
-import type { Part } from '@/features/series/types'
 import { CandidateCard } from '@/features/series/components/CandidateCard'
 import { CandidateListControls } from '@/features/series/components/CandidateListControls'
 import * as Icon from '@/components/Icons'
 import { t } from '@/i18n'
+
+import type React from 'react'
+import type { ChapterCandidate } from '@/features/discovery/types'
+import type { Part } from '@/features/series/types'
 
 interface SeriesDraftPartsReviewProps {
   parts: Part[]

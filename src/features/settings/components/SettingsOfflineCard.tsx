@@ -1,7 +1,8 @@
-import type React from 'react'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 import * as Icon from '@/components/Icons'
 import { t } from '@/i18n'
+
+import type React from 'react'
 
 interface SettingsOfflineCardProps {
   onOpenLibrary: () => void

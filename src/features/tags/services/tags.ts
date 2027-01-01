@@ -1,10 +1,11 @@
-import type { Series } from '@/features/series/types'
-import type { Tag } from '@/features/tags/types'
 import {
   AUTO_TAG_MIN_NAME_LENGTH,
   DELETED_TAG_TTL,
   MAX_TAG_NAME_LENGTH
 } from '@/features/tags/services/constants'
+
+import type { Series } from '@/features/series/types'
+import type { Tag } from '@/features/tags/types'
 
 export function normalizeTagName(value: unknown): string {
   if (typeof value !== 'string') return ''

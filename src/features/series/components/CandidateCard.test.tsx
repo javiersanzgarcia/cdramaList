@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
+
 import { CandidateCard } from '@/features/series/components/CandidateCard'
+
 import type { ChapterCandidate } from '@/features/discovery/types'
 
 const candidate: ChapterCandidate = {

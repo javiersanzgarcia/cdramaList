@@ -1,10 +1,11 @@
-import type { Series } from '@/features/series/types'
-import type { Tag } from '@/features/tags/types'
-import type { SeriesCollection } from '@/features/library/types'
 import {
   hasDriveConflict,
   summarizeDriveConflict
 } from '@/features/sync/services/driveConflict'
+
+import type { Series } from '@/features/series/types'
+import type { Tag } from '@/features/tags/types'
+import type { SeriesCollection } from '@/features/library/types'
 
 function makeSeries(id: string, title: string): Series {
   return {

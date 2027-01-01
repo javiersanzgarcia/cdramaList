@@ -1,6 +1,7 @@
-import type React from 'react'
 import { CANDIDATES_PER_PAGE } from '@/features/discovery/services/constants'
 import { t } from '@/i18n'
+
+import type React from 'react'
 
 interface CandidateListControlsProps {
   total: number

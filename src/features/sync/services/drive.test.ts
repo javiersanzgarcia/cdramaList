@@ -1,9 +1,10 @@
-import type { Series } from '@/features/series/types'
 import { buildSnapshot, parseSnapshot, syncSignature } from '@/features/sync/services/drive'
 import {
   DRIVE_LEGACY_SNAPSHOT_VERSION,
   DRIVE_SNAPSHOT_VERSION
 } from '@/features/sync/services/constants'
+
+import type { Series } from '@/features/series/types'
 
 function makeSeries(overrides: Partial<Series> = {}): Series {
   return {

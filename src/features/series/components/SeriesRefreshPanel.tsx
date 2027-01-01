@@ -1,17 +1,19 @@
-import type React from 'react'
 import { useState } from 'react'
+
 import {
   buildCandidateState,
   parseCandidateNumber,
   validateCandidateNumber
 } from '@/features/discovery/services/candidates'
-import type { ChapterCandidate, SeriesRefreshResult } from '@/features/discovery/types'
-import type { CandidateMessage, Series } from '@/features/series/types'
 import { SeriesCandidatesPanel } from '@/features/series/components/SeriesCandidatesPanel'
 import { SeriesRefreshActions } from '@/features/series/components/SeriesRefreshActions'
 import { SeriesRefreshNotice } from '@/features/series/components/SeriesRefreshNotice'
 import { CANDIDATES_PER_PAGE } from '@/features/discovery/services/constants'
 import { t } from '@/i18n'
+
+import type React from 'react'
+import type { ChapterCandidate, SeriesRefreshResult } from '@/features/discovery/types'
+import type { CandidateMessage, Series } from '@/features/series/types'
 
 interface SeriesRefreshPanelProps {
   series: Series

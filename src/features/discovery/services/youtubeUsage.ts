@@ -1,5 +1,6 @@
-import type { YouTubeUsage } from '@/features/discovery/types'
 import { APP_NAME } from '@/utils/constants'
+
+import type { YouTubeUsage } from '@/features/discovery/types'
 
 const USAGE_KEY = `${APP_NAME}:youtube-usage`
 

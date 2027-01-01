@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react'
-import type { RefObject } from 'react'
+
 import {
   fetchGoogleUserInfo,
   resolveAccessToken,
@@ -7,9 +7,11 @@ import {
   tokenIsValid
 } from '@/features/sync/services/google'
 import { DriveError } from '@/features/sync/services/drive'
-import type { AccessToken, DrivePersistenceState, GoogleUser } from '@/features/sync/types'
 import { useAppStore } from '@/store/appStore'
 import { t } from '@/i18n'
+
+import type { RefObject } from 'react'
+import type { AccessToken, DrivePersistenceState, GoogleUser } from '@/features/sync/types'
 
 interface UseDriveAuthOptions {
   clientId: string

@@ -1,7 +1,8 @@
-import type React from 'react'
 import * as Icon from '@/components/Icons'
 import { useSettingsApiKey } from '@/features/settings/hooks/useSettingsApiKey'
 import { t } from '@/i18n'
+
+import type React from 'react'
 
 export const SettingsApiKeyCard: React.FC = () => {
   const {

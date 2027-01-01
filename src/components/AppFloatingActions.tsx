@@ -1,7 +1,8 @@
-import type React from 'react'
 import * as Icon from '@/components/Icons'
 import { UI_LABELS } from '@/utils/constants'
 import { t } from '@/i18n'
+
+import type React from 'react'
 
 interface AppFloatingActionsProps {
   reviewCount: number

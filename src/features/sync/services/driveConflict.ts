@@ -1,8 +1,9 @@
+import { syncSignature } from '@/features/sync/services/drive'
+
 import type { Series } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
 import type { SeriesCollection } from '@/features/library/types'
 import type { DriveConflictSummary } from '@/features/sync/types'
-import { syncSignature } from '@/features/sync/services/drive'
 
 export function hasDriveConflict(
   localSeries: Series[],

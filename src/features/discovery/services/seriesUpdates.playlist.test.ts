@@ -1,4 +1,21 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import { discoverSeriesUpdates } from '@/features/discovery/services/seriesUpdates'
+import {
+  fetchVideosByIds,
+  searchYouTubeVideos
+} from '@/features/discovery/services/youtubeApi'
+import {
+  fetchChannelPlaylists,
+  fetchChannelUploads,
+  fetchPlaylistVideos
+} from '@/features/discovery/services/youtubePlaylists'
+import { fetchSynonyms } from '@/features/discovery/services/synonyms'
+import {
+  DEEP_CHANNEL_UPLOAD_LIMIT,
+  DEEP_PLAYLIST_LIMIT
+} from '@/features/discovery/services/constants'
+
 import type { Series } from '@/features/series/types'
 import type { VideoMeta } from '@/features/discovery/types'
 
@@ -21,22 +38,6 @@ vi.mock('@/features/discovery/services/synonyms', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/features/discovery/services/synonyms')>()
   return { ...actual, fetchSynonyms: vi.fn() }
 })
-
-import { discoverSeriesUpdates } from '@/features/discovery/services/seriesUpdates'
-import {
-  fetchVideosByIds,
-  searchYouTubeVideos
-} from '@/features/discovery/services/youtubeApi'
-import {
-  fetchChannelPlaylists,
-  fetchChannelUploads,
-  fetchPlaylistVideos
-} from '@/features/discovery/services/youtubePlaylists'
-import { fetchSynonyms } from '@/features/discovery/services/synonyms'
-import {
-  DEEP_CHANNEL_UPLOAD_LIMIT,
-  DEEP_PLAYLIST_LIMIT
-} from '@/features/discovery/services/constants'
 
 const series: Series = {
   id: 'serie',

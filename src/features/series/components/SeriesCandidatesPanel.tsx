@@ -1,11 +1,12 @@
-import type React from 'react'
 import { filterCandidatesByChannel } from '@/features/discovery/services/candidates'
-import type { ChapterCandidate } from '@/features/discovery/types'
-import type { Series } from '@/features/series/types'
 import { CandidateCard } from '@/features/series/components/CandidateCard'
 import { CandidateListControls } from '@/features/series/components/CandidateListControls'
 import * as Icon from '@/components/Icons'
 import { t } from '@/i18n'
+
+import type React from 'react'
+import type { ChapterCandidate } from '@/features/discovery/types'
+import type { Series } from '@/features/series/types'
 
 interface SeriesCandidatesPanelProps {
   series: Series

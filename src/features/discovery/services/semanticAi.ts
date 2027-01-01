@@ -1,6 +1,4 @@
-import type { SemanticFingerprint, SeriesOriginCountry } from '@/features/series/types'
 import { normalizeOriginCountry } from '@/features/series/services/origin'
-import type { FingerprintInput } from '@/features/discovery/types'
 import { t } from '@/i18n'
 import {
   SEMANTIC_MAX_ENTRIES_PER_REQUEST,
@@ -14,6 +12,9 @@ import {
   SEMANTIC_RETRY_DEFAULT_DELAY_MS,
   SEMANTIC_RETRY_MAX_DELAY_MS
 } from '@/features/discovery/services/constants'
+
+import type { SemanticFingerprint, SeriesOriginCountry } from '@/features/series/types'
+import type { FingerprintInput } from '@/features/discovery/types'
 
 interface SemanticResponse {
   items?: unknown

@@ -1,8 +1,9 @@
-import type { Series } from '@/features/series/types'
 import {
   FAVORITES_REFRESH_COOLDOWN_MS,
   FAVORITES_REFRESH_MAX_SERIES
 } from '@/features/series/services/constants'
+
+import type { Series } from '@/features/series/types'
 
 export interface FavoritesRefreshSelection {
   selected: Series[]

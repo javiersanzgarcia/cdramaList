@@ -1,10 +1,3 @@
-import type { RankedCandidate, VideoMeta } from '@/features/discovery/types'
-import type {
-  Part,
-  Series,
-  SeriesOriginCountry,
-  SemanticFingerprint
-} from '@/features/series/types'
 import {
   analyzeSemanticEntries,
   semanticSimilarity
@@ -25,6 +18,14 @@ import {
   SERIES_UPDATE_SEMANTIC_MIN_SIMILARITY,
   SERIES_UPDATE_SEMANTIC_SCORE_WEIGHT
 } from '@/features/discovery/services/constants'
+
+import type { RankedCandidate, VideoMeta } from '@/features/discovery/types'
+import type {
+  Part,
+  Series,
+  SeriesOriginCountry,
+  SemanticFingerprint
+} from '@/features/series/types'
 
 interface AnalyzeSeriesUpdateSemanticOptions {
   series: Series

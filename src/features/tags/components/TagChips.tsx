@@ -1,10 +1,10 @@
+import * as Icon from '@/components/Icons'
+
 import type React from 'react'
 import type { Tag } from '@/features/tags/types'
-import * as Icon from '@/components/Icons'
 
 interface TagChipsProps {
   tags: Tag[]
-  /** Número máximo de etiquetas visibles; el resto se resume en «+N». */
   max?: number
   className?: string
   onRemove?: (tagId: string) => void

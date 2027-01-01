@@ -1,7 +1,3 @@
-import type React from 'react'
-import type { ChapterCandidate, SeriesRefreshResult } from '@/features/discovery/types'
-import type { Series, SeriesOriginCountry, SeriesStatus } from '@/features/series/types'
-import type { Tag } from '@/features/tags/types'
 import { useSeriesSheet } from '@/features/series/hooks/useSeriesSheet'
 import { useDialogFocus } from '@/hooks/useDialogFocus'
 import { SeriesAliasesEditor } from '@/features/series/components/SeriesAliasesEditor'
@@ -16,6 +12,11 @@ import { SeriesTitleEditor } from '@/features/series/components/SeriesTitleEdito
 import { SimilarSeriesSection } from '@/features/series/components/SimilarSeriesSection'
 import { UI_LABELS } from '@/utils/constants'
 import { APP_CONFIGURATION } from '@/config/appConfiguration'
+
+import type React from 'react'
+import type { ChapterCandidate, SeriesRefreshResult } from '@/features/discovery/types'
+import type { Series, SeriesOriginCountry, SeriesStatus } from '@/features/series/types'
+import type { Tag } from '@/features/tags/types'
 
 interface SeriesSheetUiProps {
   refreshing: boolean

@@ -1,8 +1,9 @@
-import type React from 'react'
 import { ContinueCard } from '@/features/library/components/ContinueCard'
-import type { Series } from '@/features/series/types'
 import { useHorizontalWheelScroll } from '@/hooks/useHorizontalWheelScroll'
 import { t } from '@/i18n'
+
+import type React from 'react'
+import type { Series } from '@/features/series/types'
 
 interface ContinueWatchingRowProps {
   series: Series[]

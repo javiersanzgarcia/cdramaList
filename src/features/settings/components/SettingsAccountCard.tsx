@@ -1,7 +1,8 @@
-import type React from 'react'
-import type { GoogleUser } from '@/features/sync/types'
 import * as Icon from '@/components/Icons'
 import { t } from '@/i18n'
+
+import type React from 'react'
+import type { GoogleUser } from '@/features/sync/types'
 
 interface SettingsAccountCardProps {
   googleUser: GoogleUser | null

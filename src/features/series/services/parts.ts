@@ -1,9 +1,10 @@
-import type { Part, PartInfo } from '@/features/series/types'
 import { t } from '@/i18n'
 import {
   MAX_ALIAS_LENGTH,
   MIN_SERIES_TITLE_LENGTH
 } from '@/features/series/services/constants'
+
+import type { Part, PartInfo } from '@/features/series/types'
 
 const PART_KEYWORD =
   /\b(?:parte|part|episodio|episode|temporada|season|volume|vol|temp|cap[ií]tulo|chapter|cap|ep|pt|p|e)\s*[#.:-]?\s*(\d{1,3})(?!\d)(?:\s*(?:de|\/)\s*(\d{1,3}))?/i

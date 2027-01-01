@@ -1,4 +1,3 @@
-import type React from 'react'
 import * as Icon from '@/components/Icons'
 import { BackupPassphraseDialog } from '@/features/settings/components/BackupPassphraseDialog'
 import { SettingsDataFileActions } from '@/features/settings/components/SettingsDataFileActions'
@@ -8,6 +7,8 @@ import { useSettingsDataCard } from '@/features/settings/hooks/useSettingsDataCa
 import { UI_LABELS } from '@/utils/constants'
 import { exportDiagnosticLog } from '@/features/diagnostics/services/diagnostics'
 import { t } from '@/i18n'
+
+import type React from 'react'
 
 interface SettingsDataCardProps {
   seriesCount: number

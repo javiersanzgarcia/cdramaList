@@ -1,5 +1,6 @@
-import type { SeriesOriginCountry } from '@/features/series/types'
 import { normalizeOriginCountry } from '@/features/series/services/origin'
+
+import type { SeriesOriginCountry } from '@/features/series/types'
 
 const CACHE_PREFIX = 'cdramalist:ai-origin:v1:'
 

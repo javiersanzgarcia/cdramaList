@@ -1,13 +1,11 @@
-import type React from 'react'
 import { useState, type ReactNode } from 'react'
+
 import {
   filterSeriesAdvanced,
   seriesStatus,
   sortSeries,
   suggestPendingSeries
 } from '@/features/series/services/series'
-import type { Filter, Series, SeriesSort, SeriesStatus } from '@/features/series/types'
-import type { Tag } from '@/features/tags/types'
 import { EmptyState } from '@/features/library/components/EmptyState'
 import { FilterChips } from '@/features/library/components/FilterChips'
 import { SearchBar } from '@/features/library/components/SearchBar'
@@ -20,11 +18,15 @@ import { LibrarySeriesGrid } from '@/features/library/components/LibrarySeriesGr
 import { LibraryStatusSummary } from '@/features/library/components/LibraryStatusSummary'
 import { LibraryViewSelector } from '@/features/library/components/LibraryViewSelector'
 import { SuggestionsSection } from '@/features/library/components/SuggestionsSection'
-import type { AdvancedSearchFilters } from '@/features/library/types'
 import { useAppStore } from '@/store/appStore'
 import { CollectionManagerSheet } from '@/features/library/components/CollectionManagerSheet'
 import { UI_LABELS } from '@/utils/constants'
 import { t } from '@/i18n'
+
+import type React from 'react'
+import type { Filter, Series, SeriesSort, SeriesStatus } from '@/features/series/types'
+import type { Tag } from '@/features/tags/types'
+import type { AdvancedSearchFilters } from '@/features/library/types'
 
 const EMPTY_ADVANCED_FILTERS: AdvancedSearchFilters = {
   channel: '',

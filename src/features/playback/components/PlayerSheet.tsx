@@ -1,4 +1,3 @@
-import type React from 'react'
 import { partLabel } from '@/features/series/services/parts'
 import { PlayerControls } from '@/features/playback/components/PlayerControls'
 import { PlayerCurrentPart } from '@/features/playback/components/PlayerCurrentPart'
@@ -9,8 +8,10 @@ import { PlayerPartsList } from '@/features/playback/components/PlayerPartsList'
 import { YouTubePlayer } from '@/features/playback/components/YouTubePlayer'
 import { usePlayerSheet } from '@/features/playback/hooks/usePlayerSheet'
 import { useDialogFocus } from '@/hooks/useDialogFocus'
-import type { PartMetaPatch, Series } from '@/features/series/types'
 import { t } from '@/i18n'
+
+import type React from 'react'
+import type { PartMetaPatch, Series } from '@/features/series/types'
 
 interface PlayerSheetProps {
   series: Series

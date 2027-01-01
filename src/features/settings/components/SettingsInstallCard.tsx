@@ -1,6 +1,7 @@
-import type React from 'react'
 import * as Icon from '@/components/Icons'
 import { t } from '@/i18n'
+
+import type React from 'react'
 
 interface SettingsInstallCardProps {
   canInstall: boolean

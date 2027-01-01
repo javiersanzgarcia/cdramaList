@@ -1,5 +1,6 @@
-import type { SeriesStatus } from '@/features/series/types'
 import { t } from '@/i18n'
+
+import type { SeriesStatus } from '@/features/series/types'
 
 export const statusOrder: SeriesStatus[] = ['watching', 'planned', 'completed']
 

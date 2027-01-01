@@ -1,5 +1,6 @@
-import type { Series } from '@/features/series/types'
 import { APP_NAME } from '@/utils/constants'
+
+import type { Series } from '@/features/series/types'
 
 interface ShareableSeriesPart {
   videoId: string

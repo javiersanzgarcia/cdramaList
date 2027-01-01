@@ -1,9 +1,11 @@
-import type React from 'react'
 import { useEffect, useRef, useState } from 'react'
+
 import * as Icon from '@/components/Icons'
 import { useDialogFocus } from '@/hooks/useDialogFocus'
 import { UI_LABELS } from '@/utils/constants'
 import { t } from '@/i18n'
+
+import type React from 'react'
 
 interface BackupPassphraseDialogProps {
   mode: 'export' | 'import'

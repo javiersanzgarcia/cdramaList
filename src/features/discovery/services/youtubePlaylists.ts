@@ -14,10 +14,11 @@ import {
   YOUTUBE_PLAYLIST_PAGE_SIZE,
   YOUTUBE_PRIVATE_VIDEO_TITLE
 } from '@/features/discovery/services/constants'
+import { t } from '@/i18n'
+
 import type { Part } from '@/features/series/types'
 import type { PlaylistData } from '@/features/discovery/types'
 import type { Thumbnails, VideoMeta } from '@/features/discovery/services/youtubeApi'
-import { t } from '@/i18n'
 
 interface PlaylistItem {
   id: string

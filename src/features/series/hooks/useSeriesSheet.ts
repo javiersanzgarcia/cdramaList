@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
+
 import {
   isSeriesComplete,
   progressPercent,
   seriesStatus,
   watchedCount
 } from '@/features/series/services/series'
-import type { Series, SeriesStatus } from '@/features/series/types'
 import { useSheet } from '@/hooks/useSheet'
 import { shareSeries } from '@/features/series/services/shareSeries'
+
+import type { Series, SeriesStatus } from '@/features/series/types'
 
 interface UseSeriesSheetOptions {
   series: Series

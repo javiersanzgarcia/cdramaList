@@ -1,9 +1,4 @@
-import type { Series } from '@/features/series/types'
-import type { Tag } from '@/features/tags/types'
-import type { SeriesCollection } from '@/features/library/types'
 import { normalizeCollections } from '@/features/library/services/collections'
-import type { DriveErrorCode, DriveSnapshot, SnapshotPayload } from '@/features/sync/types'
-import type { YouTubeUsage } from '@/features/discovery/types'
 import { getYouTubeUsage, normalizeYouTubeUsage } from '@/features/discovery/services/youtubeUsage'
 import { isSeries, normalizeSeries } from '@/features/series/services/series'
 import { normalizeTags, pruneDeletedTags } from '@/features/tags/services/tags'
@@ -16,6 +11,12 @@ import {
   DRIVE_SNAPSHOT_VERSION,
   DRIVE_UPLOAD_API_BASE
 } from '@/features/sync/services/constants'
+
+import type { Series } from '@/features/series/types'
+import type { Tag } from '@/features/tags/types'
+import type { SeriesCollection } from '@/features/library/types'
+import type { DriveErrorCode, DriveSnapshot, SnapshotPayload } from '@/features/sync/types'
+import type { YouTubeUsage } from '@/features/discovery/types'
 
 export class DriveError extends Error {
   code?: DriveErrorCode

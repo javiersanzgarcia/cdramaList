@@ -1,8 +1,9 @@
-import type { Series } from '@/features/series/types'
 import { reorderPartsByIds } from '@/features/series/services/parts'
 import { appendHistory, createHistoryEntry } from '@/features/series/services/history'
 import { parseExternalLinks } from '@/features/discovery/services/externalImport'
 import { buildShareableSeries } from '@/features/series/services/shareSeries'
+
+import type { Series } from '@/features/series/types'
 
 function makeSeries(): Series {
   return {

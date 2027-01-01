@@ -1,5 +1,6 @@
-import type { Part, PlaybackPosition, Series } from '@/features/series/types'
 import { MAX_PLAYBACK_POSITION_SECONDS } from '@/features/series/services/constants'
+
+import type { Part, PlaybackPosition, Series } from '@/features/series/types'
 
 export function normalizePlaybackPosition(value: unknown): PlaybackPosition | undefined {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined

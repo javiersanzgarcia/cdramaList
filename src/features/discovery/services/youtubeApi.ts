@@ -27,14 +27,15 @@ import {
   writeYouTubeCache
 } from '@/features/discovery/services/youtubeCache'
 import { recordYouTubeRequest } from '@/features/discovery/services/youtubeUsage'
+import { recordDiagnostic } from '@/features/diagnostics/services/diagnostics'
+import { t } from '@/i18n'
+
 import type {
   ParsedYouTubeUrl,
   Thumbnails,
   VideoAvailability,
   VideoMeta
 } from '@/features/discovery/types'
-import { recordDiagnostic } from '@/features/diagnostics/services/diagnostics'
-import { t } from '@/i18n'
 
 export type { ParsedYouTubeUrl, Thumbnails, VideoMeta } from '@/features/discovery/types'
 
@@ -619,7 +620,6 @@ export interface SearchYouTubeVideosOptions {
   order?: 'date' | 'rating' | 'relevance' | 'title' | 'videoCount' | 'viewCount'
 }
 
-/** Cada consulta cuesta 100 unidades de cuota. */
 export async function searchYouTubeVideos(
   query: string,
   apiKey: string,

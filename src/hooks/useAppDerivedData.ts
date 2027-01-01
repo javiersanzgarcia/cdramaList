@@ -1,6 +1,8 @@
 import { useMemo } from 'react'
+
 import { filterSeries, watchedCount } from '@/features/series/services/series'
 import { recommendSimilarSeries } from '@/features/series/services/seriesRecommendations'
+
 import type { Filter, Series } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
 import type { PlayerState, Tab } from '@/types/app'

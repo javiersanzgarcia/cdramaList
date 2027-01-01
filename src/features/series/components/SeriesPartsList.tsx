@@ -1,12 +1,14 @@
-import type React from 'react'
 import { useState } from 'react'
+
 import { partLabel } from '@/features/series/services/parts'
-import type { Series } from '@/features/series/types'
 import { SeriesPartRow } from '@/features/series/components/SeriesPartRow'
 import { SeriesPartsBulkOrder } from '@/features/series/components/SeriesPartsBulkOrder'
 import { SeriesPartsToolbar } from '@/features/series/components/SeriesPartsToolbar'
 import { SeriesPartsUnavailableNotice } from '@/features/series/components/SeriesPartsUnavailableNotice'
 import { t } from '@/i18n'
+
+import type React from 'react'
+import type { Series } from '@/features/series/types'
 
 interface SeriesPartsListProps {
   series: Series

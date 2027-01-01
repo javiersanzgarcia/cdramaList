@@ -9,11 +9,6 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
   version: string
 }
 
-/**
- * En GitHub Actions detectamos el nombre del repositorio para servir la app
- * desde https://<usuario>.github.io/<repo>/.
- * En local (o en un repo de usuario <usuario>.github.io) usamos la raíz.
- */
 function resolveBase() {
   const repo = process.env.GITHUB_REPOSITORY?.split('/')[1]
 
@@ -26,7 +21,6 @@ function resolveBase() {
 
 const base = resolveBase()
 
-// https://vite.dev/config/
 export default defineConfig({
   base,
   build: {

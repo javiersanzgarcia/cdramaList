@@ -1,8 +1,9 @@
-import type React from 'react'
 import { calculateLibraryStatistics } from '@/features/library/services/statistics'
 import { useAppStore } from '@/store/appStore'
 import * as Icon from '@/components/Icons'
 import { t } from '@/i18n'
+
+import type React from 'react'
 
 function formatDuration(seconds: number): string {
   const hours = Math.floor(seconds / 3600)

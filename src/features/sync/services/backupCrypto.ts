@@ -1,10 +1,11 @@
-import type { EncryptedBackup } from '@/features/sync/types'
 import { t } from '@/i18n'
 import {
   BACKUP_KDF_ITERATIONS,
   ENCRYPTED_BACKUP_FORMAT,
   ENCRYPTED_BACKUP_VERSION
 } from '@/features/sync/services/constants'
+
+import type { EncryptedBackup } from '@/features/sync/types'
 
 function toBase64(bytes: Uint8Array<ArrayBufferLike>): string {
   let binary = ''

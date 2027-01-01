@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import type { Dispatch, SetStateAction } from 'react'
+
 import { APP_NAME } from '@/utils/constants'
 import { buildSnapshot } from '@/features/sync/services/drive'
 import {
@@ -21,16 +21,10 @@ import {
   isSeries
 } from '@/features/series/services/series'
 import { mergeTagCollections, normalizeTags } from '@/features/tags/services/tags'
-import type { Series, SeriesHistoryEntry } from '@/features/series/types'
-import type { Tag } from '@/features/tags/types'
-import type { PlayerState } from '@/types/app'
-import type { Filter, SeriesSort } from '@/features/series/types'
-import type { ChapterCandidate } from '@/features/discovery/types'
 import {
   mergeCollections,
   normalizeCollections
 } from '@/features/library/services/collections'
-import type { SeriesCollection } from '@/features/library/types'
 import { parseExternalLinks } from '@/features/discovery/services/externalImport'
 import {
   discoverChannel,
@@ -47,6 +41,14 @@ import {
 } from '@/features/series/services/series'
 import { autoTagIdsForTitle } from '@/features/tags/services/tags'
 import { t } from '@/i18n'
+
+import type { Dispatch, SetStateAction } from 'react'
+import type { Series, SeriesHistoryEntry } from '@/features/series/types'
+import type { Tag } from '@/features/tags/types'
+import type { PlayerState } from '@/types/app'
+import type { Filter, SeriesSort } from '@/features/series/types'
+import type { ChapterCandidate } from '@/features/discovery/types'
+import type { SeriesCollection } from '@/features/library/types'
 
 interface UseAppPersistenceOptions {
   allSeries: Series[]

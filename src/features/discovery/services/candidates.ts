@@ -1,6 +1,7 @@
+import { t } from '@/i18n'
+
 import type { CandidateState, ChapterCandidate } from '@/features/discovery/types'
 import type { Part } from '@/features/series/types'
-import { t } from '@/i18n'
 
 export function filterCandidatesByChannel(
   candidates: ChapterCandidate[],

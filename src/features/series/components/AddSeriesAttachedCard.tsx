@@ -1,6 +1,7 @@
+import { t } from '@/i18n'
+
 import type React from 'react'
 import type { Series } from '@/features/series/types'
-import { t } from '@/i18n'
 
 interface AddSeriesAttachedCardProps {
   series: Series

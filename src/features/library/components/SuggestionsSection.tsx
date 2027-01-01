@@ -1,9 +1,10 @@
-import type React from 'react'
-import type { Series, SeriesSuggestion } from '@/features/series/types'
-import type { Tag } from '@/features/tags/types'
 import * as Icon from '@/components/Icons'
 import { SeriesCard } from '@/features/library/components/SeriesCard'
 import { t } from '@/i18n'
+
+import type React from 'react'
+import type { Series, SeriesSuggestion } from '@/features/series/types'
+import type { Tag } from '@/features/tags/types'
 
 interface SuggestionsSectionProps {
   suggestions: SeriesSuggestion[]

@@ -4,6 +4,10 @@ PWA para reunir las partes de una historia de YouTube, guardar el progreso y ver
 
 **Demo:** <https://javiersanzgarcia.github.io/cdramaList/>
 
+## Novedades de la 1.40.12
+
+- **Imports agrupados y comentarios reducidos.** Todos los archivos ordenan los imports en externos, internos, tipos y estilos; se eliminan los bloques JSDoc y comentarios no imprescindibles del código y de la configuración.
+
 ## Novedades de la 1.40.11
 
 - **Casts evitables eliminados.** `getSyncBase` valida y normaliza el snapshot con los tipos compartidos en lugar de castear; `upcomingEpisodes` y `searchYouTubeVideos` estrechan los tipos antes de usar `publishedAt` y `videoId`.

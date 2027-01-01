@@ -2,8 +2,9 @@ import {
   YOUTUBE_IFRAME_API_SRC,
   YOUTUBE_PLAYER_TIMEOUT_MS
 } from '@/features/playback/services/constants'
-import type { YTNamespace } from '@/features/playback/types'
 import { t } from '@/i18n'
+
+import type { YTNamespace } from '@/features/playback/types'
 
 export type { PlaybackHandle, YTNamespace, YTPlayer } from '@/features/playback/types'
 

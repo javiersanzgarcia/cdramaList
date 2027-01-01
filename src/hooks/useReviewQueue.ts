@@ -1,4 +1,5 @@
 import { useState } from 'react'
+
 import type { ChapterCandidate } from '@/features/discovery/types'
 import type { Series } from '@/features/series/types'
 

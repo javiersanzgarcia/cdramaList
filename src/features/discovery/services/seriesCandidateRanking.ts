@@ -1,9 +1,3 @@
-import type {
-  CandidateRankingContext,
-  ChapterCandidate,
-  VideoMeta
-} from '@/features/discovery/types'
-import type { Part, PartInfo } from '@/features/series/types'
 import { normalizedBaseTitle, tokenCount } from '@/features/series/services/titleMatching'
 import { channelUrlFor, youtubeThumbnail } from '@/features/discovery/services/youtubeApi'
 import {
@@ -21,6 +15,13 @@ import {
   MAX_SEARCH_QUERY_LENGTH,
   MAX_SEARCH_TERMS
 } from '@/features/discovery/services/constants'
+
+import type {
+  CandidateRankingContext,
+  ChapterCandidate,
+  VideoMeta
+} from '@/features/discovery/types'
+import type { Part, PartInfo } from '@/features/series/types'
 
 export function uniqueTitles(values: Array<string | undefined>): string[] {
   const titles: string[] = []

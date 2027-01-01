@@ -1,9 +1,11 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+
+import { ListView } from '@/features/library/components/ListView'
+
 import type { Series } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
-import { ListView } from '@/features/library/components/ListView'
 
 const tags: Tag[] = [
   { id: 'romance', name: 'Romance', createdAt: 1, updatedAt: 1 },

@@ -1,12 +1,13 @@
-import type React from 'react'
 import { AppOverlays } from '@/pages/AppOverlays'
-import type { AppController } from '@/types/app'
 import { HomeView } from '@/features/library/components/HomeView'
 import { ListView } from '@/features/library/components/ListView'
 import { SettingsView } from '@/features/settings/components/SettingsView'
 import { BottomNav } from '@/components/BottomNav'
 import { TopBar } from '@/components/TopBar'
 import { t } from '@/i18n'
+
+import type React from 'react'
+import type { AppController } from '@/types/app'
 
 interface AppViewProps {
   controller: AppController

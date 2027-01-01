@@ -1,9 +1,11 @@
 import { act, renderHook } from '@testing-library/react'
-import type { Series, SeriesDraft } from '@/features/series/types'
-import type { Tag } from '@/features/tags/types'
+
 import { useSeriesActions } from '@/features/series/hooks/useSeriesActions'
 import { discoverSeriesUpdates } from '@/features/discovery/services/seriesUpdates'
 import { YouTubeError } from '@/features/discovery/services/youtubeApi'
+
+import type { Series, SeriesDraft } from '@/features/series/types'
+import type { Tag } from '@/features/tags/types'
 
 vi.mock('@/features/discovery/services/seriesUpdates', () => ({
   discoverSeriesUpdates: vi.fn()

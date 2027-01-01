@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware'
+
 import { sanitizeGoogleUser } from '@/features/sync/services/google'
 import {
   isSeries,
@@ -9,8 +10,9 @@ import {
 import { normalizeTags, pruneDeletedTags } from '@/features/tags/services/tags'
 import { STORE_KEY } from '@/utils/constants'
 import { LEGACY_STORAGE, LEGACY_STORAGE_KEYS, STORE_VERSION } from '@/store/constants'
-import type { SynonymCacheEntry } from '@/features/discovery/types'
 import { clearYouTubeCache } from '@/features/discovery/services/youtubeCache'
+
+import type { SynonymCacheEntry } from '@/features/discovery/types'
 import type { Series, SeriesHistoryEntry } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
 import type { DrivePersistenceState } from '@/features/sync/types'

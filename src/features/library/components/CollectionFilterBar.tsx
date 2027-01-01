@@ -1,6 +1,7 @@
+import { t } from '@/i18n'
+
 import type React from 'react'
 import type { SeriesCollection } from '@/features/library/types'
-import { t } from '@/i18n'
 
 interface CollectionFilterBarProps {
   collections: SeriesCollection[]

@@ -1,4 +1,3 @@
-import type { Part, Series } from '@/features/series/types'
 import { setYouTubeProxyUrl } from '@/features/discovery/services/constants'
 import {
   applyPartDurations,
@@ -18,6 +17,8 @@ import {
   cleanupUnavailableVideos,
   watchedCount
 } from '@/features/series/services/series'
+
+import type { Part, Series } from '@/features/series/types'
 
 function makePart(videoId: string, overrides: Partial<Part> = {}): Part {
   return {

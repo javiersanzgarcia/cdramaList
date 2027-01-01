@@ -1,7 +1,8 @@
-import type React from 'react'
-import type { DriveSyncStatus, GoogleUser } from '@/features/sync/types'
 import * as Icon from '@/components/Icons'
 import { t } from '@/i18n'
+
+import type React from 'react'
+import type { DriveSyncStatus, GoogleUser } from '@/features/sync/types'
 
 interface TopBarProps {
   eyebrow: string

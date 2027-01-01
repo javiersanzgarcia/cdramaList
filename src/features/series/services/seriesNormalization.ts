@@ -1,4 +1,3 @@
-import type { Series } from '@/features/series/types'
 import { normalizeSemanticFingerprint } from '@/features/discovery/services/semanticAi'
 import { getVideoAvailability } from '@/features/discovery/services/youtubeApi'
 import {
@@ -26,6 +25,8 @@ import {
 } from '@/features/series/services/seriesMetadata'
 import { normalizePlaybackPosition } from '@/features/series/services/seriesPlayback'
 import { t } from '@/i18n'
+
+import type { Series } from '@/features/series/types'
 
 export function isSeries(value: unknown): value is Series {
   if (!value || typeof value !== 'object') return false

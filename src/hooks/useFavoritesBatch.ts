@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+
 import type { ChapterCandidate } from '@/features/discovery/types'
 import type { RefreshFavoritesResult } from '@/features/series/types'
 

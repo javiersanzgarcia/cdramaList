@@ -1,5 +1,3 @@
-import type React from 'react'
-import type { DriveSyncStatus, GoogleUser } from '@/features/sync/types'
 import { SettingsAboutCard } from '@/features/settings/components/SettingsAboutCard'
 import { SettingsAccountCard } from '@/features/settings/components/SettingsAccountCard'
 import { SettingsApiKeyCard } from '@/features/settings/components/SettingsApiKeyCard'
@@ -12,6 +10,9 @@ import { SettingsOfflineCard } from '@/features/settings/components/SettingsOffl
 import { SettingsHistoryCard } from '@/features/settings/components/SettingsHistoryCard'
 import { TopBar } from '@/components/TopBar'
 import { t } from '@/i18n'
+
+import type React from 'react'
+import type { DriveSyncStatus, GoogleUser } from '@/features/sync/types'
 
 interface SettingsViewProps {
   seriesCount: number

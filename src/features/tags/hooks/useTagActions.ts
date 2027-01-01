@@ -1,4 +1,3 @@
-import type { Dispatch, SetStateAction } from 'react'
 import {
   normalizeTagIds,
   normalizeTagName,
@@ -6,6 +5,8 @@ import {
   pruneDeletedTags,
   pruneSeriesTags
 } from '@/features/tags/services/tags'
+
+import type { Dispatch, SetStateAction } from 'react'
 import type { Series } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
 

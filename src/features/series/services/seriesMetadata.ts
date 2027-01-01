@@ -1,4 +1,3 @@
-import type { Part } from '@/features/series/types'
 import { stripPartMarkers } from '@/features/series/services/parts'
 import { extractKeywords } from '@/features/series/services/titleMatching'
 import {
@@ -9,6 +8,8 @@ import {
   MIN_ALIAS_LENGTH,
   MIN_SERIES_TITLE_LENGTH
 } from '@/features/series/services/constants'
+
+import type { Part } from '@/features/series/types'
 
 export function normalizeKeywordConfidence(value: unknown): Record<string, number> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return {}

@@ -1,8 +1,9 @@
+import * as Icon from '@/components/Icons'
+import { t } from '@/i18n'
+
 import type React from 'react'
 import type { SeriesOriginCountry } from '@/features/series/types'
 import type { AdvancedSearchFilters } from '@/features/library/types'
-import * as Icon from '@/components/Icons'
-import { t } from '@/i18n'
 
 interface AdvancedSearchPanelProps {
   filters: AdvancedSearchFilters

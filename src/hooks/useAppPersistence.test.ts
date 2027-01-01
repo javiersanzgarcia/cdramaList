@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderHook } from '@testing-library/react'
-import type { Series } from '@/features/series/types'
+
 import { decryptBackup } from '@/features/sync/services/backupCrypto'
 import { useAppPersistence } from '@/hooks/useAppPersistence'
+
+import type { Series } from '@/features/series/types'
 
 const series: Series = {
   id: 's1',

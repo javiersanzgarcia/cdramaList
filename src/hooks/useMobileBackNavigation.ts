@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+
 import { APP_NAME, BUSY_HISTORY_KEY } from '@/utils/constants'
 
 type OverlayId = 'player' | 'add' | 'account' | 'tagManager' | 'series'

@@ -1,3 +1,7 @@
+import { channelUrlFor } from '@/features/discovery/services/youtubeApi'
+import { sortParts } from '@/features/series/services/parts'
+import { pickPlaybackPosition } from '@/features/series/services/seriesPlayback'
+
 import type {
   Part,
   PartMetaPatch,
@@ -5,9 +9,6 @@ import type {
   SeriesChannel,
   SeriesStatus
 } from '@/features/series/types'
-import { channelUrlFor } from '@/features/discovery/services/youtubeApi'
-import { sortParts } from '@/features/series/services/parts'
-import { pickPlaybackPosition } from '@/features/series/services/seriesPlayback'
 
 export function mergeParts(existing: Part[], incoming: Part[]): Part[] {
   const byId = new Map(existing.map((part) => [part.videoId, part]))

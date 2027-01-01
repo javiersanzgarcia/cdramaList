@@ -1,8 +1,9 @@
+import { SeriesCard } from '@/features/library/components/SeriesCard'
+import { t } from '@/i18n'
+
 import type React from 'react'
 import type { Series } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
-import { SeriesCard } from '@/features/library/components/SeriesCard'
-import { t } from '@/i18n'
 
 interface SimilarSeriesSectionProps {
   series: Series[]

@@ -1,9 +1,11 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+
 import { SeriesRefreshPanel } from '@/features/series/components/SeriesRefreshPanel'
+import { t } from '@/i18n'
+
 import type { ChapterCandidate } from '@/features/discovery/types'
 import type { Series } from '@/features/series/types'
-import { t } from '@/i18n'
 
 const series: Series = {
   id: 'serie',

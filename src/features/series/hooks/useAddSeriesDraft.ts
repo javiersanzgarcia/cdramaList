@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import type { Dispatch, FormEvent, SetStateAction } from 'react'
+
 import {
   buildCandidateState,
   parseCandidateNumber,
@@ -7,8 +7,6 @@ import {
 } from '@/features/discovery/services/candidates'
 import { sortParts } from '@/features/series/services/parts'
 import { findExistingSeries } from '@/features/series/services/series'
-import type { ChapterCandidate } from '@/features/discovery/types'
-import type { CandidateMessage, Part, Series, SeriesDraft } from '@/features/series/types'
 import {
   candidateToPart,
   discoverChannel,
@@ -19,6 +17,10 @@ import {
 import { parseYouTubeUrl, YouTubeError } from '@/features/discovery/services/youtube'
 import { useYouTubeConfiguration } from '@/features/discovery/hooks/useYouTubeConfiguration'
 import { t } from '@/i18n'
+
+import type { Dispatch, FormEvent, SetStateAction } from 'react'
+import type { ChapterCandidate } from '@/features/discovery/types'
+import type { CandidateMessage, Part, Series, SeriesDraft } from '@/features/series/types'
 
 type AddSeriesPhase = 'input' | 'loading' | 'preview' | 'error'
 

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+
 import type { Dispatch, SetStateAction } from 'react'
 import type { Filter, SeriesSort } from '@/features/series/types'
 import type { Tab } from '@/types/app'

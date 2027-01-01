@@ -1,7 +1,8 @@
-import type React from 'react'
-import type { Filter, SeriesStatus } from '@/features/series/types'
 import * as Icon from '@/components/Icons'
 import { t } from '@/i18n'
+
+import type React from 'react'
+import type { Filter, SeriesStatus } from '@/features/series/types'
 
 interface LibraryStatusSummaryProps {
   plannedCount: number

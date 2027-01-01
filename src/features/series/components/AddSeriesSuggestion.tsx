@@ -1,7 +1,8 @@
-import type React from 'react'
-import type { Series } from '@/features/series/types'
 import * as Icon from '@/components/Icons'
 import { t } from '@/i18n'
+
+import type React from 'react'
+import type { Series } from '@/features/series/types'
 
 interface AddSeriesSuggestionProps {
   suggestedSeries: Series | null

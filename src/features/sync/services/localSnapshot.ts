@@ -1,12 +1,13 @@
 import { APP_NAME } from '@/utils/constants'
-import type { Series } from '@/features/series/types'
-import type { Tag } from '@/features/tags/types'
-import type { SeriesCollection } from '@/features/library/types'
-import type { SeriesHistoryEntry } from '@/features/series/types'
 import { isSeries, normalizeSeries } from '@/features/series/services/seriesNormalization'
 import { normalizeTags } from '@/features/tags/services/tags'
 import { normalizeCollections } from '@/features/library/services/collections'
 import { t } from '@/i18n'
+
+import type { Series } from '@/features/series/types'
+import type { Tag } from '@/features/tags/types'
+import type { SeriesCollection } from '@/features/library/types'
+import type { SeriesHistoryEntry } from '@/features/series/types'
 
 export type LocalSnapshotLabel = 'import' | 'restore' | 'reset'
 

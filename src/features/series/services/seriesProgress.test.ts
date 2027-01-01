@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import type { Series } from '@/features/series/types'
+
 import { suggestPendingSeries } from '@/features/series/services/seriesProgress'
+
+import type { Series } from '@/features/series/types'
 
 function makeSeries(overrides: Partial<Series> = {}): Series {
   return {

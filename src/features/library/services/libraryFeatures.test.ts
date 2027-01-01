@@ -1,5 +1,3 @@
-import type { Series } from '@/features/series/types'
-import type { SeriesCollection } from '@/features/library/types'
 import { filterSeriesAdvanced, seriesStatus } from '@/features/series/services/series'
 import { calculateLibraryStatistics } from '@/features/library/services/statistics'
 import { upcomingEpisodes } from '@/features/library/services/upcomingEpisodes'
@@ -8,6 +6,9 @@ import {
   normalizeCollections
 } from '@/features/library/services/collections'
 import { recommendSimilarSeries } from '@/features/series/services/seriesRecommendations'
+
+import type { Series } from '@/features/series/types'
+import type { SeriesCollection } from '@/features/library/types'
 
 function makeSeries(id: string, overrides: Partial<Series> = {}): Series {
   return {

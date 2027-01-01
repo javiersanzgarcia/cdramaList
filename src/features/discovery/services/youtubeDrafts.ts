@@ -1,5 +1,3 @@
-import type { ChapterCandidate, PlaylistData } from '@/features/discovery/types'
-import type { Part, Series, SeriesDraft } from '@/features/series/types'
 import { detectPartFromTitles, stripPartMarkers } from '@/features/series/services/parts'
 import { discoverSeriesUpdates } from '@/features/discovery/services/seriesUpdates'
 import {
@@ -14,9 +12,12 @@ import {
   resolveChannel,
   youtubeThumbnail
 } from '@/features/discovery/services/youtubeApi'
-import type { VideoMeta } from '@/features/discovery/services/youtubeApi'
 import { toPart } from '@/features/discovery/services/seriesCandidateRanking'
 import { t } from '@/i18n'
+
+import type { ChapterCandidate, PlaylistData } from '@/features/discovery/types'
+import type { Part, Series, SeriesDraft } from '@/features/series/types'
+import type { VideoMeta } from '@/features/discovery/services/youtubeApi'
 
 export function candidateToPart(
   candidate: ChapterCandidate,

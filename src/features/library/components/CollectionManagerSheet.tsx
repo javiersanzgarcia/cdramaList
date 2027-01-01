@@ -1,13 +1,15 @@
-import type React from 'react'
 import { useState } from 'react'
-import type { Series } from '@/features/series/types'
-import type { SeriesCollection } from '@/features/library/types'
+
 import { useAppStore } from '@/store/appStore'
 import { useSheet } from '@/hooks/useSheet'
 import { useDialogFocus } from '@/hooks/useDialogFocus'
 import * as Icon from '@/components/Icons'
 import { UI_LABELS } from '@/utils/constants'
 import { t } from '@/i18n'
+
+import type React from 'react'
+import type { Series } from '@/features/series/types'
+import type { SeriesCollection } from '@/features/library/types'
 
 interface CollectionManagerSheetProps {
   series: Series[]

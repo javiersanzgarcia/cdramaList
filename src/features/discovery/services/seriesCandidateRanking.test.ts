@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
+
 import { candidateScore } from '@/features/discovery/services/seriesCandidateRanking'
 import { filterCandidatesByChannel } from '@/features/discovery/services/candidates'
+
 import type { CandidateRankingContext, ChapterCandidate } from '@/features/discovery/types'
 import type { PartInfo } from '@/features/series/types'
 

@@ -1,5 +1,6 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+
 import { useMobileBackNavigation } from '@/hooks/useMobileBackNavigation'
 import { APP_NAME, BUSY_HISTORY_KEY } from '@/utils/constants'
 

@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+
 import { AccountSyncSection } from '@/features/settings/components/AccountSyncSection'
+
 import type { DriveSync } from '@/features/sync/types'
 
 function makeDrive(overrides: Partial<DriveSync> = {}): DriveSync {

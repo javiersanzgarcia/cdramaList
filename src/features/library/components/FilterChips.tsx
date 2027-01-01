@@ -1,8 +1,9 @@
-import type React from 'react'
-import type { Filter } from '@/features/series/types'
 import * as Icon from '@/components/Icons'
 import { UI_LABELS } from '@/utils/constants'
 import { t } from '@/i18n'
+
+import type React from 'react'
+import type { Filter } from '@/features/series/types'
 
 const FILTERS: { value: Filter; label: string }[] = [
   { value: 'all', label: t('library.filter.all') },

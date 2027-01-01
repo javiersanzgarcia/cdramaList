@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+
 import { BUSY_HISTORY_KEY } from '@/utils/constants'
 
 export function useBusyGuard(refreshing: boolean): void {

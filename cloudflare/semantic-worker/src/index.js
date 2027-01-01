@@ -6,15 +6,10 @@ const MAX_REQUESTS_PER_WINDOW = 8
 const requestWindows = new Map()
 const CATEGORIES = ['genres', 'tropes', 'roles', 'settings', 'plotElements']
 const ORIGIN_COUNTRIES = ['CN', 'KR', 'JP', 'TH', 'TR', 'PH', 'TW', 'other', 'unknown']
-// Cloudflare retira modelos con poco aviso (error 5028). Se prueban en orden.
-// El primero es económico y NO razona: los modelos de razonamiento (glm-4.7,
-// gemma-4) agotan los 2048 tokens de salida antes de escribir el JSON y dejan
-// `content: null`. El modelo grande queda solo como red de seguridad.
 const DEFAULT_MODELS = [
   '@cf/mistralai/mistral-small-3.1-24b-instruct',
   '@cf/meta/llama-3.3-70b-instruct-fp8-fast'
 ]
-// Respaldo gratuito: cualquier API compatible con /chat/completions de OpenAI.
 const DEFAULT_FALLBACK_BASE = 'https://api.groq.com/openai/v1'
 const DEFAULT_FALLBACK_MODEL = 'openai/gpt-oss-120b'
 
@@ -44,7 +39,6 @@ function allowedOrigins(env) {
     .filter(Boolean)
 }
 
-/** Lista de modelos en orden de preferencia; admite el antiguo `*_MODEL`. */
 function modelList(configured, defaults) {
   const models = (configured ?? '')
     .split(',')
@@ -119,7 +113,6 @@ function safeEntries(value) {
       originOnly: item.originOnly === true
     })
   }
-  // Mezclar los dos modos en una misma petición complicaría el esquema de salida.
   const originOnly = entries[0].originOnly
   if (entries.some((entry) => entry.originOnly !== originOnly)) return null
   return entries
@@ -148,10 +141,6 @@ function normalizeResults(value, ids, originOnly) {
   return results.length > 0 ? results : null
 }
 
-/**
- * Algunos modelos rodean el JSON con cercas markdown o texto introductorio,
- * tanto en Workers AI como en los proveedores compatibles con OpenAI.
- */
 function parseJsonLoose(value) {
   let text = typeof value === 'string' ? value : JSON.stringify(value ?? '')
   const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/i)
@@ -182,16 +171,12 @@ async function runFallback(env, { system, entries, maxTokens }) {
         model,
         messages,
         temperature: 0,
-        // Los modelos de razonamiento de Groq consumen tokens antes de escribir
-        // el JSON: con 10 entradas, 2048 no bastan y `content` queda vacío.
         max_tokens: Math.max(maxTokens, 8192),
         ...(structured ? { response_format: { type: 'json_object' } } : {})
       })
     })
 
   let response = await send(true)
-  // Algunos modelos gratuitos rechazan `response_format`; se reintenta sin él
-  // y el prompt ya pide explícitamente JSON sin texto adicional.
   if (response.status === 400) {
     await response.body?.cancel()
     response = await send(false)
@@ -217,8 +202,6 @@ async function runWorkersAi({ env, system, entries, maxTokens, originOnly }) {
     max_tokens: maxTokens,
     temperature: 0
   }
-  // Los modelos económicos no siempre aceptan JSON Mode: el prompt pide un
-  // objeto JSON y `parseJsonLoose` tolera cercas markdown y texto introductorio.
 
   let lastError
   for (const model of models) {
@@ -238,9 +221,6 @@ async function runWorkersAi({ env, system, entries, maxTokens, originOnly }) {
 
 async function runInference(options) {
   const { env } = options
-  // Cloudflare + caché siguen siendo la vía principal. El respaldo externo
-  // cubre tanto peticiones de país como de fingerprints cuando se agota la
-  // cuota (4006), se retira un modelo (5028) o hay un timeout.
   if (env.FALLBACK_API_KEY) {
     try {
       return await runWorkersAi(options)
@@ -257,10 +237,6 @@ async function runInference(options) {
 
 function parseInferenceOutput(output) {
   const message = output?.choices?.[0]?.message
-  // Los modelos de razonamiento pueden dejar `content` vacío y poner la
-  // respuesta final en `reasoning`. Se prueban todas las ubicaciones y solo se
-  // acepta un objeto con `items`: una salida truncada debe provocar el siguiente
-  // modelo, no un 502 con "resultado no válido".
   const candidates = [output?.response, message?.content, message?.reasoning, output?.output]
   let lastError
   for (const candidate of candidates) {

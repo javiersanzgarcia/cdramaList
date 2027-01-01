@@ -10,7 +10,6 @@ export const UI_LABELS = {
   favorites: t('common.favorites')
 } as const
 
-/** Milisegundos de un día. Base de todos los TTL expresados en días. */
 export const DAY_MS = 24 * 60 * 60 * 1000
 
 export const STORE_KEY = `${APP_NAME}:zustand`

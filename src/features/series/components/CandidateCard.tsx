@@ -1,8 +1,9 @@
-import type React from 'react'
 import { formatDuration } from '@/utils/format'
-import type { ChapterCandidate } from '@/features/discovery/types'
 import * as Icon from '@/components/Icons'
 import { t } from '@/i18n'
+
+import type React from 'react'
+import type { ChapterCandidate } from '@/features/discovery/types'
 
 interface CandidateCardProps {
   candidate: ChapterCandidate

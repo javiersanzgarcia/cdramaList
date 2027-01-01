@@ -1,5 +1,3 @@
-import type { RankedCandidate, SeriesUpdate, VideoMeta } from '@/features/discovery/types'
-import type { Part, Series } from '@/features/series/types'
 import {
   detectPartFromTitles,
   extractDescriptionTitle,
@@ -30,7 +28,6 @@ import {
   extractVideoIdsFromText,
   hasSeasonMarker
 } from '@/features/discovery/services/seriesSignals'
-import type { SearchYouTubeVideosOptions } from '@/features/discovery/services/youtubeApi'
 import {
   fetchChannelPlaylists,
   fetchChannelUploads,
@@ -45,11 +42,6 @@ import {
 } from '@/features/discovery/services/seriesCandidateRanking'
 import { buildSeriesUpdateQueries } from '@/features/discovery/services/seriesUpdateQueries'
 import { analyzeSeriesUpdateSemantic } from '@/features/discovery/services/seriesUpdateSemantic'
-
-export {
-  buildSeriesUpdateQueries,
-  pickSearchQueries
-} from '@/features/discovery/services/seriesUpdateQueries'
 import { t } from '@/i18n'
 import {
   CANDIDATE_SCORE_PLAYLIST_BONUS,
@@ -73,6 +65,15 @@ import {
   SERIES_UPDATE_TITLE_OVERLAP_SAME_CHANNEL,
   SERIES_UPDATE_TITLE_SHARED_SAME_CHANNEL
 } from '@/features/discovery/services/constants'
+
+import type { RankedCandidate, SeriesUpdate, VideoMeta } from '@/features/discovery/types'
+import type { Part, Series } from '@/features/series/types'
+import type { SearchYouTubeVideosOptions } from '@/features/discovery/services/youtubeApi'
+
+export {
+  buildSeriesUpdateQueries,
+  pickSearchQueries
+} from '@/features/discovery/services/seriesUpdateQueries'
 
 function videoTitles(video: VideoMeta): string[] {
   return video.originalTitle ? [video.title, video.originalTitle] : [video.title]

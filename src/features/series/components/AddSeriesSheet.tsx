@@ -1,4 +1,3 @@
-import type React from 'react'
 import { useSheet } from '@/hooks/useSheet'
 import { useDialogFocus } from '@/hooks/useDialogFocus'
 import { AddSeriesAttachedCard } from '@/features/series/components/AddSeriesAttachedCard'
@@ -8,8 +7,10 @@ import { AddSeriesLoading } from '@/features/series/components/AddSeriesLoading'
 import { AddSeriesPreview } from '@/features/series/components/AddSeriesPreview'
 import { YouTubeLinkForm } from '@/features/series/components/YouTubeLinkForm'
 import { useAddSeriesDraft } from '@/features/series/hooks/useAddSeriesDraft'
-import type { Part, Series, SeriesDraft } from '@/features/series/types'
 import { UI_LABELS } from '@/utils/constants'
+
+import type React from 'react'
+import type { Part, Series, SeriesDraft } from '@/features/series/types'
 
 interface AddSeriesSheetProps {
   series: Series[]

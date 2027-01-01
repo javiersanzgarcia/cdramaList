@@ -1,4 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { discoverSeriesUpdates } from '@/features/discovery/services/seriesUpdates'
+import {
+  fetchVideosByIds,
+  searchYouTubeVideos
+} from '@/features/discovery/services/youtubeApi'
+import {
+  fetchChannelPlaylists,
+  fetchChannelUploads,
+  fetchPlaylistVideos
+} from '@/features/discovery/services/youtubePlaylists'
+import { fetchSynonyms } from '@/features/discovery/services/synonyms'
+
 import type { Series } from '@/features/series/types'
 
 vi.mock('@/features/discovery/services/youtubeApi', async (importOriginal) => {
@@ -21,18 +34,6 @@ vi.mock('@/features/discovery/services/synonyms', async (importOriginal) => {
     await importOriginal<typeof import('@/features/discovery/services/synonyms')>()
   return { ...actual, fetchSynonyms: vi.fn() }
 })
-
-import { discoverSeriesUpdates } from '@/features/discovery/services/seriesUpdates'
-import {
-  fetchVideosByIds,
-  searchYouTubeVideos
-} from '@/features/discovery/services/youtubeApi'
-import {
-  fetchChannelPlaylists,
-  fetchChannelUploads,
-  fetchPlaylistVideos
-} from '@/features/discovery/services/youtubePlaylists'
-import { fetchSynonyms } from '@/features/discovery/services/synonyms'
 
 const series: Series = {
   id: 'serie',

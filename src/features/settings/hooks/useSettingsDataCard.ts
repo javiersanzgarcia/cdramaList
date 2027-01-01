@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+
 import { isEncryptedBackup } from '@/features/sync/services/backupCrypto'
 import {
   getLastLocalSnapshot,

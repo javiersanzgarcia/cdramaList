@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+
 import {
   DriveError,
   pullFromDrive,
@@ -19,6 +20,24 @@ import {
   AUTO_SYNC_DEBOUNCE_MS,
   DRIVE_CLEANUP_INTERVAL_MS
 } from '@/features/sync/services/constants'
+import { useAppStore } from '@/store/appStore'
+import { useDriveAuth } from '@/features/sync/hooks/useDriveAuth'
+import {
+  getSyncBase,
+  saveLocalSnapshot,
+  saveSyncBase
+} from '@/features/sync/services/localSnapshot'
+import { useYouTubeConfiguration } from '@/features/discovery/hooks/useYouTubeConfiguration'
+import { mergeCollections } from '@/features/library/services/collections'
+import {
+  getYouTubeUsage,
+  mergeYouTubeUsage,
+  setYouTubeUsage
+} from '@/features/discovery/services/youtubeUsage'
+import { hasDriveConflict } from '@/features/sync/services/driveConflict'
+import { recordDiagnostic } from '@/features/diagnostics/services/diagnostics'
+import { t } from '@/i18n'
+
 import type {
   DriveConflictChoice,
   DriveConflictSummary,
@@ -30,25 +49,8 @@ import type {
 } from '@/features/sync/types'
 import type { Series } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
-import { useAppStore } from '@/store/appStore'
-import { useDriveAuth } from '@/features/sync/hooks/useDriveAuth'
-import {
-  getSyncBase,
-  saveLocalSnapshot,
-  saveSyncBase
-} from '@/features/sync/services/localSnapshot'
-import { useYouTubeConfiguration } from '@/features/discovery/hooks/useYouTubeConfiguration'
 import type { SeriesCollection } from '@/features/library/types'
-import { mergeCollections } from '@/features/library/services/collections'
-import {
-  getYouTubeUsage,
-  mergeYouTubeUsage,
-  setYouTubeUsage
-} from '@/features/discovery/services/youtubeUsage'
 import type { YouTubeUsage } from '@/features/discovery/types'
-import { hasDriveConflict } from '@/features/sync/services/driveConflict'
-import { recordDiagnostic } from '@/features/diagnostics/services/diagnostics'
-import { t } from '@/i18n'
 
 type DriveState = DrivePersistenceState
 

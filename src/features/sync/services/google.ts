@@ -1,4 +1,3 @@
-import type { AccessToken, GoogleUser } from '@/features/sync/types'
 import { DriveError } from '@/features/sync/services/drive'
 import { t } from '@/i18n'
 import {
@@ -9,6 +8,8 @@ import {
   GOOGLE_TOKEN_EXPIRY_MARGIN_S,
   GOOGLE_USERINFO_URL
 } from '@/features/sync/services/constants'
+
+import type { AccessToken, GoogleUser } from '@/features/sync/types'
 
 interface GoogleTokenResponse {
   access_token?: string
