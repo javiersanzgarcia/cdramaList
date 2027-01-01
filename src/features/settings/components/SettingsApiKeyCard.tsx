@@ -1,44 +1,24 @@
 import type React from 'react'
-import { useEffect, useState } from 'react'
 import * as Icon from '@/components/Icons'
-import { useAppStore } from '@/store/appStore'
-import {
-  getYouTubeUsage,
-  subscribeYouTubeUsage
-} from '@/features/discovery/services/youtubeUsage'
-import { YOUTUBE_DAILY_QUOTA } from '@/features/discovery/services/constants'
-import { useYouTubeConfiguration } from '@/features/discovery/hooks/useYouTubeConfiguration'
+import { useSettingsApiKey } from '@/features/settings/hooks/useSettingsApiKey'
 import { t } from '@/i18n'
 
 export const SettingsApiKeyCard: React.FC = () => {
-  const { apiKey, apiKeyLocked } = useYouTubeConfiguration()
-  const setApiKeyOverride = useAppStore((state) => state.setApiKeyOverride)
-  const [draftKey, setDraftKey] = useState(apiKey)
-  const [showKey, setShowKey] = useState(false)
-  const [usage, setUsage] = useState(getYouTubeUsage)
-
-  useEffect(() => subscribeYouTubeUsage(() => setUsage(getYouTubeUsage())), [])
-
-  const saved = draftKey.trim() === apiKey && apiKey.length > 0
-  const lastRequestLabel = usage.lastRequestAt
-    ? new Date(usage.lastRequestAt).toLocaleTimeString('es-ES', {
-        hour: '2-digit',
-        minute: '2-digit'
-      })
-    : null
-
-  function handleSaveKey() {
-    const value = draftKey.trim()
-    if (!value) return
-    setApiKeyOverride(value)
-    setShowKey(false)
-  }
-
-  function handleClearKey() {
-    setDraftKey('')
-    setApiKeyOverride('')
-    setShowKey(false)
-  }
+  const {
+    apiKey,
+    apiKeyLocked,
+    draftKey,
+    setDraftKey,
+    showKey,
+    toggleShowKey,
+    saved,
+    usageCount,
+    usageLimitLabel,
+    usagePercent,
+    lastRequestLabel,
+    handleSaveKey,
+    handleClearKey
+  } = useSettingsApiKey()
 
   return (
     <section className="rounded-3xl border border-line bg-surface/60 p-4">
@@ -86,7 +66,7 @@ export const SettingsApiKeyCard: React.FC = () => {
             />
             <button
               type="button"
-              onClick={() => setShowKey((value) => !value)}
+              onClick={toggleShowKey}
               aria-label={
                 showKey ? t('settings.api_key.hide_key') : t('settings.api_key.show_key')
               }
@@ -125,9 +105,9 @@ export const SettingsApiKeyCard: React.FC = () => {
 
       <p className="mt-3 text-[11px] leading-relaxed text-ink-faint">
         {t('settings.api_key.usage_count', {
-          count: usage.count,
-          limit: YOUTUBE_DAILY_QUOTA.toLocaleString('es-ES'),
-          percent: Math.round((usage.count / YOUTUBE_DAILY_QUOTA) * 100),
+          count: usageCount,
+          limit: usageLimitLabel,
+          percent: usagePercent,
           last_request_suffix: lastRequestLabel
             ? t('discovery.candidates.usage_last', { time: lastRequestLabel })
             : ''

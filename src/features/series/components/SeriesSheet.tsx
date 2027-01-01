@@ -1,15 +1,8 @@
 import type React from 'react'
-import { useEffect, useRef, useState } from 'react'
 import type { ChapterCandidate, SeriesRefreshResult } from '@/features/discovery/types'
-import {
-  isSeriesComplete,
-  progressPercent,
-  seriesStatus,
-  watchedCount
-} from '@/features/series/services/series'
 import type { Series, SeriesOriginCountry, SeriesStatus } from '@/features/series/types'
 import type { Tag } from '@/features/tags/types'
-import { useSheet } from '@/hooks/useSheet'
+import { useSeriesSheet } from '@/features/series/hooks/useSeriesSheet'
 import { SeriesAliasesEditor } from '@/features/series/components/SeriesAliasesEditor'
 import { SeriesFooterActions } from '@/features/series/components/SeriesFooterActions'
 import { SeriesPersonalNote } from '@/features/series/components/SeriesPersonalNote'
@@ -22,7 +15,6 @@ import { SeriesTitleEditor } from '@/features/series/components/SeriesTitleEdito
 import { SimilarSeriesSection } from '@/features/series/components/SimilarSeriesSection'
 import { UI_LABELS } from '@/utils/constants'
 import { APP_CONFIGURATION } from '@/config/appConfiguration'
-import { shareSeries } from '@/features/series/services/shareSeries'
 
 interface SeriesSheetUiProps {
   refreshing: boolean
@@ -120,48 +112,26 @@ export const SeriesSheet: React.FC<SeriesSheetProps> = ({
     onOpenSeries
   } = actions
   const { reviewRemaining, onReviewNext, initialCandidates, onNewsHandled } = review
-  const [confirmingDelete, setConfirmingDelete] = useState(false)
-  const [pendingStatus, setPendingStatus] = useState<SeriesStatus | null>(null)
-  const handleClose = () => {
-    if (!refreshing) onClose()
-  }
-  useSheet(handleClose)
-
-  const seriesRef = useRef(series)
-  const fillDurationsRef = useRef(onFillDurations)
-
-  useEffect(() => {
-    seriesRef.current = series
-    fillDurationsRef.current = onFillDurations
-  }, [series, onFillDurations])
-
-  useEffect(() => {
-    void fillDurationsRef.current(seriesRef.current)
-  }, [series.id])
-
-  const total = series.parts.length
-  const watched = watchedCount(series)
-  const complete = isSeriesComplete(series)
-  const status = seriesStatus(series)
-  const progress = progressPercent(series)
-
-  function handleDelete() {
-    if (!confirmingDelete) {
-      setConfirmingDelete(true)
-      return
-    }
-    onDelete(series.id)
-  }
-
-  function handleSetStatus(option: SeriesStatus) {
-    if (option !== 'completed' && complete && pendingStatus !== option) {
-      setPendingStatus(option)
-      return
-    }
-
-    setPendingStatus(null)
-    onSetStatus(series.id, option)
-  }
+  const {
+    confirmingDelete,
+    pendingStatus,
+    total,
+    watched,
+    complete,
+    status,
+    progress,
+    handleClose,
+    handleDelete,
+    handleSetStatus,
+    handleShare
+  } = useSeriesSheet({
+    series,
+    refreshing,
+    onClose,
+    onDelete,
+    onSetStatus,
+    onFillDurations
+  })
 
   return (
     <div
@@ -258,11 +228,7 @@ export const SeriesSheet: React.FC<SeriesSheetProps> = ({
             confirmingDelete={confirmingDelete}
             onAddParts={() => onAddParts(series)}
             onDelete={handleDelete}
-            onShare={() =>
-              void shareSeries(series).catch((error) => {
-                console.warn('[cdramalist]', error)
-              })
-            }
+            onShare={handleShare}
           />
         </div>
       </div>

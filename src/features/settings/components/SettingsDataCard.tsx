@@ -1,15 +1,10 @@
 import type React from 'react'
-import { useEffect, useState } from 'react'
 import * as Icon from '@/components/Icons'
 import { BackupPassphraseDialog } from '@/features/settings/components/BackupPassphraseDialog'
 import { SettingsDataFileActions } from '@/features/settings/components/SettingsDataFileActions'
 import { SettingsDataLinks } from '@/features/settings/components/SettingsDataLinks'
 import { SettingsDataSnapshotNotice } from '@/features/settings/components/SettingsDataSnapshotNotice'
-import { isEncryptedBackup } from '@/features/sync/services/backupCrypto'
-import {
-  getLastLocalSnapshot,
-  type LocalSnapshot
-} from '@/features/sync/services/localSnapshot'
+import { useSettingsDataCard } from '@/features/settings/hooks/useSettingsDataCard'
 import { UI_LABELS } from '@/utils/constants'
 import { exportDiagnosticLog } from '@/features/diagnostics/services/diagnostics'
 import { t } from '@/i18n'
@@ -41,103 +36,31 @@ export const SettingsDataCard: React.FC<SettingsDataCardProps> = ({
   onUndoLastChange,
   onImportLinks
 }) => {
-  const [passphraseMode, setPassphraseMode] = useState<'export' | 'import' | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [pendingFile, setPendingFile] = useState<File | null>(null)
-  const [lastSnapshot, setLastSnapshot] = useState<LocalSnapshot | null>(null)
-  const [linksOpen, setLinksOpen] = useState(false)
-  const [linksText, setLinksText] = useState('')
-
-  async function refreshSnapshot() {
-    try {
-      setLastSnapshot(await getLastLocalSnapshot())
-    } catch (cause) {
-      console.warn('[cdramalist]', cause)
-    }
-  }
-
-  useEffect(() => {
-    getLastLocalSnapshot()
-      .then(setLastSnapshot)
-      .catch((cause) => {
-        console.warn('[cdramalist]', cause)
-      })
-  }, [])
-
-  async function handleReset() {
-    const confirmed = window.confirm(
-      syncEnabled
-        ? t('settings.data.reset_confirm_with_sync')
-        : t('settings.data.reset_confirm')
-    )
-    if (!confirmed) return
-    await onReset()
-    await refreshSnapshot()
-  }
-
-  async function handleUndo() {
-    const confirmed = window.confirm(t('settings.data.undo_confirm'))
-    if (!confirmed) return
-    setBusy(true)
-    try {
-      const restored = await onUndoLastChange()
-      if (!restored) window.alert(t('settings.data.undo_no_snapshot'))
-      await refreshSnapshot()
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  async function handleSubmitPassphrase(passphrase: string) {
-    setBusy(true)
-    try {
-      if (passphraseMode === 'export') {
-        await onExportEncrypted(passphrase)
-      } else if (passphraseMode === 'import' && pendingFile) {
-        await onImportEncrypted(pendingFile, passphrase)
-        await refreshSnapshot()
-      }
-      setPassphraseMode(null)
-      setPendingFile(null)
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  async function handleImportFile(file: File) {
-    try {
-      const parsed: unknown = JSON.parse(await file.text())
-      if (isEncryptedBackup(parsed)) {
-        setPendingFile(file)
-        setPassphraseMode('import')
-      } else {
-        await onImport(file)
-        await refreshSnapshot()
-      }
-    } catch (error) {
-      console.warn('[cdramalist]', error)
-      onImport(file)
-    }
-  }
-
-  async function handleImportLinks() {
-    setBusy(true)
-    try {
-      const imported = await onImportLinks(linksText)
-      window.alert(
-        `${imported} ${imported === 1 ? 'enlace importado' : 'enlaces importados'}.`
-      )
-      setLinksOpen(false)
-      setLinksText('')
-    } catch (error) {
-      console.warn('[cdramalist]', error)
-      window.alert(
-        error instanceof Error ? error.message : t('settings.data.links_import_error')
-      )
-    } finally {
-      setBusy(false)
-    }
-  }
+  const {
+    passphraseMode,
+    busy,
+    lastSnapshot,
+    linksOpen,
+    linksText,
+    setLinksText,
+    toggleLinks,
+    openExportPassphrase,
+    openImportPassphrase,
+    closePassphrase,
+    handleReset,
+    handleUndo,
+    handleImportFile,
+    handleImportLinks,
+    handleSubmitPassphrase
+  } = useSettingsDataCard({
+    syncEnabled,
+    onReset,
+    onExportEncrypted,
+    onImport,
+    onImportEncrypted,
+    onUndoLastChange,
+    onImportLinks
+  })
 
   return (
     <section className="rounded-3xl border border-line bg-surface/60 p-4">
@@ -165,11 +88,8 @@ export const SettingsDataCard: React.FC<SettingsDataCardProps> = ({
       <SettingsDataFileActions
         onExport={() => void onExport()}
         onImportFile={(file) => void handleImportFile(file)}
-        onExportEncrypted={() => setPassphraseMode('export')}
-        onImportEncryptedFile={(file) => {
-          setPendingFile(file)
-          setPassphraseMode('import')
-        }}
+        onExportEncrypted={openExportPassphrase}
+        onImportEncryptedFile={openImportPassphrase}
       />
 
       <p className="mt-2 text-[11px] leading-relaxed text-ink-faint">
@@ -180,7 +100,7 @@ export const SettingsDataCard: React.FC<SettingsDataCardProps> = ({
         open={linksOpen}
         text={linksText}
         busy={busy}
-        onToggle={() => setLinksOpen((current) => !current)}
+        onToggle={toggleLinks}
         onChange={setLinksText}
         onImport={() => void handleImportLinks()}
       />
@@ -215,11 +135,7 @@ export const SettingsDataCard: React.FC<SettingsDataCardProps> = ({
         <BackupPassphraseDialog
           mode={passphraseMode}
           busy={busy}
-          onClose={() => {
-            if (busy) return
-            setPassphraseMode(null)
-            setPendingFile(null)
-          }}
+          onClose={closePassphrase}
           onSubmit={(passphrase) => void handleSubmitPassphrase(passphrase)}
         />
       )}

@@ -1,8 +1,6 @@
 import type React from 'react'
-import { useEffect, useState } from 'react'
-import { youtubeThumbnail } from '@/features/discovery/services/youtube'
-import { partLabel } from '@/features/series/services/parts'
 import type { Series } from '@/features/series/types'
+import { useSeriesCover } from '@/features/series/hooks/useSeriesCover'
 import * as Icon from '@/components/Icons'
 import { UI_LABELS } from '@/utils/constants'
 import { t } from '@/i18n'
@@ -24,25 +22,15 @@ export const SeriesCover: React.FC<SeriesCoverProps> = ({
   onToggleSuperFavorite,
   onSetThumbnail
 }) => {
-  const [coverPickerOpen, setCoverPickerOpen] = useState(false)
-  const [coverOpen, setCoverOpen] = useState(false)
-  const coverOptions = series.parts.map((part, index) => ({
-    videoId: part.videoId,
-    label: partLabel(part, index),
-    thumbnail: part.thumbnail ?? youtubeThumbnail(part.videoId)
-  }))
-
-  useEffect(() => {
-    if (!coverOpen) return
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.stopImmediatePropagation()
-        setCoverOpen(false)
-      }
-    }
-    window.addEventListener('keydown', onKey, true)
-    return () => window.removeEventListener('keydown', onKey, true)
-  }, [coverOpen])
+  const {
+    coverPickerOpen,
+    coverOpen,
+    coverOptions,
+    toggleCoverPicker,
+    openCover,
+    closeCover,
+    selectCover
+  } = useSeriesCover({ series, onSetThumbnail })
 
   return (
     <>
@@ -120,7 +108,7 @@ export const SeriesCover: React.FC<SeriesCoverProps> = ({
           {series.thumbnail && (
             <button
               type="button"
-              onClick={() => setCoverOpen(true)}
+              onClick={openCover}
               className="inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas/60 px-3 py-1.5 text-[11px] font-semibold text-ink-muted transition hover:border-line-strong hover:text-ink-bright active:scale-95"
             >
               <Icon.Expand className="size-3.5" />
@@ -130,7 +118,7 @@ export const SeriesCover: React.FC<SeriesCoverProps> = ({
           {coverOptions.length > 0 && (
             <button
               type="button"
-              onClick={() => setCoverPickerOpen((open) => !open)}
+              onClick={toggleCoverPicker}
               aria-expanded={coverPickerOpen}
               className="inline-flex items-center gap-1.5 rounded-full border border-line bg-canvas/60 px-3 py-1.5 text-[11px] font-semibold text-ink-muted transition hover:border-line-strong hover:text-ink-bright active:scale-95"
             >
@@ -156,10 +144,7 @@ export const SeriesCover: React.FC<SeriesCoverProps> = ({
                 <li key={option.videoId}>
                   <button
                     type="button"
-                    onClick={() => {
-                      onSetThumbnail(series.id, option.thumbnail)
-                      setCoverPickerOpen(false)
-                    }}
+                    onClick={() => selectCover(option.thumbnail)}
                     aria-pressed={active}
                     aria-label={`Usar la portada de ${option.label}`}
                     className={`block w-full overflow-hidden rounded-xl border transition active:scale-[0.98] ${
@@ -203,13 +188,13 @@ export const SeriesCover: React.FC<SeriesCoverProps> = ({
         >
           <button
             type="button"
-            onClick={() => setCoverOpen(false)}
+            onClick={closeCover}
             aria-label={t('series.cover.lightbox_close_overlay_aria')}
             className="absolute inset-0"
           />
           <button
             type="button"
-            onClick={() => setCoverOpen(false)}
+            onClick={closeCover}
             aria-label={UI_LABELS.close}
             className="absolute right-3 top-3 z-10 grid size-10 place-items-center rounded-full bg-surface/80 text-ink-bright backdrop-blur transition hover:bg-surface sm:right-4 sm:top-4"
           >

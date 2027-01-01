@@ -1,7 +1,7 @@
 import type React from 'react'
-import { useEffect, useRef } from 'react'
 import { ContinueCard } from '@/features/library/components/ContinueCard'
 import type { Series } from '@/features/series/types'
+import { useHorizontalWheelScroll } from '@/hooks/useHorizontalWheelScroll'
 import { t } from '@/i18n'
 
 interface ContinueWatchingRowProps {
@@ -15,28 +15,7 @@ export const ContinueWatchingRow: React.FC<ContinueWatchingRowProps> = ({
   onPlay,
   onToggleFavorite
 }) => {
-  const continueScrollRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const element = continueScrollRef.current
-    if (!element) return
-    const scroller: HTMLDivElement = element
-
-    function handleWheel(event: WheelEvent) {
-      if (event.deltaY === 0 || event.deltaX !== 0) return
-      if (scroller.scrollWidth <= scroller.clientWidth) return
-
-      const atStart = scroller.scrollLeft <= 0
-      const atEnd = scroller.scrollLeft + scroller.clientWidth >= scroller.scrollWidth - 1
-      if ((event.deltaY < 0 && atStart) || (event.deltaY > 0 && atEnd)) return
-
-      event.preventDefault()
-      scroller.scrollLeft += event.deltaY
-    }
-
-    element.addEventListener('wheel', handleWheel, { passive: false })
-    return () => element.removeEventListener('wheel', handleWheel)
-  }, [])
+  const continueScrollRef = useHorizontalWheelScroll<HTMLDivElement>()
 
   return (
     <section className="px-4 pt-5">
